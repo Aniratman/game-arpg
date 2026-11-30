@@ -1,0 +1,15 @@
+node_modules/
+library/
+temp/
+build/
+profiles/
+local/
+coverage/
+assets/resources/
+*.meta
+assets/scenes/
+assets/prefabs/
+assets/bundles/**/*.json
+assets/scripts/generated/
+package-lock.json
+tools/framework/package-lock.json

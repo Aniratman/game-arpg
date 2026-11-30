@@ -1,0 +1,541 @@
+import { _decorator, Color, Component, Graphics, Label, Node, UITransform, Vec3 } from 'cc';
+
+import { SeededRandom } from '../../../framework/kernel';
+import type { ProjectComposition } from '../../../project/ProjectComposition';
+import type { ArpgGameRuntime } from '../application/ArpgGameRuntime';
+import { SkillSystem } from '../application/SkillSystem';
+import { SpawnSystem } from '../application/SpawnSystem';
+import type { ArpgContent, EnemyConfig } from '../content/ArpgContent';
+import { findSystemNumber } from '../content/ArpgContent';
+import { AttributeSet } from '../domain/combat/AttributeSet';
+import { CombatWorld } from '../domain/combat/CombatWorld';
+import { RoomEncounter } from '../domain/dungeon/RoomEncounter';
+import { EnemyBrain } from '../domain/enemy/EnemyBrain';
+
+import { CombatViewCoordinator } from './CombatViewCoordinator';
+
+const { ccclass } = _decorator;
+
+interface EnemyRuntime {
+    readonly actorId: string;
+    readonly definition: EnemyConfig;
+    readonly brain: EnemyBrain;
+}
+
+export interface BattleSceneCallbacks {
+    readonly onVictory: () => void;
+    readonly onDefeat: () => void;
+}
+
+@ccclass('BattleSceneController')
+export class BattleSceneController extends Component {
+    private composition: ProjectComposition | null = null;
+    private content: ArpgContent | null = null;
+    private world: CombatWorld | null = null;
+    private views: CombatViewCoordinator | null = null;
+    private encounter: RoomEncounter | null = null;
+    private runtime: ArpgGameRuntime | null = null;
+    private callbacks: BattleSceneCallbacks | null = null;
+    private readonly spawn = new SpawnSystem();
+    private readonly skills = new SkillSystem();
+    private criticalRandom = new SeededRandom(1);
+    private readonly enemies = new Map<string, EnemyRuntime>();
+    private playerId = 'player';
+    private playerAttackCooldown = 0;
+    private enemyAttackCooldown = 0;
+    private elapsed = 0;
+    private cleared = false;
+    private introUntil = 0;
+    private hudLabel: Label | null = null;
+    private messageLabel: Label | null = null;
+    private movementNotified = false;
+
+    public initialize(
+        composition: ProjectComposition,
+        content: ArpgContent,
+        runtime: ArpgGameRuntime,
+        callbacks: BattleSceneCallbacks,
+    ): void {
+        this.composition = composition;
+        this.content = content;
+        this.runtime = runtime;
+        this.callbacks = callbacks;
+        this.criticalRandom = composition.random.fork('arpg-critical');
+        this.world = new CombatWorld();
+        this.views = new CombatViewCoordinator(this.node);
+
+        this.drawArena();
+        this.createHud();
+        this.introUntil = 2.5;
+        if (this.messageLabel !== null) {
+            this.messageLabel.string = this.localize('ui.title', '余烬地牢');
+            this.messageLabel.node.active = true;
+        }
+        this.spawnPlayer();
+        this.spawnEnemies();
+        this.registerSkills();
+    }
+
+    protected update(deltaTime: number): void {
+        if (
+            this.world === null ||
+            this.views === null ||
+            this.composition === null ||
+            this.content === null
+        ) {
+            return;
+        }
+        if (this.composition.appLifecycle.isPaused()) {
+            return;
+        }
+
+        const dt = Math.min(deltaTime, 0.05);
+        this.elapsed += dt;
+        this.playerAttackCooldown = Math.max(0, this.playerAttackCooldown - dt);
+        this.enemyAttackCooldown = Math.max(0, this.enemyAttackCooldown - dt);
+
+        this.updatePlayer(dt);
+        this.updateEnemies(dt);
+        this.syncViews();
+        this.updateHud();
+        if (this.messageLabel !== null && this.elapsed > this.introUntil && !this.cleared) {
+            this.messageLabel.node.active = false;
+        }
+        this.updateOutcome();
+    }
+
+    protected onDestroy(): void {
+        this.views?.clear();
+    }
+
+    private spawnPlayer(): void {
+        if (this.world === null || this.content === null) {
+            return;
+        }
+        const weaponId = this.content.system.get('system.starting-weapon')?.value ?? '';
+        const weapon = this.content.weapons.get(weaponId);
+        const attributes = new AttributeSet({
+            attack:
+                findSystemNumber(this.content.system, 'system.player-base-attack', 1) +
+                (weapon?.attack ?? 0),
+            defense: 0,
+            maxHealth: findSystemNumber(this.content.system, 'system.player-max-health', 1),
+            moveSpeed: findSystemNumber(this.content.system, 'system.player-move-speed', 1),
+            criticalChance: findSystemNumber(
+                this.content.system,
+                'system.player-critical-chance',
+                0,
+            ),
+            criticalMultiplier: findSystemNumber(
+                this.content.system,
+                'system.player-critical-multiplier',
+                1,
+            ),
+            cooldownReduction: 0,
+        });
+        this.world.addActor({
+            id: this.playerId,
+            team: 'player',
+            attributes,
+            health: attributes.get('maxHealth'),
+            x: 0,
+            y: 0,
+            radius: 20,
+        });
+    }
+
+    private spawnEnemies(): void {
+        if (this.world === null || this.content === null) {
+            return;
+        }
+        const floor = this.content.floors.get('floor-1');
+        const room = Array.from(this.content.rooms.values()).find(
+            (entry) => entry.type === 'combat',
+        );
+        if (floor === undefined || room === undefined) {
+            throw new Error('Missing vertical slice floor or combat room');
+        }
+
+        const pool = floor.enemyPool
+            .map((id) => this.content?.enemies.get(id))
+            .filter((enemy): enemy is EnemyConfig => enemy !== undefined)
+            .map((enemy) => ({
+                enemyId: enemy.id,
+                weight: 1,
+            }));
+        const requests = this.spawn.spawnRoom(
+            'vertical-slice',
+            this.composition?.random.fork('arpg-spawn').nextInt(1, 0x7fffffff) ?? 1,
+            pool,
+            room.enemyCountMin,
+            room.enemyCountMax,
+        );
+
+        requests.forEach((request, index) => {
+            const actorId = this.spawnEnemy(request.enemyId, index, requests.length);
+            if (actorId !== null) {
+                this.encounter?.registerEnemy(actorId);
+            }
+        });
+        this.encounter = new RoomEncounter(floor.bossId);
+        for (const actorId of this.enemies.keys()) {
+            this.encounter.registerEnemy(actorId);
+        }
+    }
+
+    private spawnEnemy(enemyId: string, index: number, count: number): string | null {
+        const content = this.content;
+        const definition = content?.enemies.get(enemyId);
+        if (definition === undefined || content === null || this.world === null) {
+            return null;
+        }
+
+        const angle = (Math.PI * 2 * index) / Math.max(1, count);
+        const radius = 250;
+        const attributes = new AttributeSet({
+            attack: definition.attack,
+            defense: definition.defense,
+            maxHealth: definition.maxHealth,
+            moveSpeed: definition.speed,
+            criticalChance: 0,
+            criticalMultiplier: 1,
+            cooldownReduction: 0,
+        });
+        const actorId = `enemy-${index}-${definition.id}`;
+        this.world.addActor({
+            id: actorId,
+            team: 'enemy',
+            attributes,
+            health: attributes.get('maxHealth'),
+            x: Math.cos(angle) * radius,
+            y: Math.sin(angle) * radius,
+            radius: definition.aiProfile === 'boss' ? 34 : 18,
+        });
+        this.enemies.set(actorId, {
+            actorId,
+            definition,
+            brain: new EnemyBrain({
+                chaseRange: findSystemNumber(
+                    content.system,
+                    'system.enemy-chase-range',
+                    definition.attackRange * 60,
+                ),
+                attackRange: definition.attackRange * 60,
+                attackInterval: definition.attackInterval,
+            }),
+        });
+        return actorId;
+    }
+
+    private spawnBoss(): void {
+        const floor = this.content?.floors.get('floor-1');
+        if (floor === undefined || this.encounter === null) {
+            return;
+        }
+        const actorId = this.spawnEnemy(floor.bossId, 1000, 1001);
+        if (actorId !== null) {
+            this.encounter.markBossSpawned(actorId);
+        }
+    }
+
+    private registerSkills(): void {
+        if (this.content === null) {
+            return;
+        }
+        for (const skill of this.content.skills.values()) {
+            this.skills.register(skill);
+        }
+    }
+
+    private updatePlayer(deltaTime: number): void {
+        if (this.world === null || this.composition === null || this.content === null) {
+            return;
+        }
+        const player = this.world.getActor(this.playerId);
+        if (player === null || player.health <= 0) {
+            return;
+        }
+
+        const input = this.composition.input.getSnapshot();
+        const move = input.get('move', {
+            x: 0,
+            y: 0,
+        });
+        const speed = player.attributes.get('moveSpeed');
+        const nextX = clamp(player.x + move.x * speed * deltaTime, -590, 590);
+        const nextY = clamp(player.y + move.y * speed * deltaTime, -310, 310);
+        this.world.moveActor(player.id, nextX, nextY);
+        if (!this.movementNotified && (Math.abs(move.x) > 0.01 || Math.abs(move.y) > 0.01)) {
+            this.movementNotified = true;
+            void this.runtime?.recordMoved();
+        }
+
+        const attack = input.get('attack', false);
+        if (attack && this.playerAttackCooldown === 0) {
+            this.playerAttack();
+        }
+        if (input.get('skill.primary', false)) {
+            this.castPrimarySkill();
+        }
+    }
+
+    private playerAttack(): void {
+        if (this.world === null || this.content === null) {
+            return;
+        }
+        const weaponId = this.content.system.get('system.starting-weapon')?.value ?? '';
+        const weapon = this.content.weapons.get(weaponId);
+        if (weapon === undefined) {
+            return;
+        }
+        const player = this.world.getActor(this.playerId);
+        if (player === null) {
+            return;
+        }
+
+        const target = this.world
+            .queryNearby(player.x, player.y, weapon.range)
+            .filter((actor) => actor.team === 'enemy' && actor.health > 0)
+            .sort(
+                (left, right) =>
+                    Math.hypot(left.x - player.x, left.y - player.y) -
+                    Math.hypot(right.x - player.x, right.y - player.y),
+            )[0];
+        if (target === undefined) {
+            return;
+        }
+
+        const critical = this.criticalRandom.next() < player.attributes.get('criticalChance');
+        const amount = this.world.applyDamage({
+            sourceId: player.id,
+            targetId: target.id,
+            base: 0,
+            ratio: findSystemNumber(this.content.system, 'system.player-basic-ratio', 1),
+            flat: 0,
+            isCritical: critical,
+        });
+        this.playerAttackCooldown = weapon.attackIntervalMs / 1000;
+        this.views?.showDamage(target.x, target.y, amount, critical);
+        void this.runtime?.recordAttacked();
+    }
+
+    private castPrimarySkill(): void {
+        if (this.world === null || this.content === null) {
+            return;
+        }
+        const skillId =
+            this.content.weapons.get('weapon.sword.iron')?.defaultSkillId ?? 'skill.slash';
+        const result = this.skills.cast(skillId, this.playerId, 'enemy');
+        if (!result.ok) {
+            return;
+        }
+        void this.runtime?.recordPrimarySkill();
+        const player = this.world.getActor(this.playerId);
+        const skill = this.content.skills.get(skillId);
+        if (player === null || skill === undefined) {
+            return;
+        }
+        for (const target of this.world.queryNearby(player.x, player.y, skill.range)) {
+            if (target.team !== 'enemy' || target.health <= 0) {
+                continue;
+            }
+            this.world.applyDamage({
+                sourceId: player.id,
+                targetId: target.id,
+                base: 0,
+                ratio: skill.damageRatio / 100,
+                flat: 0,
+                isCritical: false,
+            });
+        }
+    }
+
+    private updateEnemies(deltaTime: number): void {
+        if (this.world === null) {
+            return;
+        }
+        const player = this.world.getActor(this.playerId);
+        if (player === null) {
+            return;
+        }
+
+        for (const runtime of this.enemies.values()) {
+            const actor = this.world.getActor(runtime.actorId);
+            if (actor === null || actor.health <= 0) {
+                runtime.brain.die();
+                continue;
+            }
+            const distance = Math.hypot(player.x - actor.x, player.y - actor.y);
+            runtime.brain.setDistance(distance);
+            const intent = runtime.brain.tick(deltaTime);
+            if (intent === 'chase') {
+                const step = runtime.definition.speed * deltaTime;
+                this.world.moveActor(
+                    actor.id,
+                    actor.x + ((player.x - actor.x) / distance) * step,
+                    actor.y + ((player.y - actor.y) / distance) * step,
+                );
+            } else if (intent === 'attack' && player.health > 0) {
+                this.world.applyDamage({
+                    sourceId: actor.id,
+                    targetId: player.id,
+                    base: 0,
+                    ratio: 1,
+                    flat: 0,
+                    isCritical: false,
+                });
+            }
+        }
+        for (const [actorId, runtime] of Array.from(this.enemies.entries())) {
+            const actor = this.world.getActor(runtime.actorId);
+            if (actor !== null && actor.health <= 0) {
+                this.views?.releaseActor(actor.id);
+                this.world.removeActor(actor.id);
+                this.enemies.delete(actorId);
+                this.encounter?.recordDefeated(actorId);
+                void this.runtime?.recordEnemyDefeated(runtime.definition.id);
+            }
+        }
+        if (this.encounter?.shouldSpawnBoss === true) {
+            this.spawnBoss();
+            this.showOutcomeMessage('combat.boss', '地牢守望者');
+            return;
+        }
+        if (this.encounter?.isCleared === true && !this.cleared) {
+            this.cleared = true;
+            this.callbacks?.onVictory();
+            this.showOutcomeMessage('settlement.victory', '探索完成');
+        }
+    }
+
+    private updateOutcome(): void {
+        if (this.world === null || this.cleared) {
+            return;
+        }
+        const player = this.world.getActor(this.playerId);
+        if (player !== null && player.health <= 0) {
+            this.cleared = true;
+            this.callbacks?.onDefeat();
+            this.showOutcomeMessage('settlement.defeat', '探索失败');
+        }
+    }
+
+    private showOutcomeMessage(key: string, fallback: string): void {
+        if (this.messageLabel === null) {
+            return;
+        }
+        this.messageLabel.string = this.localize(key, fallback);
+        this.messageLabel.node.active = true;
+    }
+
+    private syncViews(): void {
+        if (this.world === null || this.views === null) {
+            return;
+        }
+        for (const actor of this.world.queryNearby(0, 0, 2000)) {
+            this.views.syncActor(
+                actor,
+                actor.team === 'player'
+                    ? new Color(248, 198, 92, 255)
+                    : new Color(196, 72, 72, 255),
+            );
+        }
+        this.views.syncProjectiles([]);
+    }
+
+    private updateHud(): void {
+        if (this.hudLabel === null || this.world === null || this.content === null) {
+            return;
+        }
+        const player = this.world.getActor(this.playerId);
+        const health = player?.health ?? 0;
+        const maxHealth = player?.attributes.get('maxHealth') ?? 1;
+        const room = Array.from(this.content.rooms.values()).find(
+            (entry) => entry.type === 'combat',
+        );
+        const totalEnemies = room?.enemyCountMax ?? 1;
+        this.hudLabel.string = [
+            `${this.localize('hud.health', '生命')} ${Math.ceil(health)} / ${Math.ceil(maxHealth)}`,
+            `${this.localize('hud.room', '房间')} ${this.enemies.size} ${this.localize('quest.title', '目标')} / ${totalEnemies}`,
+            `${this.localize('action.attack', '攻击')}  Space / J`,
+            `${this.localize('action.skill', '技能')}  K`,
+        ].join('\n');
+    }
+
+    private createHud(): void {
+        this.hudLabel = this.createLabel(
+            'HUD',
+            'HUD',
+            new Vec3(-600, 320, 0),
+            new Color(242, 244, 236, 255),
+            22,
+            0,
+        );
+        this.hudLabel.horizontalAlign = Label.HorizontalAlign.LEFT;
+        this.messageLabel = this.createLabel(
+            'Message',
+            '',
+            new Vec3(0, 40, 0),
+            new Color(255, 214, 112, 255),
+            42,
+        );
+        this.messageLabel.node.active = false;
+    }
+
+    private createLabel(
+        name: string,
+        text: string,
+        position: Vec3,
+        color: Color,
+        size: number,
+        anchorX = 0.5,
+    ): Label {
+        const node = new Node(name);
+        node.setPosition(position);
+        this.node.addChild(node);
+        const transform = node.addComponent(UITransform);
+        transform.setContentSize(560, 160);
+        transform.anchorX = anchorX;
+        transform.anchorY = anchorX === 0 ? 1 : 0.5;
+        const label = node.addComponent(Label);
+        label.string = text;
+        label.fontSize = size;
+        label.lineHeight = size + 6;
+        label.color = color;
+        label.horizontalAlign = Label.HorizontalAlign.CENTER;
+        label.verticalAlign = Label.VerticalAlign.TOP;
+        return label;
+    }
+
+    private drawArena(): void {
+        const background = new Node('ArenaBackground');
+        this.node.addChild(background);
+        background.addComponent(UITransform).setContentSize(1280, 720);
+        const graphics = background.addComponent(Graphics);
+        graphics.fillColor = new Color(24, 28, 32, 255);
+        graphics.rect(-640, -360, 1280, 720);
+        graphics.fill();
+        graphics.fillColor = new Color(36, 48, 43, 255);
+        graphics.rect(-610, -330, 1220, 660);
+        graphics.fill();
+        graphics.strokeColor = new Color(79, 112, 92, 255);
+        graphics.lineWidth = 2;
+        for (let x = -600; x <= 600; x += 60) {
+            graphics.moveTo(x, -330);
+            graphics.lineTo(x, 330);
+        }
+        for (let y = -300; y <= 300; y += 60) {
+            graphics.moveTo(-610, y);
+            graphics.lineTo(610, y);
+        }
+        graphics.stroke();
+    }
+
+    private localize(key: string, fallback: string): string {
+        return this.content?.localization.get(key) ?? fallback;
+    }
+}
+
+function clamp(value: number, min: number, max: number): number {
+    return Math.min(max, Math.max(min, value));
+}

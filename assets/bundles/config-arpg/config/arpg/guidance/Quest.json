@@ -1,0 +1,26 @@
+[
+    {
+        "id": "quest.clear-floor-1",
+        "title": "Clear the Outer Crypt",
+        "objective": "floor-cleared",
+        "target": "floor-1",
+        "rewardId": "reward.first-clear",
+        "autoComplete": true
+    },
+    {
+        "id": "quest.defeat-warden",
+        "title": "Defeat the Warden",
+        "objective": "enemy-defeated",
+        "target": "enemy.dungeon-warden",
+        "rewardId": "reward.warden",
+        "autoComplete": true
+    },
+    {
+        "id": "quest.equip-item",
+        "title": "Prepare for the Deep",
+        "objective": "equipment-equipped",
+        "target": "1",
+        "rewardId": "reward.equipment",
+        "autoComplete": false
+    }
+]

@@ -1,0 +1,9 @@
+{
+    "name": "arpg-stage-01",
+    "root": "assets/bundles/arpg-stage-01",
+    "phase": "run",
+    "priority": 5,
+    "budgetBytes": 8388608,
+    "compressionType": "merge_dep",
+    "isRemote": false
+}

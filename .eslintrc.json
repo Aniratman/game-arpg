@@ -1,0 +1,121 @@
+{
+    "root": true,
+    "parser": "@typescript-eslint/parser",
+    "parserOptions": {
+        "ecmaVersion": 2022,
+        "sourceType": "module"
+    },
+    "plugins": ["@typescript-eslint", "import"],
+    "extends": ["eslint:recommended", "plugin:@typescript-eslint/recommended", "prettier"],
+    "env": {
+        "browser": true,
+        "es2022": true
+    },
+    "settings": {
+        "import/parsers": {
+            "@typescript-eslint/parser": [".ts", ".d.ts"]
+        },
+        "import/resolver": {
+            "typescript": {
+                "alwaysTryTypes": true,
+                "project": ["./tsconfig.json"]
+            },
+            "node": {
+                "extensions": [".ts", ".d.ts", ".js", ".json"]
+            }
+        },
+        "import/ignore": ["node_modules"]
+    },
+    "globals": {
+        "CC_EDITOR": "readonly",
+        "CC_PREVIEW": "readonly"
+    },
+    "rules": {
+        "@typescript-eslint/no-explicit-any": "error",
+        "@typescript-eslint/explicit-member-accessibility": [
+            "warn",
+            {
+                "accessibility": "explicit"
+            }
+        ],
+        "@typescript-eslint/no-unused-vars": [
+            "warn",
+            {
+                "argsIgnorePattern": "^_",
+                "varsIgnorePattern": "^_"
+            }
+        ],
+        "no-console": "off",
+        "eqeqeq": ["error", "smart"],
+        "no-var": "error",
+        "prefer-const": "error",
+        "no-debugger": "error",
+        "curly": ["error", "all"],
+        "max-len": [
+            "error",
+            {
+                "code": 120,
+                "ignoreComments": true,
+                "ignoreUrls": true,
+                "ignoreStrings": true,
+                "ignoreTemplateLiterals": true,
+                "ignoreRegExpLiterals": true
+            }
+        ],
+        "max-lines-per-function": [
+            "error",
+            {
+                "max": 80,
+                "skipBlankLines": true,
+                "skipComments": true
+            }
+        ],
+        "import/no-duplicates": "error",
+        "import/no-cycle": ["error", { "maxDepth": 4 }],
+        "import/order": [
+            "warn",
+            {
+                "newlines-between": "always",
+                "alphabetize": {
+                    "order": "asc",
+                    "caseInsensitive": true
+                }
+            }
+        ]
+    },
+    "overrides": [
+        {
+            "files": ["assets/scripts/**/*.ts"],
+            "rules": {
+                "@typescript-eslint/no-non-null-assertion": "off"
+            }
+        },
+        {
+            "files": ["tests/**/*.ts", "**/*.config.ts"],
+            "env": {
+                "node": true
+            },
+            "rules": {
+                "max-lines-per-function": "off"
+            }
+        },
+        {
+            "files": ["tools/framework/src/**/*.ts"],
+            "env": {
+                "node": true
+            }
+        }
+    ],
+    "ignorePatterns": [
+        "node_modules/",
+        "library/",
+        "temp/",
+        "build/",
+        "profiles/",
+        "local/",
+        "coverage/",
+        "assets/scripts/generated/",
+        "tools/framework/dist/",
+        "tools/framework/node_modules/"
+    ]
+}

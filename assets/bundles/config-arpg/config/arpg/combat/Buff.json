@@ -1,0 +1,26 @@
+[
+    {
+        "id": "buff.burn",
+        "name": "Burn",
+        "duration": 4,
+        "damagePerSecond": 6,
+        "slowRatio": 0,
+        "maxStacks": 3
+    },
+    {
+        "id": "buff.chill",
+        "name": "Chill",
+        "duration": 2.5,
+        "damagePerSecond": 0,
+        "slowRatio": 0.25,
+        "maxStacks": 2
+    },
+    {
+        "id": "buff.stun",
+        "name": "Stun",
+        "duration": 0.8,
+        "damagePerSecond": 0,
+        "slowRatio": 1,
+        "maxStacks": 1
+    }
+]

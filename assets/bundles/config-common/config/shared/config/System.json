@@ -1,0 +1,80 @@
+[
+    {
+        "id": "system.debug-draw",
+        "kind": "bool",
+        "value": "false",
+        "description": "Enable combat debug overlays"
+    },
+    {
+        "id": "system.enemy-chase-range",
+        "kind": "int",
+        "value": "500",
+        "description": "Enemy aggro range in world units"
+    },
+    {
+        "id": "system.initial-floor",
+        "kind": "string",
+        "value": "floor-1",
+        "description": "First floor used by a new run"
+    },
+    {
+        "id": "system.main-package-budget",
+        "kind": "int",
+        "value": "3774873",
+        "description": "WeChat main package soft limit in bytes"
+    },
+    {
+        "id": "system.player-attack-interval",
+        "kind": "number",
+        "value": "0.45",
+        "description": "Basic attack interval in seconds"
+    },
+    {
+        "id": "system.player-base-attack",
+        "kind": "int",
+        "value": "4",
+        "description": "Player base attack"
+    },
+    {
+        "id": "system.player-basic-ratio",
+        "kind": "number",
+        "value": "1",
+        "description": "Basic attack damage ratio"
+    },
+    {
+        "id": "system.player-critical-chance",
+        "kind": "number",
+        "value": "0.1",
+        "description": "Player critical chance"
+    },
+    {
+        "id": "system.player-critical-multiplier",
+        "kind": "number",
+        "value": "1.75",
+        "description": "Player critical damage multiplier"
+    },
+    {
+        "id": "system.player-max-health",
+        "kind": "int",
+        "value": "100",
+        "description": "Player base maximum health"
+    },
+    {
+        "id": "system.player-move-speed",
+        "kind": "int",
+        "value": "140",
+        "description": "Player movement speed in world units per second"
+    },
+    {
+        "id": "system.runtime",
+        "kind": "string",
+        "value": "0.1.0",
+        "description": "Framework runtime version"
+    },
+    {
+        "id": "system.starting-weapon",
+        "kind": "string",
+        "value": "weapon.sword.iron",
+        "description": "Default weapon"
+    }
+]

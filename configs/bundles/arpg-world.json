@@ -1,0 +1,9 @@
+{
+    "name": "arpg-world",
+    "root": "assets/bundles/arpg-world",
+    "phase": "run",
+    "priority": 7,
+    "budgetBytes": 8388608,
+    "compressionType": "merge_dep",
+    "isRemote": false
+}

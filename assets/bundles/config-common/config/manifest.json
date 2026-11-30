@@ -1,0 +1,81 @@
+{
+    "version": 1,
+    "tables": [
+        {
+            "tableKey": "arpg.combat.Buff",
+            "hash": "8214f5274b20708a2e25e00b8c4c1ce87276c7cbd30a9e725a41928a9cf120b5"
+        },
+        {
+            "tableKey": "arpg.combat.Skill",
+            "hash": "7bcd1b0f5b6f47938d0d981744a713050f0f8ea74d5ed7651ed48ad69aeb1955"
+        },
+        {
+            "tableKey": "arpg.combat.Weapon",
+            "hash": "d7fda121fd11796ae05c49865e30fbf5d867e0adfaf124201881d10bf96c5f55"
+        },
+        {
+            "tableKey": "arpg.dungeon.Enemy",
+            "hash": "bc186f46d6908c589d5499e274621e8251c7fef26082c8865e5ff0b4f2e4857e"
+        },
+        {
+            "tableKey": "arpg.dungeon.Floor",
+            "hash": "8b53d8dc9f1409a7986788e3bf0cbc856069326f168e938e40537e02ae04b43c"
+        },
+        {
+            "tableKey": "arpg.dungeon.Room",
+            "hash": "4210b742cda51baa23501b2d06bb5cebcb757f2b095e5048eb781d3130afc2a0"
+        },
+        {
+            "tableKey": "arpg.equipment.Equipment",
+            "hash": "32563f13d9c895fb880c5f8ba7cae6d98c9f31ac2bbb8107b28b195082ba849d"
+        },
+        {
+            "tableKey": "arpg.guidance.Guide",
+            "hash": "5e3a1a630aaa05a8f0a804459e0d10268917c360b203364c163692f9082eb512"
+        },
+        {
+            "tableKey": "arpg.guidance.Quest",
+            "hash": "c64803d40b2a861224eae5e08e802c5680c184291e30c281d06f952675406916"
+        },
+        {
+            "tableKey": "arpg.loot.LootTable",
+            "hash": "9fa61e4f3f7d863402afd180e3d8d6aa1c0a29135257c5f3587cbd4c1f33d2cd"
+        },
+        {
+            "tableKey": "arpg.loot.Relic",
+            "hash": "3bfe1b2dd47c3da2b946da707ccce8dec6aad0c0c501ecbb1cb1957ee1777c18"
+        },
+        {
+            "tableKey": "arpg.ui.RedDot",
+            "hash": "9139a701280b7f16634ccb38992f1b53924befa3656f6c84b67f81bb5c381cc0"
+        },
+        {
+            "tableKey": "shared.asset.AssetContainer",
+            "hash": "46a4490097ab2a4f6cd13bf7a4428c6ca160fa35dd3f58a5a3a5d07524bf5ae8"
+        },
+        {
+            "tableKey": "shared.asset.AssetDefinition",
+            "hash": "47f13812a18f1015edd7395c84343b692077ec9d0606b302d27548e061c1fd9a"
+        },
+        {
+            "tableKey": "shared.asset.AssetPolicy",
+            "hash": "e436ec13dfbbe559e82c568bad50a38a8c63d155469b493bcc7956d1fd17942a"
+        },
+        {
+            "tableKey": "shared.config.System",
+            "hash": "5a1f4640df715900f3961c69ace8f4cc4c6fb7a8f1f140247b40d94d20218899"
+        },
+        {
+            "tableKey": "shared.localization.Locale",
+            "hash": "e382af388c364574cdcd61db682849f5b1387fd20149f8d6834c2a506bc0ea2e"
+        },
+        {
+            "tableKey": "shared.localization.LocalizationAsset",
+            "hash": "72842a575104ae1989f1b698aace6bf6bd1bf76eeebefe73e26ff89fa20b2a52"
+        },
+        {
+            "tableKey": "shared.localization.LocalizationEntry",
+            "hash": "96f1cbc1d67a01a7d799ab491a2337e6af79910d1d5c84756aa0ec343336192a"
+        }
+    ]
+}

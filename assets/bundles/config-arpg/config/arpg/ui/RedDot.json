@@ -1,0 +1,50 @@
+[
+    {
+        "id": "reddot.boss",
+        "parentId": "reddot.main",
+        "conditionKey": "boss.unlocked",
+        "mode": "dot",
+        "aggregation": "any",
+        "visibleByDefault": false
+    },
+    {
+        "id": "reddot.inventory",
+        "parentId": "reddot.main",
+        "conditionKey": "inventory.has-new",
+        "mode": "new",
+        "aggregation": "any",
+        "visibleByDefault": false
+    },
+    {
+        "id": "reddot.main",
+        "parentId": "",
+        "conditionKey": "",
+        "mode": "dot",
+        "aggregation": "any",
+        "visibleByDefault": false
+    },
+    {
+        "id": "reddot.quests",
+        "parentId": "reddot.main",
+        "conditionKey": "quest.claimable",
+        "mode": "count",
+        "aggregation": "sum",
+        "visibleByDefault": false
+    },
+    {
+        "id": "reddot.rewards",
+        "parentId": "reddot.main",
+        "conditionKey": "reward.available",
+        "mode": "dot",
+        "aggregation": "any",
+        "visibleByDefault": false
+    },
+    {
+        "id": "reddot.skills",
+        "parentId": "reddot.main",
+        "conditionKey": "skills.unspent",
+        "mode": "count",
+        "aggregation": "sum",
+        "visibleByDefault": false
+    }
+]

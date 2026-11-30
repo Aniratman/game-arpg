@@ -1,0 +1,42 @@
+import type { CocosUiPresenter } from '../../../cocos/CocosUiPresenter';
+import type { OperationResult, UiRoute } from '../../../framework/modules/ui-flow';
+import { ArpgUiRoutes } from '../ui/UiKeys';
+import type { UiRouteKey } from '../ui/UiKeys';
+
+import { ArpgUiScreenView } from './ArpgUiScreenView';
+import type { ArpgScreenViewModel } from './ArpgUiScreenView';
+
+export class ArpgUiController {
+    public constructor(private readonly presenter: CocosUiPresenter) {
+        presenter.setScreenInitializer((_route, node, parameters) => {
+            ArpgUiScreenView.render(node, readViewModel(parameters));
+        });
+    }
+
+    public show(route: UiRouteKey, view: ArpgScreenViewModel): Promise<OperationResult<void>> {
+        const definition = this.requireRoute(route);
+        return this.presenter.showScreen(definition, {
+            view,
+        });
+    }
+
+    public async hide(route: UiRouteKey): Promise<void> {
+        await this.presenter.hideScreen(this.requireRoute(route));
+    }
+
+    private requireRoute(key: UiRouteKey): UiRoute {
+        const route = ArpgUiRoutes.get(key);
+        if (route === undefined) {
+            throw new Error(`Missing ARPG UI route: ${key}`);
+        }
+        return route;
+    }
+}
+
+function readViewModel(parameters: Readonly<Record<string, unknown>>): ArpgScreenViewModel {
+    const view = parameters.view;
+    if (typeof view !== 'object' || view === null || !('kind' in view)) {
+        throw new Error('ARPG screen parameters must include a typed view model');
+    }
+    return view as ArpgScreenViewModel;
+}

@@ -1,0 +1,242 @@
+[
+    {
+        "id": "loc.en.1",
+        "locale": "en-US",
+        "key": "ui.title",
+        "text": "Ember Crypt"
+    },
+    {
+        "id": "loc.en.10",
+        "locale": "en-US",
+        "key": "reward.title",
+        "text": "Choose one reward"
+    },
+    {
+        "id": "loc.en.11",
+        "locale": "en-US",
+        "key": "reward.equip",
+        "text": "Equip"
+    },
+    {
+        "id": "loc.en.12",
+        "locale": "en-US",
+        "key": "reward.relic",
+        "text": "Relic"
+    },
+    {
+        "id": "loc.en.13",
+        "locale": "en-US",
+        "key": "inventory.title",
+        "text": "Inventory"
+    },
+    {
+        "id": "loc.en.14",
+        "locale": "en-US",
+        "key": "settlement.victory",
+        "text": "Run Complete"
+    },
+    {
+        "id": "loc.en.15",
+        "locale": "en-US",
+        "key": "settlement.defeat",
+        "text": "Run Failed"
+    },
+    {
+        "id": "loc.en.16",
+        "locale": "en-US",
+        "key": "quest.title",
+        "text": "Objectives"
+    },
+    {
+        "id": "loc.en.17",
+        "locale": "en-US",
+        "key": "guide.move",
+        "text": "Move"
+    },
+    {
+        "id": "loc.en.18",
+        "locale": "en-US",
+        "key": "guide.attack",
+        "text": "Attack"
+    },
+    {
+        "id": "loc.en.19",
+        "locale": "en-US",
+        "key": "guide.boss",
+        "text": "Defeat the Warden"
+    },
+    {
+        "id": "loc.en.2",
+        "locale": "en-US",
+        "key": "ui.start",
+        "text": "Start Run"
+    },
+    {
+        "id": "loc.en.20",
+        "locale": "en-US",
+        "key": "reddot.new",
+        "text": "New content available"
+    },
+    {
+        "id": "loc.en.3",
+        "locale": "en-US",
+        "key": "hud.health",
+        "text": "Health"
+    },
+    {
+        "id": "loc.en.4",
+        "locale": "en-US",
+        "key": "hud.energy",
+        "text": "Energy"
+    },
+    {
+        "id": "loc.en.5",
+        "locale": "en-US",
+        "key": "hud.floor",
+        "text": "Floor"
+    },
+    {
+        "id": "loc.en.6",
+        "locale": "en-US",
+        "key": "hud.room",
+        "text": "Room"
+    },
+    {
+        "id": "loc.en.7",
+        "locale": "en-US",
+        "key": "action.attack",
+        "text": "Attack"
+    },
+    {
+        "id": "loc.en.8",
+        "locale": "en-US",
+        "key": "action.dash",
+        "text": "Dash"
+    },
+    {
+        "id": "loc.en.9",
+        "locale": "en-US",
+        "key": "action.skill",
+        "text": "Skill"
+    },
+    {
+        "id": "loc.zh.1",
+        "locale": "zh-CN",
+        "key": "ui.title",
+        "text": "余烬地牢"
+    },
+    {
+        "id": "loc.zh.10",
+        "locale": "zh-CN",
+        "key": "reward.title",
+        "text": "选择一件奖励"
+    },
+    {
+        "id": "loc.zh.11",
+        "locale": "zh-CN",
+        "key": "reward.equip",
+        "text": "装备"
+    },
+    {
+        "id": "loc.zh.12",
+        "locale": "zh-CN",
+        "key": "reward.relic",
+        "text": "遗物"
+    },
+    {
+        "id": "loc.zh.13",
+        "locale": "zh-CN",
+        "key": "inventory.title",
+        "text": "背包"
+    },
+    {
+        "id": "loc.zh.14",
+        "locale": "zh-CN",
+        "key": "settlement.victory",
+        "text": "探索完成"
+    },
+    {
+        "id": "loc.zh.15",
+        "locale": "zh-CN",
+        "key": "settlement.defeat",
+        "text": "探索失败"
+    },
+    {
+        "id": "loc.zh.16",
+        "locale": "zh-CN",
+        "key": "quest.title",
+        "text": "目标"
+    },
+    {
+        "id": "loc.zh.17",
+        "locale": "zh-CN",
+        "key": "guide.move",
+        "text": "移动"
+    },
+    {
+        "id": "loc.zh.18",
+        "locale": "zh-CN",
+        "key": "guide.attack",
+        "text": "攻击"
+    },
+    {
+        "id": "loc.zh.19",
+        "locale": "zh-CN",
+        "key": "guide.boss",
+        "text": "击败守卫"
+    },
+    {
+        "id": "loc.zh.2",
+        "locale": "zh-CN",
+        "key": "ui.start",
+        "text": "开始探索"
+    },
+    {
+        "id": "loc.zh.20",
+        "locale": "zh-CN",
+        "key": "reddot.new",
+        "text": "有新内容"
+    },
+    {
+        "id": "loc.zh.3",
+        "locale": "zh-CN",
+        "key": "hud.health",
+        "text": "生命"
+    },
+    {
+        "id": "loc.zh.4",
+        "locale": "zh-CN",
+        "key": "hud.energy",
+        "text": "能量"
+    },
+    {
+        "id": "loc.zh.5",
+        "locale": "zh-CN",
+        "key": "hud.floor",
+        "text": "楼层"
+    },
+    {
+        "id": "loc.zh.6",
+        "locale": "zh-CN",
+        "key": "hud.room",
+        "text": "房间"
+    },
+    {
+        "id": "loc.zh.7",
+        "locale": "zh-CN",
+        "key": "action.attack",
+        "text": "攻击"
+    },
+    {
+        "id": "loc.zh.8",
+        "locale": "zh-CN",
+        "key": "action.dash",
+        "text": "闪避"
+    },
+    {
+        "id": "loc.zh.9",
+        "locale": "zh-CN",
+        "key": "action.skill",
+        "text": "技能"
+    }
+]

@@ -1,0 +1,9 @@
+{
+    "name": "arpg-ui",
+    "root": "assets/bundles/arpg-ui",
+    "phase": "run",
+    "priority": 6,
+    "budgetBytes": 4194304,
+    "compressionType": "merge_dep",
+    "isRemote": false
+}

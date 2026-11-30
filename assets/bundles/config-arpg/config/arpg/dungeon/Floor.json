@@ -1,0 +1,41 @@
+[
+    {
+        "id": "floor-1",
+        "name": "Outer Crypt",
+        "roomCount": 7,
+        "enemyPool": [
+            "enemy.slime",
+            "enemy.bat",
+            "enemy.skeleton-warrior"
+        ],
+        "bossId": "enemy.dungeon-warden",
+        "level": 1,
+        "accentColor": "#355E3B"
+    },
+    {
+        "id": "floor-2",
+        "name": "Fallen Halls",
+        "roomCount": 9,
+        "enemyPool": [
+            "enemy.skeleton-warrior",
+            "enemy.skeleton-archer",
+            "enemy.shield-guard"
+        ],
+        "bossId": "enemy.dungeon-warden",
+        "level": 2,
+        "accentColor": "#7C5A3A"
+    },
+    {
+        "id": "floor-3",
+        "name": "Warden Vault",
+        "roomCount": 11,
+        "enemyPool": [
+            "enemy.mage-orb",
+            "enemy.shield-guard",
+            "enemy.skeleton-archer"
+        ],
+        "bossId": "enemy.dungeon-warden",
+        "level": 3,
+        "accentColor": "#5A3C62"
+    }
+]

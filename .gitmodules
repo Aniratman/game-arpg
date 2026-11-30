@@ -1,0 +1,6 @@
+[submodule "assets/scripts/framework"]
+	path = assets/scripts/framework
+	url = https://github.com/Aniratman/cocos-game-framework-runtime.git
+[submodule "tools/framework"]
+	path = tools/framework
+	url = https://github.com/Aniratman/cocos-game-framework-tools.git

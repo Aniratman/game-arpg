@@ -1,0 +1,10 @@
+node_modules/
+library/
+temp/
+build/
+!tests/game/build/
+!tests/game/build/**
+local/
+coverage/
+profiles/
+*.log

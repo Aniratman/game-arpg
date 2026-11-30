@@ -1,0 +1,121 @@
+[
+    {
+        "id": "loot.bat",
+        "goldMin": 3,
+        "goldMax": 14,
+        "equipmentChance": 0.15,
+        "relicChance": 0.08,
+        "equipmentPool": [
+            "equipment.leather-helm",
+            "equipment.iron-helm",
+            "equipment.leather-armor"
+        ],
+        "relicPool": [
+            "relic.iron-heart",
+            "relic.quick-cast",
+            "relic.clear-mind"
+        ]
+    },
+    {
+        "id": "loot.dungeon-warden",
+        "goldMin": 80,
+        "goldMax": 140,
+        "equipmentChance": 1,
+        "relicChance": 1,
+        "equipmentPool": [
+            "equipment.leather-helm",
+            "equipment.iron-helm",
+            "equipment.leather-armor"
+        ],
+        "relicPool": [
+            "relic.iron-heart",
+            "relic.quick-cast",
+            "relic.clear-mind"
+        ]
+    },
+    {
+        "id": "loot.mage-orb",
+        "goldMin": 3,
+        "goldMax": 14,
+        "equipmentChance": 0.15,
+        "relicChance": 0.08,
+        "equipmentPool": [
+            "equipment.leather-helm",
+            "equipment.iron-helm",
+            "equipment.leather-armor"
+        ],
+        "relicPool": [
+            "relic.iron-heart",
+            "relic.quick-cast",
+            "relic.clear-mind"
+        ]
+    },
+    {
+        "id": "loot.shield-guard",
+        "goldMin": 3,
+        "goldMax": 14,
+        "equipmentChance": 0.15,
+        "relicChance": 0.08,
+        "equipmentPool": [
+            "equipment.leather-helm",
+            "equipment.iron-helm",
+            "equipment.leather-armor"
+        ],
+        "relicPool": [
+            "relic.iron-heart",
+            "relic.quick-cast",
+            "relic.clear-mind"
+        ]
+    },
+    {
+        "id": "loot.skeleton-archer",
+        "goldMin": 3,
+        "goldMax": 14,
+        "equipmentChance": 0.15,
+        "relicChance": 0.08,
+        "equipmentPool": [
+            "equipment.leather-helm",
+            "equipment.iron-helm",
+            "equipment.leather-armor"
+        ],
+        "relicPool": [
+            "relic.iron-heart",
+            "relic.quick-cast",
+            "relic.clear-mind"
+        ]
+    },
+    {
+        "id": "loot.skeleton-warrior",
+        "goldMin": 3,
+        "goldMax": 14,
+        "equipmentChance": 0.15,
+        "relicChance": 0.08,
+        "equipmentPool": [
+            "equipment.leather-helm",
+            "equipment.iron-helm",
+            "equipment.leather-armor"
+        ],
+        "relicPool": [
+            "relic.iron-heart",
+            "relic.quick-cast",
+            "relic.clear-mind"
+        ]
+    },
+    {
+        "id": "loot.slime",
+        "goldMin": 3,
+        "goldMax": 14,
+        "equipmentChance": 0.15,
+        "relicChance": 0.08,
+        "equipmentPool": [
+            "equipment.leather-helm",
+            "equipment.iron-helm",
+            "equipment.leather-armor"
+        ],
+        "relicPool": [
+            "relic.iron-heart",
+            "relic.quick-cast",
+            "relic.clear-mind"
+        ]
+    }
+]

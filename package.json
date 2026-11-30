@@ -1,0 +1,42 @@
+{
+    "name": "game-arpg",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "ai:sync": "tsx tools/framework/src/cli/index.ts ai:sync --root .",
+        "asset:allocate": "tsx tools/framework/src/cli/index.ts asset:allocate --root .",
+        "build:wechat": "tsx tools/project/BuildWechat.ts",
+        "build:web": "tsx tools/project/BuildWeb.ts",
+        "build:report": "tsx tools/project/CollectBuildReport.ts",
+        "config:check": "tsx tools/framework/src/cli/index.ts config:check --root .",
+        "config:export": "tsx tools/framework/src/cli/index.ts config:export --root .",
+        "test": "vitest run",
+        "lint": "eslint . --ext .ts --max-warnings=0",
+        "lint:fix": "eslint . --ext .ts --fix",
+        "format": "prettier --write .",
+        "format:check": "prettier --check .",
+        "toolchain:build": "npm --prefix tools/framework run build",
+        "verify:commit-message": "tsx tools/framework/src/cli/index.ts verify:commit-message",
+        "verify:types": "tsc --noEmit -p tsconfig.test.json",
+        "verify": "npm run format:check && npm run lint && npm run verify:types && npm test",
+        "verify:all": "npm run verify && npm run config:check && npm run asset:allocate",
+        "verify:bundles": "tsx tools/project/BuildWechat.ts --verify-only"
+    },
+    "devDependencies": {
+        "@types/node": "latest",
+        "@typescript-eslint/eslint-plugin": "^8.74.0",
+        "@typescript-eslint/parser": "^8.74.0",
+        "eslint": "^8.57.1",
+        "eslint-config-prettier": "^10.1.9",
+        "eslint-import-resolver-typescript": "^4.4.5",
+        "eslint-plugin-import": "^2.32.0",
+        "prettier": "latest",
+        "tsx": "^4.23.15",
+        "typescript": "^5.7.3",
+        "vitest": "latest"
+    },
+    "creator": {
+        "version": "3.8.8"
+    },
+    "uuid": "905c0c9c-72b4-4591-956c-c4c38c43fdb5"
+}
