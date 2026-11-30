@@ -1,0 +1,139 @@
+# ARPG Roguelike 游戏框架
+
+基于 Cocos Creator 3.8.8 的离线单机 ARPG Roguelike 垂直切片项目。目标是验证一套可复用的 Cocos 游戏框架、Excel 配表工具链和 AI 协同开发流程，作为后续 ARPG、Match3、DIY 和 Place 项目的工程基础。
+
+当前项目包含可运行的战斗、房间推进、敌人、装备、遗物、任务、引导、本地化和红点闭环。首版资源使用代码绘制和占位 Prefab，不包含正式商业美术。
+
+## 仓库组成
+
+| 仓库                                                                                      | 作用                                          | 当前目录                   |
+| ----------------------------------------------------------------------------------------- | --------------------------------------------- | -------------------------- |
+| [game-arpg](https://github.com/Aniratman/game-arpg)                                       | 游戏项目、ARPG 业务、Creator 资产和项目适配器 | 仓库根目录                 |
+| [cocos-game-framework-runtime](https://github.com/Aniratman/cocos-game-framework-runtime) | 不依赖 Creator 节点的运行时内核与通用模块     | `assets/scripts/framework` |
+| [cocos-game-framework-tools](https://github.com/Aniratman/cocos-game-framework-tools)     | Excel 导表、资产编号、校验和 AI 指令工具链    | `tools/framework`          |
+
+两个子仓库通过 Git submodule 固定提交，根目录 npm workspace 负责统一安装依赖。禁止在 `assets` 目录下生成 `node_modules`。
+
+## 快速开始
+
+### 1. 初始化仓库
+
+```powershell
+git submodule update --init --recursive
+npm ci
+```
+
+### 2. 使用 Creator 打开工程
+
+使用 Cocos Creator 3.8.8 打开仓库根目录。首次打开后等待 Creator 完成资源导入，并确认生成 `temp/tsconfig.cocos.json`。VS Code 通过 `.vscode/settings.json` 使用 workspace 的 TypeScript 5.7.3。
+
+### 3. 执行基础验证
+
+```powershell
+npm run verify:all
+npm run verify:bundles
+```
+
+### 4. 导出配置
+
+Excel 是玩法数据的唯一来源。修改 `configs/tables` 后执行：
+
+```powershell
+npm run config:check
+npm run config:export
+```
+
+禁止手工修改 `assets/bundles/config-*` 和 `assets/scripts/generated/config` 中的生成文件。
+
+### 5. 构建微信小游戏
+
+在 `local/cocos-paths.json` 中配置 Creator 路径，或设置 `COCOS_CREATOR_PATH`：
+
+```json
+{
+    "creator": "D:/CocosCreator/Creator/3.8.8/CocosCreator.exe"
+}
+```
+
+然后执行：
+
+```powershell
+npm run build:wechat
+```
+
+构建后可使用 `npm run verify:bundles` 检查现有构建包体。
+
+## 工程结构
+
+```text
+game-arpg/
+├─ assets/
+│  ├─ bundles/
+│  │  ├─ config-common/
+│  │  ├─ config-arpg/
+│  │  ├─ arpg-common/
+│  │  ├─ arpg-ui/
+│  │  └─ arpg-world/
+│  ├─ scenes/Boot.scene
+│  └─ scripts/
+│     ├─ framework/              # 运行时子模块
+│     ├─ features/arpg/          # ARPG 垂直切片
+│     ├─ cocos/                  # Creator 适配器
+│     ├─ platform/               # 微信平台适配器
+│     ├─ project/                # 项目组合根
+│     └─ generated/config/       # 导表生成类型
+├─ configs/
+│  ├─ bundles/
+│  ├─ identity/
+│  └─ tables/
+│     ├─ shared/
+│     └─ arpg/
+├─ tools/
+│  ├─ framework/                # 工具链子模块
+│  └─ project/                  # 本项目构建脚本
+├─ tests/
+├─ docs/
+├─ import-map.json
+├─ tsconfig.json
+└─ tsconfig.test.json
+```
+
+运行时和工具链的依赖边界、名称规范和模块扩展说明见 [docs/ai/Architecture.md](docs/ai/Architecture.md)。
+
+## 设计边界
+
+- `framework/kernel` 不依赖 Creator、DOM 或微信全局对象。
+- 游戏逻辑通过公开入口访问框架，不使用深层路径导入。
+- Creator 资产脚本使用项目 `import-map.json` 的显式别名，不使用通配别名或 `db://` 静态导入。
+- 高频战斗对象必须使用对象池；当前池策略仍需按问题清单继续收敛。
+- 玩法数据、任务、引导和本地化内容以 Excel 为源，核心逻辑不得新增业务数值。
+- Cocos 和微信 API 只能出现在适配器边界内。
+
+## 常用命令
+
+| 命令                     | 用途                                   |
+| ------------------------ | -------------------------------------- |
+| `npm run verify`         | 格式、ESLint、类型检查和单元测试       |
+| `npm run verify:all`     | 完整验证并检查配置、分配 AssetCode     |
+| `npm run verify:bundles` | 检查微信构建产物预算                   |
+| `npm run config:check`   | 校验 Excel 配置                        |
+| `npm run config:export`  | 生成 JSON、类型和 Bundle manifest      |
+| `npm run asset:allocate` | 分配并校验资产编号                     |
+| `npm run ai:sync`        | 同步 Codex、Claude Code 和 Cursor 指令 |
+| `npm run build:wechat`   | 构建微信小游戏                         |
+
+## 当前状态
+
+当前版本是可运行的 ARPG Roguelike 垂直切片，不是已经完成的通用框架终版。配置映射、模块清单、适配器边界、固定步长、全局对象池、用户资产持久化和工具链生成物仍有未关闭项，详见 [设计符合性问题清单](docs/qa/DesignConformanceIssues.md)。
+
+Match3、DIY 和 Place 是后续外围玩法，不在首版验收链路中。后续接入时应通过 Bundle 和配置扩展点实现，不提前创建空壳系统。
+
+## 开发约定
+
+- 使用 4 个空格，禁止 Tab。
+- 禁止 `any`，未知数据使用 `unknown` 并显式收窄。
+- 提交标题使用 Conventional Commits，正文使用中文。
+- 行为变更先写测试，再实施最小修改。
+- AI 修改前读取 [AGENTS.md](AGENTS.md)、[docs/ai/SourceRules.md](docs/ai/SourceRules.md) 和相关规格文件。
+
+完整设计规格见 [Cocos ARPG 框架设计规格](docs/superpowers/specs/2026-11-20-cocos-arpg-framework-design.md)。
