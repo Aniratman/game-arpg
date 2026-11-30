@@ -8,7 +8,7 @@ import {
     AssetInstanceRepository,
     AssetPolicyRegistry,
     AssetTransaction,
-} from '@framework/modules/user-asset';
+} from '@framework/user-asset';
 
 async function createUserAssets() {
     const codec = new AssetCodeCodec(AssetCodeLayout.Version1);

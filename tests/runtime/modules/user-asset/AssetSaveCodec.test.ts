@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { AssetSaveCodec } from '@framework/modules/user-asset';
+import { AssetSaveCodec } from '@framework/user-asset';
 
 describe('资产紧凑存档', () => {
     it('使用数字编号而不是可读资产 Key', () => {

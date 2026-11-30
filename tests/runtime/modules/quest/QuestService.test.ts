@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { QuestService, QuestState } from '@framework/modules/quest';
+import { QuestService, QuestState } from '@framework/quest';
 
 describe('任务模块', () => {
     it('顺序任务必须完成全部目标', async () => {

@@ -4,8 +4,9 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { ArpgGuidePresenter } from '../../../assets/scripts/features/arpg/ui/ArpgGuidePresenter';
-import { GuideService } from '../../../assets/scripts/framework/modules/guide';
-import { InputService } from '../../../assets/scripts/framework/modules/input';
+
+import { GuideService } from '@framework/guide';
+import { InputService } from '@framework/input';
 
 interface GuideConfig {
     readonly id: string;

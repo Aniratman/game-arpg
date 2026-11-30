@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { LocalizationService } from '@framework/modules/localization';
+import { LocalizationService } from '@framework/localization';
 
 function createService() {
     return new LocalizationService({

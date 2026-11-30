@@ -1,7 +1,8 @@
-import { DomainError, EventBus, fail, succeed } from '../../../framework/kernel';
-import type { OperationResult } from '../../../framework/kernel';
 import type { SkillDefinition } from '../domain/skill/SkillDefinition';
 import { SkillInstance } from '../domain/skill/SkillInstance';
+
+import { DomainError, EventBus, fail, succeed } from '@framework/kernel';
+import type { OperationResult } from '@framework/kernel';
 
 interface SkillEvents extends Record<string, object> {
     'skill:cast': {

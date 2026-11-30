@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { EventBus } from '@framework/kernel/events';
+import { EventBus } from '@framework/kernel';
 
 type Events = {
     'entity:damaged': {

@@ -11,23 +11,24 @@ import { ArpgGameRuntime } from '../features/arpg/application/ArpgGameRuntime';
 import type { ArpgContent } from '../features/arpg/content/ArpgContent';
 import { ArpgGuidePresenter } from '../features/arpg/ui/ArpgGuidePresenter';
 import { ArpgUiRoutes } from '../features/arpg/ui/UiKeys';
-import { ModuleRegistry, RandomStreams } from '../framework/kernel';
-import type { Disposable, GameModule, OperationResult } from '../framework/kernel';
-import { AppLifecycleModule, AppLifecycleService } from '../framework/modules/app-lifecycle';
-import { AudioModule, AudioService } from '../framework/modules/audio';
-import { GuideModule } from '../framework/modules/guide';
-import { InputModule, InputService } from '../framework/modules/input';
-import { LocalizationModule, LocalizationService } from '../framework/modules/localization';
-import { QuestModule } from '../framework/modules/quest';
-import { RedDotModule } from '../framework/modules/reddot';
-import { RewardModule } from '../framework/modules/reward';
-import { RulesModule } from '../framework/modules/rules';
-import { SettingsModule, SettingsRegistry, SettingsService } from '../framework/modules/settings';
-import { NavigationService, NotificationService, UIFlowModule } from '../framework/modules/ui-flow';
-import { UserAssetModule } from '../framework/modules/user-asset';
-import { RUNTIME_VERSION } from '../framework/public';
 import { WechatPlatformModule } from '../platform/WechatPlatformModule';
 import { WechatPlatformService } from '../platform/WechatPlatformService';
+
+import { AppLifecycleModule, AppLifecycleService } from '@framework/app-lifecycle';
+import { AudioModule, AudioService } from '@framework/audio';
+import { GuideModule } from '@framework/guide';
+import { InputModule, InputService } from '@framework/input';
+import type { Disposable, GameModule, OperationResult } from '@framework/kernel';
+import { ModuleRegistry, RandomStreams } from '@framework/kernel';
+import { LocalizationModule, LocalizationService } from '@framework/localization';
+import { RUNTIME_VERSION } from '@framework/public';
+import { QuestModule } from '@framework/quest';
+import { RedDotModule } from '@framework/reddot';
+import { RewardModule } from '@framework/reward';
+import { RulesModule } from '@framework/rules';
+import { SettingsModule, SettingsRegistry, SettingsService } from '@framework/settings';
+import { NavigationService, NotificationService, UIFlowModule } from '@framework/ui-flow';
+import { UserAssetModule } from '@framework/user-asset';
 
 /**
  * 游戏项目的组合根：唯一允许同时了解 Creator 适配器和运行时模块的位置。

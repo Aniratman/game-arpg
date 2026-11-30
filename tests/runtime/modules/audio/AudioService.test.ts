@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
+import { AudioService } from '@framework/audio';
+import type { AudioBackend, AudioPlayback } from '@framework/audio';
 import { succeed } from '@framework/kernel';
 import type { OperationResult } from '@framework/kernel';
-import { AudioService } from '@framework/modules/audio';
-import type { AudioBackend, AudioPlayback } from '@framework/modules/audio';
 
 class MemoryAudioBackend implements AudioBackend {
     public playCount = 0;

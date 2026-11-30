@@ -1,7 +1,8 @@
 import { AudioClip, AudioSource, Node, resources } from 'cc';
 
+import type { AudioBackend, AudioPlayback } from '@framework/audio';
 import { DomainError, fail, succeed } from '@framework/kernel';
-import type { AudioBackend, AudioPlayback, OperationResult } from '@framework/kernel';
+import type { OperationResult } from '@framework/kernel';
 
 interface AudioSlot {
     readonly source: AudioSource;

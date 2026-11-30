@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { GuideService } from '@framework/modules/guide';
-import { InputService } from '@framework/modules/input';
+import { GuideService } from '@framework/guide';
+import { InputService } from '@framework/input';
 
 function createGuide() {
     const input = new InputService();

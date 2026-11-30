@@ -1,7 +1,7 @@
-import type { Disposable } from '../framework/kernel';
-import type { AppLifecycleService } from '../framework/modules/app-lifecycle';
-
 import type { WechatApi } from './WechatApi';
+
+import type { AppLifecycleService } from '@framework/app-lifecycle';
+import type { Disposable } from '@framework/kernel';
 
 /**
  * 将微信 hide/show 映射为应用生命周期状态。

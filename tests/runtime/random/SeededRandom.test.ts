@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { RandomStreams, SeededRandom } from '@framework/kernel/random';
+import { RandomStreams, SeededRandom } from '@framework/kernel';
 
 describe('确定性随机数', () => {
     it('相同种子生成相同序列', () => {

@@ -1,12 +1,12 @@
-import { DomainError, fail, succeed } from '../../../framework/kernel';
-import type { OperationResult } from '../../../framework/kernel';
+import type { AssetRewardApplier } from './ArpgAssetRewardHandler';
+
+import { DomainError, fail, succeed } from '@framework/kernel';
+import type { OperationResult } from '@framework/kernel';
 import type {
     AssetContainerService,
     AssetDefinitionRegistry,
     AssetInstanceRepository,
-} from '../../../framework/modules/user-asset';
-
-import type { AssetRewardApplier } from './ArpgAssetRewardHandler';
+} from '@framework/user-asset';
 
 export interface AssetRewardDefinition {
     readonly key: string;

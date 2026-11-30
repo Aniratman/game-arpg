@@ -1,6 +1,7 @@
-import { EventBus } from '../../../framework/kernel';
 import { generateDungeon } from '../domain/dungeon/DungeonGenerator';
 import type { RoomGraph, RoomNode } from '../domain/dungeon/RoomGraph';
+
+import { EventBus } from '@framework/kernel';
 
 interface DungeonEvents extends Record<string, object> {
     'dungeon:room-entered': {

@@ -88,9 +88,13 @@ export class CocosInputSource {
     private readonly onTouchStart = (event: EventTouch): void => {
         const location = event.getUILocation();
         const size = view.getVisibleSize();
+        const touchId = event.getID();
+        if (touchId === null) {
+            return;
+        }
         if (location.x < size.width * 0.5) {
             this.touch = {
-                id: event.getID(),
+                id: touchId,
                 x: location.x,
                 y: location.y,
             };
@@ -103,7 +107,7 @@ export class CocosInputSource {
         }
 
         const action = location.y > size.height * 0.72 ? 'skill.primary' : 'attack';
-        this.actionTouchId = event.getID();
+        this.actionTouchId = touchId;
         this.actionTouchName = action;
         this.service.setActionValue(action, true);
     };

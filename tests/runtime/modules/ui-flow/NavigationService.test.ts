@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { CancelSource } from '@framework/kernel';
-import { NavigationService } from '@framework/modules/ui-flow';
-import type { NavigationPresenter, UiRoute } from '@framework/modules/ui-flow';
+import { NavigationService } from '@framework/ui-flow';
+import type { NavigationPresenter, UiRoute } from '@framework/ui-flow';
 
 const routes = new Map<string, UiRoute>([
     [

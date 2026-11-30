@@ -1,8 +1,6 @@
 import { JsonAsset, type AssetManager } from 'cc';
 
 import type { CocosBundleLoader } from '../../../cocos/CocosBundleLoader';
-import { DomainError, fail, succeed } from '../../../framework/kernel';
-import type { OperationResult } from '../../../framework/kernel';
 import type {
     AssetContainerConfig,
     AssetDefinitionConfig,
@@ -13,6 +11,9 @@ import type {
     RedDotConfig,
     RelicConfig,
 } from '../../../generated/config/ConfigTypes';
+
+import { DomainError, fail, succeed } from '@framework/kernel';
+import type { OperationResult } from '@framework/kernel';
 
 export type {
     AssetContainerConfig,

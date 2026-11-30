@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { AssetCodeCodec, AssetCodeLayout } from '@framework/modules/user-asset';
+import { AssetCodeCodec, AssetCodeLayout } from '@framework/user-asset';
 
 describe('AssetCode 编解码', () => {
     it('版本 1 位域可往返转换', () => {

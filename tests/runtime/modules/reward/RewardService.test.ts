@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { DomainError, fail, succeed } from '@framework/kernel';
 import type { OperationResult } from '@framework/kernel';
-import { RewardService } from '@framework/modules/reward';
-import type { RewardGrant, RewardHandler, RewardReservation } from '@framework/modules/reward';
+import { RewardService } from '@framework/reward';
+import type { RewardGrant, RewardHandler, RewardReservation } from '@framework/reward';
 
 class GoldHandler implements RewardHandler {
     public readonly kind = 'gold';

@@ -1,5 +1,6 @@
-import { RewardService } from '../../../framework/modules/reward';
 import type { RewardOption } from '../domain/loot/LootRoller';
+
+import { RewardService } from '@framework/reward';
 
 export class RewardSelectionSystem {
     private options: readonly RewardOption[] = [];

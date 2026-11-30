@@ -1,4 +1,4 @@
-import { EventBus, SeededRandom } from '../../../framework/kernel';
+import { EventBus, SeededRandom } from '@framework/kernel';
 
 export interface EnemySpawnDefinition {
     readonly enemyId: string;

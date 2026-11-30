@@ -1,10 +1,10 @@
-import type { Disposable } from '../framework/kernel';
-import type { AppLifecycleService } from '../framework/modules/app-lifecycle';
-
 import type { WechatApi } from './WechatApi';
 import { WechatLifecycleAdapter } from './WechatLifecycleAdapter';
 import { WechatMemoryAdapter } from './WechatMemoryAdapter';
 import { WechatSafeArea } from './WechatSafeArea';
+
+import type { AppLifecycleService } from '@framework/app-lifecycle';
+import type { Disposable } from '@framework/kernel';
 
 /**
  * 微信小游戏平台服务集合。

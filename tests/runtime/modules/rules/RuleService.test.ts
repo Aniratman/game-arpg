@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { RuleService } from '@framework/modules/rules';
+import { RuleService } from '@framework/rules';
 
 function createRules() {
     const rules = new RuleService({

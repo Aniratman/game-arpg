@@ -7,7 +7,7 @@ import {
     AssetPolicyRegistry,
     AssetContainerService,
     AssetInstanceRepository,
-} from '@framework/modules/user-asset';
+} from '@framework/user-asset';
 
 function createContainerService() {
     const codec = new AssetCodeCodec(AssetCodeLayout.Version1);

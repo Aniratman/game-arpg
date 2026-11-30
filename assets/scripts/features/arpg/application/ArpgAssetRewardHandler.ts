@@ -1,10 +1,6 @@
-import { DomainError, fail, succeed } from '../../../framework/kernel';
-import type { OperationResult } from '../../../framework/kernel';
-import type {
-    RewardGrant,
-    RewardHandler,
-    RewardReservation,
-} from '../../../framework/modules/reward';
+import { DomainError, fail, succeed } from '@framework/kernel';
+import type { OperationResult } from '@framework/kernel';
+import type { RewardGrant, RewardHandler, RewardReservation } from '@framework/reward';
 
 export interface AssetRewardApplier {
     apply(kind: string, id: string, amount: number): Promise<OperationResult<void>>;

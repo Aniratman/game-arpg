@@ -1,6 +1,6 @@
-import type { GameModule, ModuleContext } from '../framework/kernel';
-
 import type { WechatPlatformService } from './WechatPlatformService';
+
+import type { GameModule, ModuleContext } from '@framework/kernel';
 
 export class WechatPlatformModule implements GameModule {
     public constructor(private readonly platform: WechatPlatformService | null) {}

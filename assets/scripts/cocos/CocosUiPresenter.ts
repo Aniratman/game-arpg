@@ -3,7 +3,8 @@ import { instantiate, Node, Prefab } from 'cc';
 import { CocosBundleLoader } from './CocosBundleLoader';
 
 import { DomainError, fail, succeed } from '@framework/kernel';
-import type { NavigationPresenter, OperationResult, UiRoute } from '@framework/ui-flow';
+import type { OperationResult } from '@framework/kernel';
+import type { NavigationPresenter, UiRoute } from '@framework/ui-flow';
 
 export type UiScreenInitializer = (
     route: UiRoute,

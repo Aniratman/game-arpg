@@ -1,6 +1,6 @@
-import type { Disposable } from '../framework/kernel';
-
 import type { WechatApi } from './WechatApi';
+
+import type { Disposable } from '@framework/kernel';
 
 type MemoryWarningListener = (level: number) => void;
 

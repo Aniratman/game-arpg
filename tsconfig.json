@@ -1,4 +1,5 @@
 {
+    "extends": "./temp/tsconfig.cocos.json",
     "compilerOptions": {
         "target": "ES2022",
         "module": "ESNext",
@@ -25,10 +26,9 @@
             "@framework/rules": ["assets/scripts/framework/modules/rules"],
             "@framework/settings": ["assets/scripts/framework/modules/settings"],
             "@framework/ui-flow": ["assets/scripts/framework/modules/ui-flow"],
-            "@framework/user-asset": ["assets/scripts/framework/modules/user-asset"],
-            "@framework/*": ["assets/scripts/framework/*"]
+            "@framework/user-asset": ["assets/scripts/framework/modules/user-asset"]
         }
     },
-    "include": ["assets/**/*.ts", "tests/**/*.ts"],
+    "include": ["assets/**/*.ts"],
     "exclude": ["node_modules", "library", "temp", "build"]
 }

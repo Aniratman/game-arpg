@@ -2,6 +2,10 @@
     "name": "game-arpg",
     "private": true,
     "type": "module",
+    "workspaces": [
+        "assets/scripts/framework",
+        "tools/framework"
+    ],
     "scripts": {
         "ai:sync": "tsx tools/framework/src/cli/index.ts ai:sync --root .",
         "asset:allocate": "tsx tools/framework/src/cli/index.ts asset:allocate --root .",
@@ -10,6 +14,8 @@
         "build:report": "tsx tools/project/CollectBuildReport.ts",
         "config:check": "tsx tools/framework/src/cli/index.ts config:check --root .",
         "config:export": "tsx tools/framework/src/cli/index.ts config:export --root .",
+        "deps:check": "npm ls --depth=0 --workspaces --include-workspace-root",
+        "deps:install": "npm ci",
         "test": "vitest run",
         "lint": "eslint . --ext .ts --max-warnings=0",
         "lint:fix": "eslint . --ext .ts --fix",

@@ -20,17 +20,17 @@ export class BootController extends Component {
     private composition: ProjectComposition | null = null;
     private game: ArpgGameController | null = null;
 
-    protected start(): void {
+    protected override start(): void {
         console.info(`[Framework] runtime ${RUNTIME_VERSION}`);
         console.info(`[Framework] boot scene ${director.getScene()?.name ?? 'unknown'}`);
         void this.initializeComposition();
     }
 
-    protected update(deltaTime: number): void {
+    protected override update(deltaTime: number): void {
         this.clock.advance(deltaTime);
     }
 
-    protected onDestroy(): void {
+    protected override onDestroy(): void {
         this.game?.dispose();
         this.game = null;
         void this.composition?.dispose();

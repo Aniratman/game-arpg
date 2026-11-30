@@ -13,7 +13,6 @@
         "@framework/rules": "./assets/scripts/framework/modules/rules/index.ts",
         "@framework/settings": "./assets/scripts/framework/modules/settings/index.ts",
         "@framework/ui-flow": "./assets/scripts/framework/modules/ui-flow/index.ts",
-        "@framework/user-asset": "./assets/scripts/framework/modules/user-asset/index.ts",
-        "@framework/": "./assets/scripts/framework/"
+        "@framework/user-asset": "./assets/scripts/framework/modules/user-asset/index.ts"
     }
 }

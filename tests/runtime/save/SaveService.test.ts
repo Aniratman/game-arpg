@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { JsonSaveCodec, SaveService } from '@framework/kernel/save';
-import type { SaveStorage } from '@framework/kernel/save';
+import { JsonSaveCodec, SaveService } from '@framework/kernel';
+import type { SaveStorage } from '@framework/kernel';
 
 class MemorySaveStorage implements SaveStorage {
     public readonly values = new Map<string, string>();

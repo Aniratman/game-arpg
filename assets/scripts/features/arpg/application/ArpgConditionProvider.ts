@@ -1,4 +1,4 @@
-import type { ConditionProvider } from '../../../framework/modules/rules';
+import type { ConditionProvider } from '@framework/rules';
 
 export class ArpgConditionProvider implements ConditionProvider {
     private readonly values = new Map<string, unknown>();

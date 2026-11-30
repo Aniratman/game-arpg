@@ -1,10 +1,12 @@
 import type { CocosUiPresenter } from '../../../cocos/CocosUiPresenter';
-import type { OperationResult, UiRoute } from '../../../framework/modules/ui-flow';
 import { ArpgUiRoutes } from '../ui/UiKeys';
 import type { UiRouteKey } from '../ui/UiKeys';
 
 import { ArpgUiScreenView } from './ArpgUiScreenView';
 import type { ArpgScreenViewModel } from './ArpgUiScreenView';
+
+import type { OperationResult } from '@framework/kernel';
+import type { UiRoute } from '@framework/ui-flow';
 
 export class ArpgUiController {
     public constructor(private readonly presenter: CocosUiPresenter) {

@@ -1,26 +1,3 @@
-import { DomainError } from '../../../framework/kernel';
-import { GuideService } from '../../../framework/modules/guide';
-import type { GuidePresenter } from '../../../framework/modules/guide';
-import type { InputService } from '../../../framework/modules/input';
-import { QuestService } from '../../../framework/modules/quest';
-import { RedDotService } from '../../../framework/modules/reddot';
-import type {
-    RedDotAggregation,
-    RedDotDefinition,
-    RedDotMode,
-} from '../../../framework/modules/reddot';
-import { RewardService } from '../../../framework/modules/reward';
-import { RuleService } from '../../../framework/modules/rules';
-import type { ConditionDefinition } from '../../../framework/modules/rules';
-import {
-    AssetCodeCodec,
-    AssetCodeLayout,
-    AssetContainerService,
-    AssetDefinitionRegistry,
-    AssetInstanceRepository,
-    AssetPolicyRegistry,
-    AssetQueryService,
-} from '../../../framework/modules/user-asset';
 import type { ArpgContent, AssetDefinitionConfig, LootTableConfig } from '../content/ArpgContent';
 import { LootRoller } from '../domain/loot/LootRoller';
 import type { LootTableDefinition, RewardOption } from '../domain/loot/LootRoller';
@@ -29,6 +6,26 @@ import { ArpgAssetRewardApplier } from './ArpgAssetRewardApplier';
 import { ArpgAssetRewardHandler } from './ArpgAssetRewardHandler';
 import { ArpgConditionProvider } from './ArpgConditionProvider';
 import { RewardSelectionSystem } from './RewardSelectionSystem';
+
+import { GuideService } from '@framework/guide';
+import type { GuidePresenter } from '@framework/guide';
+import type { InputService } from '@framework/input';
+import { DomainError } from '@framework/kernel';
+import { QuestService } from '@framework/quest';
+import { RedDotService } from '@framework/reddot';
+import type { RedDotAggregation, RedDotDefinition, RedDotMode } from '@framework/reddot';
+import { RewardService } from '@framework/reward';
+import { RuleService } from '@framework/rules';
+import type { ConditionDefinition } from '@framework/rules';
+import {
+    AssetCodeCodec,
+    AssetCodeLayout,
+    AssetContainerService,
+    AssetDefinitionRegistry,
+    AssetInstanceRepository,
+    AssetPolicyRegistry,
+    AssetQueryService,
+} from '@framework/user-asset';
 
 export interface ArpgGameRuntimeOptions {
     readonly content: ArpgContent;

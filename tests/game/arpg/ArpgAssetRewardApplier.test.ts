@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { ArpgAssetRewardApplier } from '../../../assets/scripts/features/arpg/application/ArpgAssetRewardApplier';
+
 import {
     AssetCodeCodec,
     AssetCodeLayout,
@@ -8,7 +9,7 @@ import {
     AssetDefinitionRegistry,
     AssetInstanceRepository,
     AssetPolicyRegistry,
-} from '../../../assets/scripts/framework/modules/user-asset';
+} from '@framework/user-asset';
 
 function createApplier() {
     const codec = new AssetCodeCodec(AssetCodeLayout.Version1);

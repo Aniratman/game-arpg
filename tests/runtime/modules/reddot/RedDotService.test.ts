@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { RedDotService } from '@framework/modules/reddot';
+import { RedDotService } from '@framework/reddot';
 
 describe('红点模块', () => {
     it('子节点计数聚合到父节点并可标记已读', () => {

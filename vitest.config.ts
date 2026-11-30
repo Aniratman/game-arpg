@@ -2,7 +2,6 @@ import { fileURLToPath } from 'node:url';
 
 import { defineConfig } from 'vitest/config';
 
-const frameworkRoot = fileURLToPath(new URL('./assets/scripts/framework', import.meta.url));
 const frameworkModule = (name: string): string =>
     fileURLToPath(new URL(`./assets/scripts/framework/modules/${name}`, import.meta.url));
 
@@ -27,7 +26,6 @@ export default defineConfig({
             '@framework/settings': frameworkModule('settings'),
             '@framework/ui-flow': frameworkModule('ui-flow'),
             '@framework/user-asset': frameworkModule('user-asset'),
-            '@framework': frameworkRoot,
         },
     },
     test: {

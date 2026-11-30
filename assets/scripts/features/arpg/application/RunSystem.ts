@@ -1,6 +1,7 @@
-import { EventBus } from '../../../framework/kernel';
 import { RunCoordinator } from '../domain/run/RunCoordinator';
 import type { RunStateSnapshot } from '../domain/run/RunState';
+
+import { EventBus } from '@framework/kernel';
 
 interface RunEvents extends Record<string, object> {
     'run:started': {

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { ObjectPool } from '@framework/kernel/pooling';
-import type { Poolable } from '@framework/kernel/pooling';
+import { ObjectPool } from '@framework/kernel';
+import type { Poolable } from '@framework/kernel';
 
 interface TestObject extends Poolable {
     readonly createdOrder: number;

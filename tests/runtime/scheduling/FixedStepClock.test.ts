@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { FixedStepClock } from '@framework/kernel/scheduling';
+import { FixedStepClock } from '@framework/kernel';
 
 describe('固定步长时钟', () => {
     it('单帧最多推进三个逻辑步', () => {

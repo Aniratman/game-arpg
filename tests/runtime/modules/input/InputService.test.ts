@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { InputService } from '@framework/modules/input';
+import { InputService } from '@framework/input';
 
 describe('输入模块', () => {
     it('弹窗上下文阻塞游戏移动输入', () => {

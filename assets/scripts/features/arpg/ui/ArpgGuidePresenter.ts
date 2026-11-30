@@ -1,4 +1,4 @@
-import type { GuidePresenter } from '../../../framework/modules/guide';
+import type { GuidePresenter } from '@framework/guide';
 
 export class ArpgGuidePresenter implements GuidePresenter {
     private current: string | null = null;

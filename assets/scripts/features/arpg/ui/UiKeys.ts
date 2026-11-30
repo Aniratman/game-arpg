@@ -1,4 +1,4 @@
-import type { UiRoute } from '../../../framework/modules/ui-flow';
+import type { UiRoute } from '@framework/ui-flow';
 
 export const UiRouteKeys = [
     'MainMenu',

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { DomainError, fail, succeed } from '@framework/kernel/contracts';
+import { DomainError, fail, succeed } from '@framework/kernel';
 
 describe('操作结果', () => {
     it('保留成功和失败的具体类型', () => {

@@ -1,6 +1,5 @@
 import { _decorator, Color, Component, Graphics, Label, Node, UITransform, Vec3 } from 'cc';
 
-import { SeededRandom } from '../../../framework/kernel';
 import type { ProjectComposition } from '../../../project/ProjectComposition';
 import type { ArpgGameRuntime } from '../application/ArpgGameRuntime';
 import { SkillSystem } from '../application/SkillSystem';
@@ -13,6 +12,8 @@ import { RoomEncounter } from '../domain/dungeon/RoomEncounter';
 import { EnemyBrain } from '../domain/enemy/EnemyBrain';
 
 import { CombatViewCoordinator } from './CombatViewCoordinator';
+
+import { SeededRandom } from '@framework/kernel';
 
 const { ccclass } = _decorator;
 
@@ -76,7 +77,7 @@ export class BattleSceneController extends Component {
         this.registerSkills();
     }
 
-    protected update(deltaTime: number): void {
+    protected override update(deltaTime: number): void {
         if (
             this.world === null ||
             this.views === null ||
@@ -104,7 +105,7 @@ export class BattleSceneController extends Component {
         this.updateOutcome();
     }
 
-    protected onDestroy(): void {
+    protected override onDestroy(): void {
         this.views?.clear();
     }
 

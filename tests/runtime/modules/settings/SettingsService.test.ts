@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { DomainError, fail, succeed } from '@framework/kernel';
-import { SettingsRegistry, SettingsService, SettingToken } from '@framework/modules/settings';
-import type { SettingsPersistence } from '@framework/modules/settings';
+import { SettingsRegistry, SettingsService, SettingToken } from '@framework/settings';
+import type { SettingsPersistence } from '@framework/settings';
 
 class MemorySettingsPersistence implements SettingsPersistence {
     public values: Record<string, unknown> = {};

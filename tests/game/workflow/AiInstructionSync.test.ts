@@ -15,6 +15,7 @@ describe('AI 指令同步', () => {
             expect(content).toContain('4 个空格');
             expect(content).toContain('ESLint');
             expect(content).toContain('npm run lint');
+            expect(content).toContain('import map');
             expect(content).toContain('Excel 是唯一玩法数据源');
             expect(content).toContain('只依赖公开端口');
         }

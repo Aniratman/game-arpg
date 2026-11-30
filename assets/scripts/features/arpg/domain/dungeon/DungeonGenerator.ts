@@ -1,7 +1,7 @@
-import { SeededRandom } from '../../../../framework/kernel';
-
 import { RoomGraph } from './RoomGraph';
 import type { RoomNode, RoomType } from './RoomGraph';
+
+import { SeededRandom } from '@framework/kernel';
 
 export interface DungeonGenerationInput {
     readonly seed: number;

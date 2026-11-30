@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { CancelSource, DomainError } from '@framework/kernel/contracts';
+import { CancelSource, DomainError } from '@framework/kernel';
 
 describe('取消令牌', () => {
     it('只通知一次并阻止取消后的工作', () => {

@@ -1,8 +1,8 @@
-import { EventBus } from '../../../../framework/kernel';
-
 import type { AttributeSet } from './AttributeSet';
 import { calculateDamage } from './DamageCalculator';
 import { SpatialHash } from './SpatialHash';
+
+import { EventBus } from '@framework/kernel';
 
 export interface CombatActor {
     readonly id: string;

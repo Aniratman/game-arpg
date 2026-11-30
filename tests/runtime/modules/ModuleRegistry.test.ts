@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import type { GameModule, ModuleContext } from '@framework/kernel/contracts';
-import { ModuleRegistry } from '@framework/kernel/modules';
-import type { ModuleDefinition } from '@framework/kernel/modules';
+import { ModuleRegistry } from '@framework/kernel';
+import type { GameModule, ModuleContext, ModuleDefinition } from '@framework/kernel';
 
 const context: ModuleContext = {
     runtimeVersion: '0.1.0',

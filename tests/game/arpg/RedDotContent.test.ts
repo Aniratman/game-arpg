@@ -3,11 +3,8 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { RedDotService } from '../../../assets/scripts/framework/modules/reddot';
-import type {
-    RedDotAggregation,
-    RedDotMode,
-} from '../../../assets/scripts/framework/modules/reddot';
+import { RedDotService } from '@framework/reddot';
+import type { RedDotAggregation, RedDotMode } from '@framework/reddot';
 
 interface RedDotConfig {
     readonly id: string;

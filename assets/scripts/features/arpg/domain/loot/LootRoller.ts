@@ -1,4 +1,4 @@
-import { SeededRandom } from '../../../../framework/kernel';
+import { SeededRandom } from '@framework/kernel';
 
 export type RewardOptionKind = 'equipment' | 'relic' | 'gold';
 

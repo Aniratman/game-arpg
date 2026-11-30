@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-    AssetCodeCodec,
-    AssetCodeLayout,
-    AssetDefinitionRegistry,
-} from '@framework/modules/user-asset';
+import { AssetCodeCodec, AssetCodeLayout, AssetDefinitionRegistry } from '@framework/user-asset';
 
 const codec = new AssetCodeCodec(AssetCodeLayout.Version1);
 

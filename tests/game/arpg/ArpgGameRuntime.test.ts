@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 
 import { ArpgGameRuntime } from '../../../assets/scripts/features/arpg/application/ArpgGameRuntime';
 import type { ArpgContent } from '../../../assets/scripts/features/arpg/content/ArpgContent';
-import type { GuidePresenter } from '../../../assets/scripts/framework/modules/guide';
-import { InputService } from '../../../assets/scripts/framework/modules/input';
-import { QuestState } from '../../../assets/scripts/framework/modules/quest';
+
+import type { GuidePresenter } from '@framework/guide';
+import { InputService } from '@framework/input';
+import { QuestState } from '@framework/quest';
 
 describe('ARPG game runtime', () => {
     it('completes a boss quest and grants a selected reward', async () => {

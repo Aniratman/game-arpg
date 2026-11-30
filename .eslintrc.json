@@ -18,7 +18,7 @@
         "import/resolver": {
             "typescript": {
                 "alwaysTryTypes": true,
-                "project": ["./tsconfig.json"]
+                "project": ["./tsconfig.test.json"]
             },
             "node": {
                 "extensions": [".ts", ".d.ts", ".js", ".json"]
