@@ -48,34 +48,6 @@
         {
             "tableKey": "arpg.ui.RedDot",
             "hash": "9139a701280b7f16634ccb38992f1b53924befa3656f6c84b67f81bb5c381cc0"
-        },
-        {
-            "tableKey": "shared.asset.AssetContainer",
-            "hash": "46a4490097ab2a4f6cd13bf7a4428c6ca160fa35dd3f58a5a3a5d07524bf5ae8"
-        },
-        {
-            "tableKey": "shared.asset.AssetDefinition",
-            "hash": "47f13812a18f1015edd7395c84343b692077ec9d0606b302d27548e061c1fd9a"
-        },
-        {
-            "tableKey": "shared.asset.AssetPolicy",
-            "hash": "e436ec13dfbbe559e82c568bad50a38a8c63d155469b493bcc7956d1fd17942a"
-        },
-        {
-            "tableKey": "shared.config.System",
-            "hash": "5a1f4640df715900f3961c69ace8f4cc4c6fb7a8f1f140247b40d94d20218899"
-        },
-        {
-            "tableKey": "shared.localization.Locale",
-            "hash": "e382af388c364574cdcd61db682849f5b1387fd20149f8d6834c2a506bc0ea2e"
-        },
-        {
-            "tableKey": "shared.localization.LocalizationAsset",
-            "hash": "72842a575104ae1989f1b698aace6bf6bd1bf76eeebefe73e26ff89fa20b2a52"
-        },
-        {
-            "tableKey": "shared.localization.LocalizationEntry",
-            "hash": "96f1cbc1d67a01a7d799ab491a2337e6af79910d1d5c84756aa0ec343336192a"
         }
     ]
 }

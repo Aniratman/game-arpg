@@ -16,7 +16,7 @@ interface RedDotConfig {
 describe('红点配置', () => {
     it('按父子关系聚合未读数量', async () => {
         const entries = await readJson<readonly RedDotConfig[]>(
-            join(process.cwd(), 'assets/bundles/config-arpg/config/arpg/ui/RedDot.json'),
+            join(process.cwd(), 'assets/bundles/config-arpg/tables/arpg/ui/RedDot.json'),
         );
         const service = new RedDotService(
             entries.map((entry) => ({

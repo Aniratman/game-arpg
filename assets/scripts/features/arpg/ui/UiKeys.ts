@@ -16,7 +16,7 @@ export const ArpgUiRoutes: ReadonlyMap<string, UiRoute> = new Map([
         {
             key: 'MainMenu',
             bundle: 'arpg-ui',
-            prefab: 'screens/MainMenu',
+            prefab: 'prefabs/screens/MainMenu',
             allowDuplicate: false,
         },
     ],
@@ -34,7 +34,7 @@ export const ArpgUiRoutes: ReadonlyMap<string, UiRoute> = new Map([
         {
             key: 'Inventory',
             bundle: 'arpg-ui',
-            prefab: 'screens/Inventory',
+            prefab: 'prefabs/screens/Inventory',
             allowDuplicate: false,
         },
     ],
@@ -43,7 +43,7 @@ export const ArpgUiRoutes: ReadonlyMap<string, UiRoute> = new Map([
         {
             key: 'Settlement',
             bundle: 'arpg-ui',
-            prefab: 'screens/Settlement',
+            prefab: 'prefabs/screens/Settlement',
             allowDuplicate: false,
         },
     ],
@@ -52,7 +52,7 @@ export const ArpgUiRoutes: ReadonlyMap<string, UiRoute> = new Map([
         {
             key: 'RewardSelection',
             bundle: 'arpg-ui',
-            prefab: 'screens/RewardSelection',
+            prefab: 'prefabs/screens/RewardSelection',
             allowDuplicate: false,
         },
     ],

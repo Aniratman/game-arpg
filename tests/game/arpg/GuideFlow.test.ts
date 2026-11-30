@@ -18,7 +18,7 @@ interface GuideConfig {
 describe('新手引导内容', () => {
     it('完成移动和攻击前阻塞玩法，全部步骤后解除', async () => {
         const entries = await readJson<readonly GuideConfig[]>(
-            join(process.cwd(), 'assets/bundles/config-arpg/config/arpg/guidance/Guide.json'),
+            join(process.cwd(), 'assets/bundles/config-arpg/tables/arpg/guidance/Guide.json'),
         );
         const steps = [...entries]
             .sort((left, right) => left.order - right.order)

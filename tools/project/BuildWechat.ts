@@ -124,7 +124,7 @@ async function loadMainBudget(): Promise<number> {
                 'assets',
                 'bundles',
                 'config-common',
-                'config',
+                'tables',
                 'shared',
                 'config',
                 'System.json',

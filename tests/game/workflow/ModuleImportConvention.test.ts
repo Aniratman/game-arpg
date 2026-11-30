@@ -17,8 +17,14 @@ interface ImportMap {
 interface TypeScriptConfig {
     readonly extends?: string;
     readonly compilerOptions?: {
+        readonly baseUrl?: string;
         readonly paths?: Readonly<Record<string, readonly string[]>>;
     };
+}
+
+interface WorkspaceSettings {
+    readonly 'typescript.tsdk'?: string;
+    readonly 'typescript.enablePromptUseWorkspaceTsdk'?: boolean;
 }
 
 const SOURCE_ROOTS = [
@@ -45,6 +51,9 @@ describe('module import convention', () => {
         );
         const importMap = await readJson<ImportMap>(join(process.cwd(), 'import-map.json'));
         const tsconfig = await readJson<TypeScriptConfig>(join(process.cwd(), 'tsconfig.json'));
+        const tsconfigTest = await readJson<TypeScriptConfig>(
+            join(process.cwd(), 'tsconfig.test.json'),
+        );
 
         expect(tsconfig.extends).toBe('./temp/tsconfig.cocos.json');
         expect(settings.script?.importMap).toBe('project://import-map.json');
@@ -53,9 +62,19 @@ describe('module import convention', () => {
         );
         expect(importMap.imports['@framework/']).toBeUndefined();
         expect(tsconfig.compilerOptions?.paths?.['@framework/kernel']).toEqual([
-            'assets/scripts/framework/kernel',
+            './assets/scripts/framework/kernel',
         ]);
         expect(tsconfig.compilerOptions?.paths?.['@framework/*']).toBeUndefined();
+        expect(tsconfigTest.compilerOptions?.paths?.['@framework/*']).toBeUndefined();
+
+        for (const config of [tsconfig, tsconfigTest]) {
+            expect(config.compilerOptions?.baseUrl).toBeUndefined();
+            for (const targets of Object.values(config.compilerOptions?.paths ?? {})) {
+                for (const target of targets) {
+                    expect(target.startsWith('./')).toBe(true);
+                }
+            }
+        }
 
         for (const target of Object.values(importMap.imports)) {
             expect(existsSync(join(process.cwd(), target)), target).toBe(true);
@@ -71,6 +90,15 @@ describe('module import convention', () => {
                 expect(content, displayPath).not.toMatch(FRAMEWORK_DEEP_MODULE_PATTERN);
             }
         }
+    });
+
+    it('uses the workspace TypeScript version in the IDE', async () => {
+        const settings = await readJson<WorkspaceSettings>(
+            join(process.cwd(), '.vscode/settings.json'),
+        );
+
+        expect(settings['typescript.tsdk']).toBe('node_modules/typescript/lib');
+        expect(settings['typescript.enablePromptUseWorkspaceTsdk']).toBe(true);
     });
 });
 

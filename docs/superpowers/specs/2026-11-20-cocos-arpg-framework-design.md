@@ -1167,6 +1167,13 @@ arpg-common/
 └─ shaders/
 ```
 
+### 8.5.1 当前阶段目录占位规范
+
+`arpg-common` 当前阶段只建立 `prefabs/`、`textures/`、`animations/`、`audios/`、
+`effects/`、`materials/` 一级目录，不预建未经资源需求验证的二级分类。每个一级目录
+必须提交 `.gitkeep` 和对应的 Creator `.meta` 文件，保证空目录可在 Git 中稳定恢复。
+正式美术资源接入后，再按实际用途补充二级目录。。
+
 ### 8.6 arpg-world
 
 ```text

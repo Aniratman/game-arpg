@@ -16,32 +16,37 @@ interface ConfigManifest {
 describe('垂直切片配置内容', () => {
     it('生成完整的首版玩法表与资产编码', async () => {
         const root = process.cwd();
-        const [manifest, weapons, enemies, equipment, relics, floors, assets] = await Promise.all([
-            readJson<ConfigManifest>(
-                join(root, 'assets/bundles/config-common/config/manifest.json'),
-            ),
-            readJson<readonly unknown[]>(
-                join(root, 'assets/bundles/config-arpg/config/arpg/combat/Weapon.json'),
-            ),
-            readJson<readonly unknown[]>(
-                join(root, 'assets/bundles/config-arpg/config/arpg/dungeon/Enemy.json'),
-            ),
-            readJson<readonly unknown[]>(
-                join(root, 'assets/bundles/config-arpg/config/arpg/equipment/Equipment.json'),
-            ),
-            readJson<readonly unknown[]>(
-                join(root, 'assets/bundles/config-arpg/config/arpg/loot/Relic.json'),
-            ),
-            readJson<readonly unknown[]>(
-                join(root, 'assets/bundles/config-arpg/config/arpg/dungeon/Floor.json'),
-            ),
-            readJson<{ readonly assets: readonly { readonly key: string }[] }>(
-                join(root, 'configs/identity/AssetCodeRegistry.json'),
-            ),
-        ]);
+        const [commonManifest, arpgManifest, weapons, enemies, equipment, relics, floors, assets] =
+            await Promise.all([
+                readJson<ConfigManifest>(join(root, 'assets/bundles/config-common/manifest.json')),
+                readJson<ConfigManifest>(join(root, 'assets/bundles/config-arpg/manifest.json')),
+                readJson<readonly unknown[]>(
+                    join(root, 'assets/bundles/config-arpg/tables/arpg/combat/Weapon.json'),
+                ),
+                readJson<readonly unknown[]>(
+                    join(root, 'assets/bundles/config-arpg/tables/arpg/dungeon/Enemy.json'),
+                ),
+                readJson<readonly unknown[]>(
+                    join(root, 'assets/bundles/config-arpg/tables/arpg/equipment/Equipment.json'),
+                ),
+                readJson<readonly unknown[]>(
+                    join(root, 'assets/bundles/config-arpg/tables/arpg/loot/Relic.json'),
+                ),
+                readJson<readonly unknown[]>(
+                    join(root, 'assets/bundles/config-arpg/tables/arpg/dungeon/Floor.json'),
+                ),
+                readJson<{ readonly assets: readonly { readonly key: string }[] }>(
+                    join(root, 'configs/identity/AssetCodeRegistry.json'),
+                ),
+            ]);
+        const manifestTables = [...commonManifest.tables, ...arpgManifest.tables];
 
-        expect(manifest.tables).toHaveLength(19);
-        expect(manifest.tables.every((table) => table.hash.length === 64)).toBe(true);
+        expect(manifestTables).toHaveLength(19);
+        expect(manifestTables.every((table) => table.hash.length === 64)).toBe(true);
+        expect(commonManifest.tables.every((table) => table.tableKey.startsWith('shared.'))).toBe(
+            true,
+        );
+        expect(arpgManifest.tables.every((table) => table.tableKey.startsWith('arpg.'))).toBe(true);
         expect(weapons).toHaveLength(3);
         expect(enemies).toHaveLength(7);
         expect(equipment).toHaveLength(12);
