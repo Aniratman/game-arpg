@@ -1,5 +1,7 @@
 # Cocos Creator 3.8.8 微信小游戏 ARPG Roguelike 框架设计规格
 
+> 注：本文保留原始设计过程。当前目录结构与命名以 docs/ai/SourceRules.md、README.md 和仓库实际资源为准；8.5.1 的现阶段规范优先于早期目录树。
+
 - 日期：2026-11-20
 - 状态：已确认设计，待规格审阅
 - 目标编辑器：Cocos Creator 3.8.8
@@ -1075,9 +1077,9 @@ npm run verify:asset-codes
 
 ```text
 assets/
-├─ scenes/boot.scene
-├─ prefabs/loading/
-├─ art/boot/
+├─ scenes/Boot.scene
+├─ bundles/arpg-ui/prefabs/screens/
+├─ bundles/arpg-common/textures/
 ├─ scripts/
 └─ bundles/
 ```
@@ -1178,7 +1180,7 @@ arpg-common/
 
 ```text
 arpg-world/
-├─ scenes/battle.scene
+├─ scenes/battle.prefab
 ├─ prefabs/
 │  ├─ rooms/
 │  │  ├─ room-template.prefab

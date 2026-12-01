@@ -21,7 +21,6 @@ describe('微信 Bundle 策略', () => {
 
         expect(policies.map((policy) => policy.name)).toEqual([
             'arpg-common',
-            'arpg-stage-01',
             'arpg-ui',
             'arpg-world',
             'config-arpg',

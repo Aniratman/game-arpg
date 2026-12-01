@@ -446,7 +446,7 @@ it('每次投射物事件都从对象池获取视图', () => {
 
 - [x] **步骤 4：在 Creator 中验证**
 
-打开 `boot.scene`，确认无缺失组件或 Console 错误，完成一次短战斗预览。
+打开 `Boot.scene`，确认无缺失组件或 Console 错误，完成一次短战斗预览。
 
 - [x] **步骤 5：提交**
 
@@ -461,9 +461,9 @@ git commit -m "feat: add pooled combat views"
 
 **文件：**
 
-- 新建：`assets/scenes/boot.scene`
+- 新建：`assets/scenes/Boot.scene`
 - 新建：`assets/scenes/MainMenu.scene`
-- 新建：`assets/bundles/arpg-world/scenes/battle.scene`
+- 新建：`assets/bundles/arpg-world/scenes/battle.prefab`
 - 新建：`assets/bundles/arpg-ui/prefabs/screens/MainMenu.prefab`
 - 新建：`assets/bundles/arpg-ui/prefabs/screens/Settlement.prefab`
 - 新建：`assets/bundles/arpg-ui/prefabs/screens/Inventory.prefab`
@@ -497,7 +497,7 @@ it('注册首版全部页面', () => {
 
 - [x] **步骤 4：Creator 预览完整流程**
 
-从 `boot.scene` 进入主菜单、开始本局、打开背包、选择遗物并进入结算。验证返回和弹窗输入阻塞。
+从 `Boot.scene` 进入主菜单、开始本局、打开背包、选择遗物并进入结算。验证返回和弹窗输入阻塞。
 
 - [x] **步骤 5：提交**
 
