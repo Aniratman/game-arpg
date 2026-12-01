@@ -55,7 +55,14 @@ function createContent(): ArpgContent {
         new Map(entries.map((entry) => [entry.id, entry]));
 
     return {
-        system: map([]),
+        system: map([
+            {
+                id: 'system.initial-floor',
+                kind: 'string',
+                value: 'floor-1',
+                description: '',
+            },
+        ]),
         weapons: map([]),
         skills: map([]),
         floors: map([]),

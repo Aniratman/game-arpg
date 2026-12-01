@@ -1,4 +1,5 @@
 import type { ArpgContent, AssetDefinitionConfig, LootTableConfig } from '../content/ArpgContent';
+import { requireSystemText } from '../content/ContentRequirements';
 import type { ArpgEventMap } from '../domain/ArpgEventMap';
 import { LootRoller } from '../domain/loot/LootRoller';
 import type { LootTableDefinition, RewardOption } from '../domain/loot/LootRoller';
@@ -151,7 +152,10 @@ export class ArpgGameRuntime {
         const isGuideBoss = Array.from(this.options.content.guides.values()).some(
             (entry) => entry.stepId === 'boss' && entry.targetKey === enemyId,
         );
-        if (isGuideBoss || enemyId === this.options.content.floors.get('floor-1')?.bossId) {
+        const initialFloor = this.options.content.floors.get(
+            requireSystemText(this.options.content.system, 'system.initial-floor'),
+        );
+        if (isGuideBoss || enemyId === initialFloor?.bossId) {
             this.setRedDotCount('reddot.boss', 0);
             await this.advanceGuide('boss');
         }

@@ -15,7 +15,7 @@
         },
         {
             "tableKey": "shared.config.System",
-            "hash": "5a1f4640df715900f3961c69ace8f4cc4c6fb7a8f1f140247b40d94d20218899"
+            "hash": "028db9272c9bfa0b517047035fe40c517e456d43169b596c0e1f88fd87f392e8"
         },
         {
             "tableKey": "shared.localization.Locale",
@@ -27,7 +27,7 @@
         },
         {
             "tableKey": "shared.localization.LocalizationEntry",
-            "hash": "96f1cbc1d67a01a7d799ab491a2337e6af79910d1d5c84756aa0ec343336192a"
+            "hash": "13e786190cd3768901bb0ca22948bced44113bb39285b63cfe1ecde077c6f5a3"
         }
     ]
 }

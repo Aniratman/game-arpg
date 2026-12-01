@@ -3,6 +3,7 @@ import { director, Node } from 'cc';
 import type { ProjectComposition } from '../../../project/ProjectComposition';
 import type { ArpgGameRuntime } from '../application/ArpgGameRuntime';
 import type { ArpgContent } from '../content/ArpgContent';
+import { requireLocalizedText, requireSystemText } from '../content/ContentRequirements';
 import type { RewardOption } from '../domain/loot/LootRoller';
 
 import { ArpgUiController } from './ArpgUiController';
@@ -36,16 +37,16 @@ export class ArpgGameController {
         await this.hideOverlays();
         await this.ui.show('MainMenu', {
             kind: 'panel',
-            title: this.localize('ui.title', '余烬地牢'),
-            subtitle: 'Roguelike ARPG · 微信小游戏垂直切片',
-            lines: ['清理外墓地，击败地牢守望者。', '所有数值与内容均来自 Excel 配置。'],
+            title: this.localize('ui.title'),
+            subtitle: this.localize('menu.subtitle'),
+            lines: [this.localize('menu.line.move'), this.localize('menu.line.data')],
             actions: [
                 {
-                    label: '开始挑战',
+                    label: this.localize('ui.start'),
                     onClick: () => this.startBattle(),
                 },
                 {
-                    label: '查看背包',
+                    label: this.localize('menu.inventory'),
                     onClick: () => this.showInventory(),
                 },
             ],
@@ -71,7 +72,9 @@ export class ArpgGameController {
     }
 
     private async handleVictory(): Promise<void> {
-        const floor = this.content.floors.get('floor-1');
+        const floor = this.content.floors.get(
+            requireSystemText(this.content.system, 'system.initial-floor'),
+        );
         if (floor === undefined) {
             await this.showSettlement(true);
             return;
@@ -96,11 +99,12 @@ export class ArpgGameController {
 
         await this.ui.show('RewardSelection', {
             kind: 'rewards',
-            title: '选择一件战利品',
-            subtitle: '奖励在确认后通过 RewardService 入账。',
+            title: this.localize('reward.title'),
+            subtitle: this.localize('reward.subtitle'),
             options: this.rewardOptions.map((option, index) => ({
                 title: this.rewardName(option),
                 detail: this.rewardDetail(option),
+                actionLabel: `${this.localize('reward.select')} ${index + 1}`,
                 onClick: () => this.chooseReward(index),
             })),
         });
@@ -118,12 +122,12 @@ export class ArpgGameController {
     private async showInventory(): Promise<void> {
         await this.ui.show('Inventory', {
             kind: 'panel',
-            title: '背包与资产',
-            subtitle: '唯一装备以实例保存，货币和遗物按容器堆叠。',
+            title: this.localize('inventory.title'),
+            subtitle: this.localize('inventory.subtitle'),
             lines: this.inventoryLines(),
             actions: [
                 {
-                    label: '返回',
+                    label: this.localize('inventory.back'),
                     onClick: async () => {
                         await this.ui.hide('Inventory');
                     },
@@ -136,18 +140,22 @@ export class ArpgGameController {
         await this.ui.hide('RewardSelection');
         await this.ui.show('Settlement', {
             kind: 'panel',
-            title: victory ? '挑战完成' : '挑战失败',
-            subtitle: victory ? '外墓地已清理。' : '调整走位与技能节奏后再次尝试。',
+            title: victory
+                ? this.localize('settlement.victory')
+                : this.localize('settlement.defeat'),
+            subtitle: victory
+                ? this.localize('settlement.victory-subtitle')
+                : this.localize('settlement.defeat-subtitle'),
             lines: this.inventoryLines().slice(0, 5),
             actions: [
                 {
-                    label: '再次挑战',
+                    label: this.localize('settlement.retry'),
                     onClick: () => {
                         director.loadScene('Boot');
                     },
                 },
                 {
-                    label: '返回主菜单',
+                    label: this.localize('settlement.main-menu'),
                     onClick: () => this.returnToMainMenu(),
                 },
             ],
@@ -178,7 +186,7 @@ export class ArpgGameController {
                 lines.push(`${this.assetName(definition.id, definition.displayName)} ×${amount}`);
             }
         }
-        return lines.length === 0 ? ['尚未获得战利品。'] : lines;
+        return lines.length === 0 ? [this.localize('inventory.empty')] : lines;
     }
 
     private rewardName(option: RewardOption): string {
@@ -190,17 +198,22 @@ export class ArpgGameController {
         if (relic !== undefined) {
             return relic.name;
         }
-        return option.kind === 'gold' ? '金币' : option.id;
+        return option.kind === 'gold'
+            ? this.localize('reward.gold')
+            : this.localize('reward.option-fallback');
     }
 
     private rewardDetail(option: RewardOption): string {
         switch (option.kind) {
             case 'gold':
-                return `获得 ${option.amount} 金币`;
+                return `${this.localize('reward.gold')} ${option.amount}`;
             case 'equipment':
-                return '唯一装备实例';
+                return this.localize('reward.unique-equipment');
             case 'relic':
-                return this.content.relics.get(option.id)?.description ?? '遗物';
+                return (
+                    this.content.relics.get(option.id)?.description ??
+                    this.localize('reward.option-fallback')
+                );
         }
     }
 
@@ -227,7 +240,7 @@ export class ArpgGameController {
         }
     }
 
-    private localize(key: string, fallback: string): string {
-        return this.content.localization.get(key) ?? fallback;
+    private localize(key: string): string {
+        return requireLocalizedText(this.content.localization, key);
     }
 }

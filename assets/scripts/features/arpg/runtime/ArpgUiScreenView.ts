@@ -8,6 +8,7 @@ export interface ArpgScreenAction {
 export interface ArpgRewardScreenOption {
     readonly title: string;
     readonly detail: string;
+    readonly actionLabel: string;
     readonly onClick: () => void | Promise<void>;
 }
 
@@ -91,7 +92,7 @@ function renderRewards(node: Node, view: ArpgRewardScreenViewModel): void {
         createLabel(node, option.detail, new Vec3(x, -22), 18, new Color(210, 219, 210, 255), 220);
         createButton(
             node,
-            `选择 ${index + 1}`,
+            option.actionLabel,
             new Vec3(x, -156),
             new Color(62, 96, 78, 255),
             option.onClick,

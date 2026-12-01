@@ -1,3 +1,4 @@
+import { requireSystemNumber } from '../content/ContentRequirements';
 import type { ArpgEventMap } from '../domain/ArpgEventMap';
 import { generateDungeon } from '../domain/dungeon/DungeonGenerator';
 import type { RoomGraph, RoomNode } from '../domain/dungeon/RoomGraph';
@@ -10,11 +11,23 @@ export class DungeonSystem {
 
     public constructor(private readonly events: EventBus<ArpgEventMap>) {}
 
-    public generate(seed: number, floorId: string, roomCount: number): RoomGraph {
+    public generate(
+        seed: number,
+        floorId: string,
+        roomCount: number,
+        system: ReadonlyMap<string, { readonly value: string }>,
+    ): RoomGraph {
         this.graph = generateDungeon({
             seed,
             floorId,
             roomCount,
+            minRoomCount: requireSystemNumber(system, 'system.dungeon-min-rooms'),
+            treasurePositionRatio: requireSystemNumber(
+                system,
+                'system.dungeon-treasure-position-ratio',
+            ),
+            eliteChance: requireSystemNumber(system, 'system.dungeon-elite-chance'),
+            branchChance: requireSystemNumber(system, 'system.dungeon-branch-chance'),
         });
         this.cleared.clear();
         return this.graph;

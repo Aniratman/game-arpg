@@ -276,12 +276,3 @@ function createArpgContent(tables: LoadedArpgTables): ArpgContent {
 function toMap<T extends { readonly id: string }>(items: readonly T[]): ReadonlyMap<string, T> {
     return new Map(items.map((item) => [item.id, item]));
 }
-
-export function findSystemNumber(
-    system: ReadonlyMap<string, SystemConfig>,
-    id: string,
-    fallback: number,
-): number {
-    const value = Number(system.get(id)?.value);
-    return Number.isFinite(value) ? value : fallback;
-}

@@ -5,7 +5,11 @@ import type { ArpgGameRuntime } from '../application/ArpgGameRuntime';
 import { SkillSystem } from '../application/SkillSystem';
 import { SpawnSystem } from '../application/SpawnSystem';
 import type { ArpgContent, EnemyConfig } from '../content/ArpgContent';
-import { findSystemNumber } from '../content/ArpgContent';
+import {
+    requireLocalizedText,
+    requireSystemNumber,
+    requireSystemText,
+} from '../content/ContentRequirements';
 import { AttributeSet } from '../domain/combat/AttributeSet';
 import { CombatWorld } from '../domain/combat/CombatWorld';
 import { RoomEncounter } from '../domain/dungeon/RoomEncounter';
@@ -13,7 +17,7 @@ import { EnemyBrain } from '../domain/enemy/EnemyBrain';
 
 import { CombatViewCoordinator } from './CombatViewCoordinator';
 
-import { SeededRandom } from '@framework/kernel';
+import { DomainError, SeededRandom } from '@framework/kernel';
 import type { Disposable, Tickable } from '@framework/kernel';
 
 const { ccclass } = _decorator;
@@ -49,6 +53,8 @@ export class BattleSceneController extends Component implements Tickable {
     private elapsed = 0;
     private cleared = false;
     private introUntil = 0;
+    private arenaHalfWidth = 0;
+    private arenaHalfHeight = 0;
     private hudLabel: Label | null = null;
     private messageLabel: Label | null = null;
     private movementNotified = false;
@@ -73,9 +79,11 @@ export class BattleSceneController extends Component implements Tickable {
 
         this.drawArena();
         this.createHud();
-        this.introUntil = 2.5;
+        this.introUntil = this.systemNumber('system.battle-intro-seconds');
+        this.arenaHalfWidth = this.systemNumber('system.arena-half-width');
+        this.arenaHalfHeight = this.systemNumber('system.arena-half-height');
         if (this.messageLabel !== null) {
-            this.messageLabel.string = this.localize('ui.title', '余烬地牢');
+            this.messageLabel.string = this.localize('ui.title');
             this.messageLabel.node.active = true;
         }
         this.spawnPlayer();
@@ -122,25 +130,18 @@ export class BattleSceneController extends Component implements Tickable {
         if (this.world === null || this.content === null) {
             return;
         }
-        const weaponId = this.content.system.get('system.starting-weapon')?.value ?? '';
+        const weaponId = this.systemText('system.starting-weapon');
         const weapon = this.content.weapons.get(weaponId);
+        if (weapon === undefined) {
+            throw new DomainError(`Missing weapon config: ${weaponId}`, 'missing-weapon-config');
+        }
         const attributes = new AttributeSet({
-            attack:
-                findSystemNumber(this.content.system, 'system.player-base-attack', 1) +
-                (weapon?.attack ?? 0),
+            attack: this.systemNumber('system.player-base-attack') + weapon.attack,
             defense: 0,
-            maxHealth: findSystemNumber(this.content.system, 'system.player-max-health', 1),
-            moveSpeed: findSystemNumber(this.content.system, 'system.player-move-speed', 1),
-            criticalChance: findSystemNumber(
-                this.content.system,
-                'system.player-critical-chance',
-                0,
-            ),
-            criticalMultiplier: findSystemNumber(
-                this.content.system,
-                'system.player-critical-multiplier',
-                1,
-            ),
+            maxHealth: this.systemNumber('system.player-max-health'),
+            moveSpeed: this.systemNumber('system.player-move-speed'),
+            criticalChance: this.systemNumber('system.player-critical-chance'),
+            criticalMultiplier: this.systemNumber('system.player-critical-multiplier'),
             cooldownReduction: 0,
         });
         this.world.addActor({
@@ -150,7 +151,7 @@ export class BattleSceneController extends Component implements Tickable {
             health: attributes.get('maxHealth'),
             x: 0,
             y: 0,
-            radius: 20,
+            radius: this.systemNumber('system.player-radius'),
         });
     }
 
@@ -158,7 +159,7 @@ export class BattleSceneController extends Component implements Tickable {
         if (this.world === null || this.content === null) {
             return;
         }
-        const floor = this.content.floors.get('floor-1');
+        const floor = this.content.floors.get(this.systemText('system.initial-floor'));
         const room = Array.from(this.content.rooms.values()).find(
             (entry) => entry.type === 'combat',
         );
@@ -201,7 +202,7 @@ export class BattleSceneController extends Component implements Tickable {
         }
 
         const angle = (Math.PI * 2 * index) / Math.max(1, count);
-        const radius = 250;
+        const radius = this.systemNumber('system.enemy-spawn-radius');
         const attributes = new AttributeSet({
             attack: definition.attack,
             defense: definition.defense,
@@ -219,18 +220,19 @@ export class BattleSceneController extends Component implements Tickable {
             health: attributes.get('maxHealth'),
             x: Math.cos(angle) * radius,
             y: Math.sin(angle) * radius,
-            radius: definition.aiProfile === 'boss' ? 34 : 18,
+            radius:
+                definition.aiProfile === 'boss'
+                    ? this.systemNumber('system.enemy-boss-radius')
+                    : this.systemNumber('system.enemy-radius'),
         });
         this.enemies.set(actorId, {
             actorId,
             definition,
             brain: new EnemyBrain({
-                chaseRange: findSystemNumber(
-                    content.system,
-                    'system.enemy-chase-range',
-                    definition.attackRange * 60,
-                ),
-                attackRange: definition.attackRange * 60,
+                chaseRange: requireSystemNumber(content.system, 'system.enemy-chase-range'),
+                attackRange:
+                    definition.attackRange *
+                    requireSystemNumber(content.system, 'system.attack-range-world-scale'),
                 attackInterval: definition.attackInterval,
             }),
         });
@@ -238,7 +240,7 @@ export class BattleSceneController extends Component implements Tickable {
     }
 
     private spawnBoss(): void {
-        const floor = this.content?.floors.get('floor-1');
+        const floor = this.content?.floors.get(this.systemText('system.initial-floor'));
         if (floor === undefined || this.encounter === null) {
             return;
         }
@@ -276,8 +278,16 @@ export class BattleSceneController extends Component implements Tickable {
             y: 0,
         });
         const speed = player.attributes.get('moveSpeed');
-        const nextX = clamp(player.x + move.x * speed * deltaTime, -590, 590);
-        const nextY = clamp(player.y + move.y * speed * deltaTime, -310, 310);
+        const nextX = clamp(
+            player.x + move.x * speed * deltaTime,
+            -this.arenaHalfWidth,
+            this.arenaHalfWidth,
+        );
+        const nextY = clamp(
+            player.y + move.y * speed * deltaTime,
+            -this.arenaHalfHeight,
+            this.arenaHalfHeight,
+        );
         this.world.moveActor(player.id, nextX, nextY);
         if (!this.movementNotified && (Math.abs(move.x) > 0.01 || Math.abs(move.y) > 0.01)) {
             this.movementNotified = true;
@@ -297,7 +307,7 @@ export class BattleSceneController extends Component implements Tickable {
         if (this.world === null || this.content === null) {
             return;
         }
-        const weaponId = this.content.system.get('system.starting-weapon')?.value ?? '';
+        const weaponId = this.systemText('system.starting-weapon');
         const weapon = this.content.weapons.get(weaponId);
         if (weapon === undefined) {
             return;
@@ -324,7 +334,7 @@ export class BattleSceneController extends Component implements Tickable {
             sourceId: player.id,
             targetId: target.id,
             base: 0,
-            ratio: findSystemNumber(this.content.system, 'system.player-basic-ratio', 1),
+            ratio: this.systemNumber('system.player-basic-ratio'),
             flat: 0,
             isCritical: critical,
         });
@@ -337,8 +347,14 @@ export class BattleSceneController extends Component implements Tickable {
         if (this.world === null || this.content === null) {
             return;
         }
-        const skillId =
-            this.content.weapons.get('weapon.sword.iron')?.defaultSkillId ?? 'skill.slash';
+        const weaponId = this.systemText('system.starting-weapon');
+        const skillId = this.content.weapons.get(weaponId)?.defaultSkillId;
+        if (skillId === undefined || skillId.length === 0) {
+            throw new DomainError(
+                `Starting weapon has no default skill: ${weaponId}`,
+                'missing-default-skill',
+            );
+        }
         const result = this.skills?.cast(skillId, this.playerId, 'enemy');
         if (result === undefined || !result.ok) {
             return;
@@ -412,13 +428,13 @@ export class BattleSceneController extends Component implements Tickable {
         }
         if (this.encounter?.shouldSpawnBoss === true) {
             this.spawnBoss();
-            this.showOutcomeMessage('combat.boss', '地牢守望者');
+            this.showOutcomeMessage('combat.boss');
             return;
         }
         if (this.encounter?.isCleared === true && !this.cleared) {
             this.cleared = true;
             this.callbacks?.onVictory();
-            this.showOutcomeMessage('settlement.victory', '探索完成');
+            this.showOutcomeMessage('settlement.victory');
         }
     }
 
@@ -430,15 +446,15 @@ export class BattleSceneController extends Component implements Tickable {
         if (player !== null && player.health <= 0) {
             this.cleared = true;
             this.callbacks?.onDefeat();
-            this.showOutcomeMessage('settlement.defeat', '探索失败');
+            this.showOutcomeMessage('settlement.defeat');
         }
     }
 
-    private showOutcomeMessage(key: string, fallback: string): void {
+    private showOutcomeMessage(key: string): void {
         if (this.messageLabel === null) {
             return;
         }
-        this.messageLabel.string = this.localize(key, fallback);
+        this.messageLabel.string = this.localize(key);
         this.messageLabel.node.active = true;
     }
 
@@ -469,10 +485,10 @@ export class BattleSceneController extends Component implements Tickable {
         );
         const totalEnemies = room?.enemyCountMax ?? 1;
         this.hudLabel.string = [
-            `${this.localize('hud.health', '生命')} ${Math.ceil(health)} / ${Math.ceil(maxHealth)}`,
-            `${this.localize('hud.room', '房间')} ${this.enemies.size} ${this.localize('quest.title', '目标')} / ${totalEnemies}`,
-            `${this.localize('action.attack', '攻击')}  Space / J`,
-            `${this.localize('action.skill', '技能')}  K`,
+            `${this.localize('hud.health')} ${Math.ceil(health)} / ${Math.ceil(maxHealth)}`,
+            `${this.localize('hud.room')} ${this.enemies.size} ${this.localize('quest.title')} / ${totalEnemies}`,
+            this.localize('hud.attack-hint'),
+            this.localize('hud.skill-hint'),
         ].join('\n');
     }
 
@@ -545,8 +561,25 @@ export class BattleSceneController extends Component implements Tickable {
         graphics.stroke();
     }
 
-    private localize(key: string, fallback: string): string {
-        return this.content?.localization.get(key) ?? fallback;
+    private localize(key: string): string {
+        if (this.content === null) {
+            throw new DomainError('Battle content is not initialized', 'battle-content-not-ready');
+        }
+        return requireLocalizedText(this.content.localization, key);
+    }
+
+    private systemText(id: string): string {
+        if (this.content === null) {
+            throw new DomainError('Battle content is not initialized', 'battle-content-not-ready');
+        }
+        return requireSystemText(this.content.system, id);
+    }
+
+    private systemNumber(id: string): number {
+        if (this.content === null) {
+            throw new DomainError('Battle content is not initialized', 'battle-content-not-ready');
+        }
+        return requireSystemNumber(this.content.system, id);
     }
 }
 
