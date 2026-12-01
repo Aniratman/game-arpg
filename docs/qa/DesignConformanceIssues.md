@@ -92,6 +92,8 @@
 
 ### P1-03 用户资产实例没有持久化闭环
 
+状态：已修复（2026-12-01）。资产快照包含容器、堆叠余额和唯一实例，UserAssetModule 在启动时恢复、停止时保存，并通过 SaveService 校验和版本信封持久化。
+
 证据：`AssetContainerService.exportSnapshot()` 将 `instances` 固定为 `[]`，`UserAssetModule` 没有保存、加载和恢复流程。
 
 影响：唯一装备实例和动态状态无法写入本地存档，资产容器快照只能保存堆叠数量。

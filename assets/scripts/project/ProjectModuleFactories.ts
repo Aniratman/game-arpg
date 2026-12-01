@@ -25,6 +25,7 @@ import {
     UIFlowModule,
 } from '@framework/ui-flow';
 import { UserAssetModule } from '@framework/user-asset';
+import type { UserAssetPersistence } from '@framework/user-asset';
 import { WechatPlatformModule } from '@framework/wechat';
 import type { WechatPlatformService } from '@framework/wechat';
 
@@ -38,6 +39,7 @@ export interface ProjectModuleFactoryContext {
     readonly notifications: NotificationService;
     readonly loading: LoadingService;
     readonly wechatPlatform: WechatPlatformService | null;
+    readonly userAssetPersistence: UserAssetPersistence;
     readonly arpgRuntime: ArpgGameRuntime;
 }
 
@@ -50,7 +52,8 @@ export const PROJECT_MODULE_FACTORIES = {
     'wechat-platform': (context) => new WechatPlatformModule(context.wechatPlatform),
     'ui-flow': (context) =>
         new UIFlowModule(context.navigation, context.notifications, context.loading),
-    'user-asset': (context) => new UserAssetModule(context.arpgRuntime.assets),
+    'user-asset': (context) =>
+        new UserAssetModule(context.arpgRuntime.assets, context.userAssetPersistence),
     reddot: (context) => new RedDotModule(context.arpgRuntime.redDots),
     reward: (context) => new RewardModule(context.arpgRuntime.rewards),
     quest: (context) => new QuestModule(context.arpgRuntime.quests),

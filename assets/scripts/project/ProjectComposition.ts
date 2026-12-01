@@ -34,6 +34,7 @@ import {
     FixedStepScheduler,
     ModuleRegistry,
     RandomStreams,
+    SaveService,
     fail,
     succeed,
 } from '@framework/kernel';
@@ -41,6 +42,8 @@ import { LocalizationService } from '@framework/localization';
 import { RUNTIME_VERSION } from '@framework/public';
 import { SettingsRegistry, SettingsService } from '@framework/settings';
 import { LoadingService, NavigationService, NotificationService } from '@framework/ui-flow';
+import { AssetSaveCodec } from '@framework/user-asset';
+import type { UserAssetSnapshot } from '@framework/user-asset';
 import { WechatPlatformService } from '@framework/wechat';
 
 /**
@@ -62,6 +65,12 @@ export class ProjectComposition {
         afterStep: () => this.events.flush(),
     });
     public readonly storage = new CocosSaveStorage();
+    public readonly userAssetPersistence = new SaveService<UserAssetSnapshot>({
+        key: 'arpg:user-assets',
+        storage: this.storage,
+        codec: new AssetSaveCodec(),
+        migrate: (value) => value,
+    });
     public readonly bundles = new CocosBundleLoader();
     public readonly input = new InputService();
     public readonly appLifecycle = new AppLifecycleService();
@@ -186,6 +195,7 @@ export class ProjectComposition {
             notifications: this.notifications,
             loading: this.loading,
             wechatPlatform: this.wechatPlatform,
+            userAssetPersistence: this.userAssetPersistence,
             arpgRuntime,
         };
         for (const definition of createProjectModuleDefinitions(

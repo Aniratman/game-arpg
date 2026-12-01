@@ -17,6 +17,12 @@ function createContainerService() {
         kind: 10,
         serial: 1,
     });
+    const equipmentCode = codec.pack({
+        layoutVersion: 1,
+        domain: 1,
+        kind: 4,
+        serial: 1,
+    });
     const definitions = new AssetDefinitionRegistry(
         [
             {
@@ -25,6 +31,13 @@ function createContainerService() {
                 domain: 2,
                 kind: 10,
                 stackable: true,
+            },
+            {
+                key: 'equipment.iron-helm',
+                code: equipmentCode,
+                domain: 1,
+                kind: 4,
+                stackable: false,
             },
         ],
         codec,
@@ -38,12 +51,16 @@ function createContainerService() {
         },
     ]);
 
-    return new AssetContainerService(definitions, new AssetInstanceRepository(), policies);
+    return {
+        service: new AssetContainerService(definitions, new AssetInstanceRepository(), policies),
+        goldCode,
+        equipmentCode,
+    };
 }
 
 describe('用户资产容器', () => {
     it('拆分后合并保持总数量不变', async () => {
-        const service = createContainerService();
+        const { service } = createContainerService();
         await service.add('bag', 'currency.gold', 10);
 
         const split = await service.split('bag', 'currency.gold', 4);
@@ -55,10 +72,51 @@ describe('用户资产容器', () => {
     });
 
     it('拒绝超过持有数量或非法容器', async () => {
-        const service = createContainerService();
+        const { service } = createContainerService();
         await service.add('bag', 'currency.gold', 10);
 
         expect((await service.split('bag', 'currency.gold', 11)).ok).toBe(false);
         expect((await service.add('missing', 'currency.gold', 1)).ok).toBe(false);
+    });
+
+    it('exports and restores stack balances and unique instances', () => {
+        const { service, goldCode, equipmentCode } = createContainerService();
+        service.restoreSnapshot({
+            containers: [
+                {
+                    key: 'bag',
+                    balances: [{ code: goldCode, amount: 8 }],
+                },
+            ],
+            instances: [
+                {
+                    instanceId: 7,
+                    code: equipmentCode,
+                    state: { affix: 'critical' },
+                },
+            ],
+        });
+
+        expect(service.count('bag', 'currency.gold')).toBe(8);
+        expect(service.getInstanceRepository().get(7)).toEqual({
+            instanceId: 7,
+            assetCode: equipmentCode,
+            state: { affix: 'critical' },
+        });
+        expect(service.exportSnapshot()).toEqual({
+            containers: [
+                {
+                    key: 'bag',
+                    balances: [{ code: goldCode, amount: 8 }],
+                },
+            ],
+            instances: [
+                {
+                    instanceId: 7,
+                    code: equipmentCode,
+                    state: { affix: 'critical' },
+                },
+            ],
+        });
     });
 });
