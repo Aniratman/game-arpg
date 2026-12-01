@@ -14,6 +14,20 @@
 
 两个子仓库通过 Git submodule 固定提交，根目录 npm workspace 负责统一安装依赖。禁止在 `assets` 目录下生成 `node_modules`。
 
+## 文档导航
+
+| 文档                                             | 用途                                    |
+| ------------------------------------------------ | --------------------------------------- |
+| [设计规格](docs/design/ArpgFramework.md)         | 当前架构、模块、配置、Bundle 和验收设计 |
+| [工程规则](docs/ai/SourceRules.md)               | 依赖、类型、配置和验证的唯一规则源      |
+| [架构说明](docs/ai/Architecture.md)              | 仓库组成、分层和启动数据流              |
+| [工作流](docs/ai/Workflow.md)                    | 开发、配置和 Creator 验证步骤           |
+| [配表规范](configs/tables/README.md)             | 多 Sheet 工作簿和 Schema 约定           |
+| [设计符合性](docs/qa/DesignConformanceIssues.md) | 当前关闭状态和残余风险                  |
+| [微信验收](docs/qa/WechatAcceptance.md)          | 自动构建证据和人工待办                  |
+
+首版任务拆分和历史交付依据见 [实施计划](docs/superpowers/plans/README.md)。
+
 ## 快速开始
 
 ### 1. 初始化仓库
@@ -79,7 +93,6 @@ game-arpg/
 │  └─ scripts/
 │     ├─ framework/              # 运行时子模块
 │     ├─ features/arpg/          # ARPG 垂直切片
-│     ├─ framework/adapters/     # Creator 与微信适配器
 │     ├─ project/                # 项目组合根
 │     └─ generated/config/       # 导表生成类型
 ├─ configs/
@@ -105,7 +118,7 @@ game-arpg/
 - `framework/kernel` 不依赖 Creator、DOM 或微信全局对象。
 - 游戏逻辑通过公开入口访问框架，不使用深层路径导入。
 - Creator 资产脚本使用项目 `import-map.json` 的显式别名，不使用通配别名或 `db://` 静态导入。
-- 高频战斗对象必须使用对象池；当前池策略仍需按问题清单继续收敛。
+- 高频战斗对象统一使用全局对象池，并记录容量、活跃数和空闲数。
 - 玩法数据、任务、引导和本地化内容以 Excel 为源，核心逻辑不得新增业务数值。
 - Cocos 和微信 API 只能出现在适配器边界内。
 
@@ -125,7 +138,7 @@ game-arpg/
 
 ## 当前状态
 
-当前版本是可运行的 ARPG Roguelike 垂直切片，不是已经完成的通用框架终版。配置映射、Bundle 加载计划、模块清单、平台适配器边界、固定步长、统一事件中心、全局对象池、业务数据外置、用户资产持久化和工具链生成物均已完成；当前设计符合性审计项已关闭，后续范围与残余风险见 [设计符合性问题清单](docs/qa/DesignConformanceIssues.md)。
+当前版本是可运行的 ARPG Roguelike 垂直切片，不是通用框架终版。本轮设计符合性审计项已关闭；微信开发者工具、真机性能和发布验收仍待人工补齐。
 
 Match3、DIY 和 Place 是后续外围玩法，不在首版验收链路中。后续接入时应通过 Bundle 和配置扩展点实现，不提前创建空壳系统。
 
@@ -137,4 +150,4 @@ Match3、DIY 和 Place 是后续外围玩法，不在首版验收链路中。后
 - 行为变更先写测试，再实施最小修改。
 - AI 修改前读取 [AGENTS.md](AGENTS.md)、[docs/ai/SourceRules.md](docs/ai/SourceRules.md) 和相关规格文件。
 
-完整设计规格见 [Cocos ARPG 框架设计规格](docs/superpowers/specs/2026-11-20-cocos-arpg-framework-design.md)。
+完整设计见 [Cocos ARPG 框架设计](docs/design/ArpgFramework.md)。

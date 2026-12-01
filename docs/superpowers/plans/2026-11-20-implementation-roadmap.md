@@ -8,7 +8,7 @@
 
 **技术栈：** Cocos Creator 3.8.8、TypeScript 严格模式、Node.js、npm、Vitest、ExcelJS、Zod、Prettier、Git 子模块、微信小游戏。
 
-**规格：** `docs/superpowers/specs/2026-11-20-cocos-arpg-framework-design.md`
+**规格：** `docs/design/ArpgFramework.md`
 
 ## 全局约束
 

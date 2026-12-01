@@ -8,7 +8,7 @@
 
 **技术栈：** Node.js、TypeScript 严格模式、ExcelJS、Zod、Prettier API、Vitest。
 
-**规格：** `docs/superpowers/specs/2026-11-20-cocos-arpg-framework-design.md`
+**规格：** `docs/design/ArpgFramework.md`
 
 ## 全局约束
 

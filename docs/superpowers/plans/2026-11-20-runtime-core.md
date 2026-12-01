@@ -8,7 +8,7 @@
 
 **技术栈：** TypeScript 严格模式、Vitest、npm。
 
-**规格：** `docs/superpowers/specs/2026-11-20-cocos-arpg-framework-design.md`
+**规格：** `docs/design/ArpgFramework.md`
 
 ## 全局约束
 

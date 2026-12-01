@@ -14,6 +14,7 @@
 - 微信小游戏代码只能通过 `@framework/wechat` 或 `assets/scripts/framework/adapters/wechat` 访问 `wx` API。
 - 修改后至少执行 `npm run verify`；涉及配置、Bundle 或 Creator 时执行 `npm run verify:all` 和 Creator 构建。
 - 提交标题使用 Conventional Commits，正文使用中文。
+- Markdown 文档必须标注用途和时效。历史实施计划保留在 `docs/superpowers/plans`，但不得覆盖现行设计、规则或验收状态。
 
 ## 分层边界
 
@@ -21,7 +22,7 @@
 2. `framework/modules`：可插拔通用模块，只依赖 kernel 公开端口。
 3. `features/arpg/domain`：纯 TypeScript 玩法规则，不导入 Cocos。
 4. `features/arpg/application`：编排领域能力并广播事件。
-5. `framework/adapters/cocos` 与 `features/arpg/runtime`：唯一允许操作节点、组件和资源的边界。
+5. `framework/adapters/cocos`、`framework/adapters/wechat` 与 `features/arpg/runtime`：唯一允许操作平台 API、节点、组件和资源的边界。
 6. `project`：组合根，唯一同时了解适配器和模块的位置。
 
 ## 配置规则
@@ -30,10 +31,12 @@
 - Sheet 使用 PascalCase，配置字段使用 camelCase。
 - 禁止手改 `assets/bundles/config-*` 和 `assets/scripts/generated/config`。
 - 配置变更后执行 `npm run config:check && npm run config:export`。
+- 新工作簿必须提供对应 `schema/*.schema.json`，覆盖枚举、外键、唯一键和必要范围。
 
 ## 验证规则
 
 - 领域逻辑先写失败测试，再实现最小行为。
 - 共享接口变更必须覆盖所有公开入口测试。
+- 新增或修改公共导出时，验证 `import type` 未被用于构造、调用、继承或普通值导出。
 - Creator 构建成功不代表运行成功，关键切片还需检查浏览器 Console。
 - 微信发布前必须核对主包 3.6 MB 预算、分包和真机证据。

@@ -6,7 +6,9 @@
 - `tools/framework`：Git 子模块，负责 Excel、AssetCode、质量和 Bundle 工具。
 - `assets/scripts/features/arpg`：首个 ARPG Roguelike 垂直切片。
 
-系统之间通过 `EventBus` 和类型化服务端口通信。领域层不得导入 `cc`。Creator 节点、音频、输入和页面加载都位于适配器层。
+系统之间通过 `EventBus` 和类型化服务端口通信。领域层不得导入 `cc`。Creator、微信、音频、输入和页面加载能力位于适配器层。
+
+现行设计见 `docs/design/ArpgFramework.md`。首版详细实施计划保留在 `docs/superpowers/plans`，用于追溯交付过程。
 
 运行时数据流：
 
