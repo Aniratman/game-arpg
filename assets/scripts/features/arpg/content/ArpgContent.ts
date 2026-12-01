@@ -28,8 +28,7 @@ import { createLocalizationContent } from './LocalizationContent';
 import type { LocalizationContent } from './LocalizationContent';
 
 import type { CocosBundleLoader } from '@framework/cocos';
-import { DomainError, fail, succeed } from '@framework/kernel';
-import type { OperationResult } from '@framework/kernel';
+import { DomainError, fail, succeed, type OperationResult } from '@framework/kernel';
 
 export type {
     AssetContainerConfig,

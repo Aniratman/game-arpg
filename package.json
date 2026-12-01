@@ -28,7 +28,7 @@
         "verify:naming": "tsx tools/framework/src/cli/index.ts verify:naming --root .",
         "verify:architecture": "tsx tools/framework/src/cli/index.ts verify:architecture --root .",
         "verify:asset-codes": "tsx tools/framework/src/cli/index.ts verify:asset-codes --root .",
-        "verify:types": "tsc --noEmit -p tsconfig.test.json",
+        "verify:types": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json",
         "verify": "npm run format:check && npm run lint && npm run verify:types && npm test",
         "verify:all": "npm run verify && npm run config:check && npm run verify:naming && npm run verify:architecture && npm run verify:asset-codes",
         "verify:bundles": "tsx tools/project/BuildWechat.ts --verify-only"

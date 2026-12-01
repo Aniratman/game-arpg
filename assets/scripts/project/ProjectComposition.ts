@@ -43,8 +43,7 @@ import { LocalizationService } from '@framework/localization';
 import { RUNTIME_VERSION } from '@framework/public';
 import type { QuestSnapshot } from '@framework/quest';
 import type { RedDotSnapshot } from '@framework/reddot';
-import { SettingsRegistry, SettingsService } from '@framework/settings';
-import type { SettingToken } from '@framework/settings';
+import { SettingToken, SettingsRegistry, SettingsService } from '@framework/settings';
 import { LoadingService, NavigationService, NotificationService } from '@framework/ui-flow';
 import { AssetSaveCodec } from '@framework/user-asset';
 import type { UserAssetSnapshot } from '@framework/user-asset';
@@ -162,7 +161,7 @@ export class ProjectComposition {
 
         const result = await this.registry.startAll({
             runtimeVersion: RUNTIME_VERSION,
-            events: this.events,
+            events: asDynamicEventBus(this.events),
             scheduler: this.scheduler,
         });
         if (result.ok) {
@@ -259,7 +258,7 @@ function createSettingToken(definition: SettingDefinitionConfig): SettingToken<u
     switch (definition.type) {
         case 'number': {
             const defaultValue = Number(definition.defaultValue);
-            return new SettingToken(definition.id, defaultValue, {
+            return new SettingToken<unknown>(definition.id, defaultValue, {
                 validate: (value) =>
                     typeof value === 'number' &&
                     Number.isFinite(value) &&
@@ -268,11 +267,11 @@ function createSettingToken(definition: SettingDefinitionConfig): SettingToken<u
             });
         }
         case 'bool':
-            return new SettingToken(definition.id, definition.defaultValue === 'TRUE', {
+            return new SettingToken<unknown>(definition.id, definition.defaultValue === 'TRUE', {
                 validate: (value) => typeof value === 'boolean',
             });
         case 'string':
-            return new SettingToken(definition.id, definition.defaultValue, {
+            return new SettingToken<unknown>(definition.id, definition.defaultValue, {
                 validate: (value) =>
                     typeof value === 'string' &&
                     (definition.options.length === 0 || definition.options.includes(value)),
@@ -283,4 +282,9 @@ function createSettingToken(definition: SettingDefinitionConfig): SettingToken<u
                 'invalid-setting-type',
             );
     }
+}
+
+function asDynamicEventBus(events: EventBus<ArpgEventMap>): EventBus<Record<string, object>> {
+    // Module installers subscribe with Excel-driven event names, so widen the closed event map here.
+    return events as unknown as EventBus<Record<string, object>>;
 }
