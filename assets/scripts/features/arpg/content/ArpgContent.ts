@@ -4,12 +4,20 @@ import type {
     AssetContainerConfig,
     AssetDefinitionConfig,
     AssetPolicyConfig,
+    EnemyConfig,
     EquipmentConfig,
+    FloorConfig,
     GuideConfig,
+    LocalizationEntryConfig,
     LocaleConfig,
+    LootTableConfig,
     QuestConfig,
     RedDotConfig,
     RelicConfig,
+    RoomConfig,
+    SkillConfig,
+    SystemConfig,
+    WeaponConfig,
 } from '../../../generated/config/ConfigTypes';
 
 import { createLocalizationContent } from './LocalizationContent';
@@ -23,94 +31,21 @@ export type {
     AssetContainerConfig,
     AssetDefinitionConfig,
     AssetPolicyConfig,
+    EnemyConfig,
     EquipmentConfig,
+    FloorConfig,
     GuideConfig,
+    LocalizationEntryConfig,
     LocaleConfig,
+    LootTableConfig,
     QuestConfig,
     RedDotConfig,
     RelicConfig,
+    RoomConfig,
+    SkillConfig,
+    SystemConfig,
+    WeaponConfig,
 };
-
-export interface SystemConfig {
-    readonly id: string;
-    readonly kind: string;
-    readonly value: string;
-    readonly description: string;
-}
-
-export interface WeaponConfig {
-    readonly id: string;
-    readonly name: string;
-    readonly attack: number;
-    readonly attackIntervalMs: number;
-    readonly range: number;
-    readonly projectileSpeed: number;
-    readonly defaultSkillId: string;
-    readonly assetCode: string;
-}
-
-export interface SkillConfig {
-    readonly id: string;
-    readonly name: string;
-    readonly damageRatio: number;
-    readonly cooldown: number;
-    readonly range: number;
-    readonly shape: 'self' | 'arc' | 'line' | 'circle';
-    readonly projectileCount: number;
-    readonly weaponId: string;
-    readonly tags: readonly string[];
-}
-
-export interface FloorConfig {
-    readonly id: string;
-    readonly name: string;
-    readonly roomCount: number;
-    readonly enemyPool: readonly string[];
-    readonly bossId: string;
-    readonly level: number;
-    readonly accentColor: string;
-}
-
-export interface EnemyConfig {
-    readonly id: string;
-    readonly name: string;
-    readonly maxHealth: number;
-    readonly attack: number;
-    readonly defense: number;
-    readonly speed: number;
-    readonly attackRange: number;
-    readonly attackInterval: number;
-    readonly aiProfile: string;
-    readonly lootTableId: string;
-}
-
-export interface RoomConfig {
-    readonly id: string;
-    readonly type: 'start' | 'combat' | 'elite' | 'treasure' | 'boss';
-    readonly width: number;
-    readonly height: number;
-    readonly enemyCountMin: number;
-    readonly enemyCountMax: number;
-    readonly minDepth: number;
-    readonly maxDepth: number;
-}
-
-export interface LootTableConfig {
-    readonly id: string;
-    readonly goldMin: number;
-    readonly goldMax: number;
-    readonly equipmentChance: number;
-    readonly relicChance: number;
-    readonly equipmentPool: readonly string[];
-    readonly relicPool: readonly string[];
-}
-
-export interface LocalizationEntryConfig {
-    readonly id: string;
-    readonly locale: string;
-    readonly key: string;
-    readonly text: string;
-}
 
 export interface ArpgContent {
     readonly system: ReadonlyMap<string, SystemConfig>;

@@ -122,6 +122,8 @@
 
 ### P1-06 生成文件种类不完整
 
+状态：已修复（2026-12-01）。配置导出新增 `TableKeys.ts`、`IdTypes.ts`、`TableRegistry.ts`，覆盖表键、强类型 ID 与表行类型注册。
+
 证据：设计要求 `ConfigTypes.ts`、`TableKeys.ts`、`IdTypes.ts`、`TableRegistry.ts`，实际只有 `ConfigTypes.ts`；枚举和引用字段仍大量生成成 `string`。
 
 影响：表键、外键和资产键缺少强类型约束，运行时和生成类型容易漂移。
@@ -129,6 +131,8 @@
 处理：扩展生成器，输出表键、ID 类型和注册表；枚举使用联合类型，引用字段使用对应 ID 类型。
 
 ### P1-07 运行时手写配置类型覆盖了生成类型
+
+状态：已修复（2026-12-01）。ARPG 内容加载统一复用生成的配置接口，技能形状等业务联合类型在表现边界显式校验。
 
 证据：`ArpgContent.ts` 重新定义 `WeaponConfig`、`SkillConfig`、`EnemyConfig`、`RoomConfig` 等接口。
 

@@ -4,12 +4,13 @@ import type { ProjectComposition } from '../../../project/ProjectComposition';
 import type { ArpgGameRuntime } from '../application/ArpgGameRuntime';
 import { SkillSystem } from '../application/SkillSystem';
 import { SpawnSystem } from '../application/SpawnSystem';
-import type { ArpgContent, EnemyConfig } from '../content/ArpgContent';
+import type { ArpgContent, EnemyConfig, SkillConfig } from '../content/ArpgContent';
 import { requireSystemNumber, requireSystemText } from '../content/ContentRequirements';
 import { AttributeSet } from '../domain/combat/AttributeSet';
 import { CombatWorld } from '../domain/combat/CombatWorld';
 import { RoomEncounter } from '../domain/dungeon/RoomEncounter';
 import { EnemyBrain } from '../domain/enemy/EnemyBrain';
+import type { SkillDefinition, SkillShape } from '../domain/skill/SkillDefinition';
 
 import { CombatViewCoordinator } from './CombatViewCoordinator';
 
@@ -255,7 +256,7 @@ export class BattleSceneController extends Component implements Tickable {
             return;
         }
         for (const skill of this.content.skills.values()) {
-            skills.register(skill);
+            skills.register(toSkillDefinition(skill));
         }
     }
 
@@ -581,4 +582,18 @@ export class BattleSceneController extends Component implements Tickable {
 
 function clamp(value: number, min: number, max: number): number {
     return Math.min(max, Math.max(min, value));
+}
+
+function toSkillDefinition(config: SkillConfig): SkillDefinition {
+    return {
+        ...config,
+        shape: parseSkillShape(config.shape),
+    };
+}
+
+function parseSkillShape(value: string): SkillShape {
+    if (value === 'self' || value === 'arc' || value === 'line' || value === 'circle') {
+        return value;
+    }
+    throw new DomainError(`Invalid skill shape: ${value}`, 'invalid-skill-shape');
 }
