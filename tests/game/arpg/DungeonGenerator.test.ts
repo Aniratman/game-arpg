@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { DungeonSystem } from '../../../assets/scripts/features/arpg/application/DungeonSystem';
+import type { ArpgEventMap } from '../../../assets/scripts/features/arpg/domain/ArpgEventMap';
 import { generateDungeon } from '../../../assets/scripts/features/arpg/domain/dungeon/DungeonGenerator';
+
+import { EventBus } from '@framework/kernel';
 
 describe('地牢生成', () => {
     it('同一种子生成相同房间图和类型', () => {
@@ -24,7 +27,7 @@ describe('地牢生成', () => {
     });
 
     it('房间清除状态由系统维护', () => {
-        const system = new DungeonSystem();
+        const system = new DungeonSystem(new EventBus<ArpgEventMap>());
         const graph = system.generate(7, 'floor-1', 7);
         const room = system.enterRoom(graph.startRoomId);
 

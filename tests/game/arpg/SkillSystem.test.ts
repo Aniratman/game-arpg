@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
 import { SkillSystem } from '../../../assets/scripts/features/arpg/application/SkillSystem';
+import type { ArpgEventMap } from '../../../assets/scripts/features/arpg/domain/ArpgEventMap';
+
+import { EventBus } from '@framework/kernel';
 
 describe('技能系统', () => {
     it('冷却未结束前阻止再次释放', () => {
-        const skills = new SkillSystem();
+        const skills = new SkillSystem(new EventBus<ArpgEventMap>());
         skills.register({
             id: 'slash',
             name: 'Slash',
@@ -25,7 +28,7 @@ describe('技能系统', () => {
     });
 
     it('释放时广播稳定的技能事件', () => {
-        const skills = new SkillSystem();
+        const skills = new SkillSystem(new EventBus<ArpgEventMap>());
         const events: string[] = [];
         skills.onCast((event) => {
             events.push(event.skillId);

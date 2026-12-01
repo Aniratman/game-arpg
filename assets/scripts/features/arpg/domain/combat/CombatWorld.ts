@@ -1,8 +1,11 @@
+import type { ArpgEventMap } from '../ArpgEventMap';
+
 import type { AttributeSet } from './AttributeSet';
 import { calculateDamage } from './DamageCalculator';
 import { SpatialHash } from './SpatialHash';
 
 import { EventBus } from '@framework/kernel';
+import type { Disposable } from '@framework/kernel';
 
 export interface CombatActor {
     readonly id: string;
@@ -23,23 +26,11 @@ export interface DamageRequest {
     readonly isCritical: boolean;
 }
 
-interface CombatEvents extends Record<string, object> {
-    'entity:damaged': {
-        readonly sourceId: string;
-        readonly targetId: string;
-        readonly amount: number;
-        readonly remainingHealth: number;
-    };
-    'entity:died': {
-        readonly entityId: string;
-        readonly sourceId: string;
-    };
-}
-
 export class CombatWorld {
     private readonly actors = new Map<string, CombatActor>();
     private readonly spatial = new SpatialHash(64);
-    private readonly events = new EventBus<CombatEvents>();
+
+    public constructor(private readonly events: EventBus<ArpgEventMap>) {}
 
     public addActor(actor: CombatActor): void {
         if (this.actors.has(actor.id)) {
@@ -104,8 +95,8 @@ export class CombatWorld {
         return this.actors.get(id) ?? null;
     }
 
-    public onDamaged(listener: (event: CombatEvents['entity:damaged']) => void): void {
-        this.events.on('entity:damaged', listener);
+    public onDamaged(listener: (event: ArpgEventMap['entity:damaged']) => void): Disposable {
+        return this.events.on('entity:damaged', listener);
     }
 
     private requireActor(id: string): CombatActor {

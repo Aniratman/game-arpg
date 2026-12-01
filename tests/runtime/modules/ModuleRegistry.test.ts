@@ -1,10 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
-import { ModuleRegistry } from '@framework/kernel';
+import { EventBus, FixedStepScheduler, ModuleRegistry } from '@framework/kernel';
 import type { GameModule, ModuleContext, ModuleDefinition } from '@framework/kernel';
 
 const context: ModuleContext = {
     runtimeVersion: '0.1.0',
+    events: new EventBus<Record<string, object>>(),
+    scheduler: new FixedStepScheduler({
+        stepSeconds: 1 / 60,
+        maxCatchUpSteps: 3,
+    }),
 };
 
 function createModule(

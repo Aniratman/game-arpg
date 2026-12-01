@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 
 import { ArpgGameRuntime } from '../../../assets/scripts/features/arpg/application/ArpgGameRuntime';
 import type { ArpgContent } from '../../../assets/scripts/features/arpg/content/ArpgContent';
+import type { ArpgEventMap } from '../../../assets/scripts/features/arpg/domain/ArpgEventMap';
 
 import type { GuidePresenter } from '@framework/guide';
 import { InputService } from '@framework/input';
+import { EventBus } from '@framework/kernel';
 import { QuestState } from '@framework/quest';
 
 describe('ARPG game runtime', () => {
@@ -21,6 +23,7 @@ describe('ARPG game runtime', () => {
         const runtime = new ArpgGameRuntime({
             content: createContent(),
             input: new InputService(),
+            events: new EventBus<ArpgEventMap>(),
             guidePresenter: presenter,
         });
 

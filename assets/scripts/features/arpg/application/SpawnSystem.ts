@@ -1,4 +1,7 @@
+import type { ArpgEventMap } from '../domain/ArpgEventMap';
+
 import { EventBus, SeededRandom } from '@framework/kernel';
+import type { Disposable } from '@framework/kernel';
 
 export interface EnemySpawnDefinition {
     readonly enemyId: string;
@@ -12,16 +15,6 @@ export interface SpawnRequest {
     readonly wave: number;
 }
 
-interface SpawnEvents extends Record<string, object> {
-    'spawn:room-populated': {
-        readonly roomId: string;
-        readonly count: number;
-    };
-    'spawn:room-cleared': {
-        readonly roomId: string;
-    };
-}
-
 /**
  * 生成敌人刷新请求，不创建任何 Creator 节点。
  *
@@ -29,8 +22,9 @@ interface SpawnEvents extends Record<string, object> {
  * 注意事项：视图层消费 SpawnRequest 并从节点池取对象。
  */
 export class SpawnSystem {
-    private readonly events = new EventBus<SpawnEvents>();
     private readonly active = new Map<string, number>();
+
+    public constructor(private readonly events: EventBus<ArpgEventMap>) {}
 
     public spawnRoom(
         roomId: string,
@@ -78,8 +72,10 @@ export class SpawnSystem {
         return this.active.get(roomId) ?? 0;
     }
 
-    public onRoomCleared(listener: (event: SpawnEvents['spawn:room-cleared']) => void): void {
-        this.events.on('spawn:room-cleared', listener);
+    public onRoomCleared(
+        listener: (event: ArpgEventMap['spawn:room-cleared']) => void,
+    ): Disposable {
+        return this.events.on('spawn:room-cleared', listener);
     }
 }
 

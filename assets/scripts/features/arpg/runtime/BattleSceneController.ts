@@ -14,6 +14,7 @@ import { EnemyBrain } from '../domain/enemy/EnemyBrain';
 import { CombatViewCoordinator } from './CombatViewCoordinator';
 
 import { SeededRandom } from '@framework/kernel';
+import type { Disposable, Tickable } from '@framework/kernel';
 
 const { ccclass } = _decorator;
 
@@ -29,7 +30,7 @@ export interface BattleSceneCallbacks {
 }
 
 @ccclass('BattleSceneController')
-export class BattleSceneController extends Component {
+export class BattleSceneController extends Component implements Tickable {
     private composition: ProjectComposition | null = null;
     private content: ArpgContent | null = null;
     private world: CombatWorld | null = null;
@@ -37,8 +38,9 @@ export class BattleSceneController extends Component {
     private encounter: RoomEncounter | null = null;
     private runtime: ArpgGameRuntime | null = null;
     private callbacks: BattleSceneCallbacks | null = null;
-    private readonly spawn = new SpawnSystem();
-    private readonly skills = new SkillSystem();
+    private spawn: SpawnSystem | null = null;
+    private skills: SkillSystem | null = null;
+    private fixedTick: Disposable | null = null;
     private criticalRandom = new SeededRandom(1);
     private readonly enemies = new Map<string, EnemyRuntime>();
     private playerId = 'player';
@@ -62,8 +64,12 @@ export class BattleSceneController extends Component {
         this.runtime = runtime;
         this.callbacks = callbacks;
         this.criticalRandom = composition.random.fork('arpg-critical');
-        this.world = new CombatWorld();
+        const events = composition.events;
+        this.spawn = new SpawnSystem(events);
+        this.skills = new SkillSystem(events);
+        this.world = new CombatWorld(events);
         this.views = new CombatViewCoordinator(this.node);
+        this.fixedTick = composition.scheduler.schedule(this);
 
         this.drawArena();
         this.createHud();
@@ -77,7 +83,7 @@ export class BattleSceneController extends Component {
         this.registerSkills();
     }
 
-    protected override update(deltaTime: number): void {
+    public tick(deltaSeconds: number): void {
         if (
             this.world === null ||
             this.views === null ||
@@ -90,10 +96,11 @@ export class BattleSceneController extends Component {
             return;
         }
 
-        const dt = Math.min(deltaTime, 0.05);
+        const dt = deltaSeconds;
         this.elapsed += dt;
         this.playerAttackCooldown = Math.max(0, this.playerAttackCooldown - dt);
         this.enemyAttackCooldown = Math.max(0, this.enemyAttackCooldown - dt);
+        this.skills?.advance(dt);
 
         this.updatePlayer(dt);
         this.updateEnemies(dt);
@@ -106,6 +113,8 @@ export class BattleSceneController extends Component {
     }
 
     protected override onDestroy(): void {
+        this.fixedTick?.dispose();
+        this.fixedTick = null;
         this.views?.clear();
     }
 
@@ -164,7 +173,7 @@ export class BattleSceneController extends Component {
                 enemyId: enemy.id,
                 weight: 1,
             }));
-        const requests = this.spawn.spawnRoom(
+        const requests = this.spawn?.spawnRoom(
             'vertical-slice',
             this.composition?.random.fork('arpg-spawn').nextInt(1, 0x7fffffff) ?? 1,
             pool,
@@ -172,7 +181,7 @@ export class BattleSceneController extends Component {
             room.enemyCountMax,
         );
 
-        requests.forEach((request, index) => {
+        requests?.forEach((request, index) => {
             const actorId = this.spawnEnemy(request.enemyId, index, requests.length);
             if (actorId !== null) {
                 this.encounter?.registerEnemy(actorId);
@@ -243,8 +252,12 @@ export class BattleSceneController extends Component {
         if (this.content === null) {
             return;
         }
+        const skills = this.skills;
+        if (skills === null) {
+            return;
+        }
         for (const skill of this.content.skills.values()) {
-            this.skills.register(skill);
+            skills.register(skill);
         }
     }
 
@@ -326,8 +339,8 @@ export class BattleSceneController extends Component {
         }
         const skillId =
             this.content.weapons.get('weapon.sword.iron')?.defaultSkillId ?? 'skill.slash';
-        const result = this.skills.cast(skillId, this.playerId, 'enemy');
-        if (!result.ok) {
+        const result = this.skills?.cast(skillId, this.playerId, 'enemy');
+        if (result === undefined || !result.ok) {
             return;
         }
         void this.runtime?.recordPrimarySkill();

@@ -1,23 +1,14 @@
+import type { ArpgEventMap } from '../domain/ArpgEventMap';
 import { RunCoordinator } from '../domain/run/RunCoordinator';
 import type { RunStateSnapshot } from '../domain/run/RunState';
 
 import { EventBus } from '@framework/kernel';
-
-interface RunEvents extends Record<string, object> {
-    'run:started': {
-        readonly runId: string;
-        readonly seed: number;
-        readonly floorId: string;
-    };
-    'run:ended': {
-        readonly runId: string;
-        readonly clearedRoomCount: number;
-    };
-}
+import type { Disposable } from '@framework/kernel';
 
 export class RunSystem {
     private coordinator: RunCoordinator | null = null;
-    private readonly events = new EventBus<RunEvents>();
+
+    public constructor(private readonly events: EventBus<ArpgEventMap>) {}
 
     public start(runId: string, seed: number, floorId: string, roomId: string): RunStateSnapshot {
         this.coordinator = new RunCoordinator({
@@ -52,8 +43,8 @@ export class RunSystem {
         return snapshot;
     }
 
-    public onStarted(listener: (payload: RunEvents['run:started']) => void): void {
-        this.events.on('run:started', listener);
+    public onStarted(listener: (payload: ArpgEventMap['run:started']) => void): Disposable {
+        return this.events.on('run:started', listener);
     }
 
     private requireCoordinator(): RunCoordinator {

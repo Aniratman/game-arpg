@@ -1,4 +1,5 @@
 import type { ArpgContent, AssetDefinitionConfig, LootTableConfig } from '../content/ArpgContent';
+import type { ArpgEventMap } from '../domain/ArpgEventMap';
 import { LootRoller } from '../domain/loot/LootRoller';
 import type { LootTableDefinition, RewardOption } from '../domain/loot/LootRoller';
 
@@ -11,6 +12,7 @@ import { GuideService } from '@framework/guide';
 import type { GuidePresenter } from '@framework/guide';
 import type { InputService } from '@framework/input';
 import { DomainError } from '@framework/kernel';
+import type { EventBus } from '@framework/kernel';
 import { QuestService } from '@framework/quest';
 import { RedDotService } from '@framework/reddot';
 import type { RedDotAggregation, RedDotDefinition, RedDotMode } from '@framework/reddot';
@@ -30,6 +32,7 @@ import {
 export interface ArpgGameRuntimeOptions {
     readonly content: ArpgContent;
     readonly input: InputService;
+    readonly events: EventBus<ArpgEventMap>;
     readonly guidePresenter?: GuidePresenter;
 }
 

@@ -1,22 +1,15 @@
+import type { ArpgEventMap } from '../domain/ArpgEventMap';
 import type { SkillDefinition } from '../domain/skill/SkillDefinition';
 import { SkillInstance } from '../domain/skill/SkillInstance';
 
 import { DomainError, EventBus, fail, succeed } from '@framework/kernel';
-import type { OperationResult } from '@framework/kernel';
-
-interface SkillEvents extends Record<string, object> {
-    'skill:cast': {
-        readonly skillId: string;
-        readonly casterId: string;
-        readonly targetId: string;
-        readonly at: number;
-    };
-}
+import type { Disposable, OperationResult } from '@framework/kernel';
 
 export class SkillSystem {
     private readonly skills = new Map<string, SkillInstance>();
-    private readonly events = new EventBus<SkillEvents>();
     private elapsed = 0;
+
+    public constructor(private readonly events: EventBus<ArpgEventMap>) {}
 
     public register(definition: SkillDefinition): void {
         if (this.skills.has(definition.id)) {
@@ -58,7 +51,7 @@ export class SkillSystem {
         return this.skills.get(skillId)?.cooldownRemaining ?? 0;
     }
 
-    public onCast(listener: (event: SkillEvents['skill:cast']) => void): void {
-        this.events.on('skill:cast', listener);
+    public onCast(listener: (event: ArpgEventMap['skill:cast']) => void): Disposable {
+        return this.events.on('skill:cast', listener);
     }
 }

@@ -1,10 +1,12 @@
 import { _decorator, Component, director } from 'cc';
 
 import { ArpgContentLoader } from '../features/arpg/content/ArpgContent';
+import type { ArpgEventMap } from '../features/arpg/domain/ArpgEventMap';
 import { ArpgGameController } from '../features/arpg/runtime/ArpgGameController';
 import { ProjectComposition } from '../project/ProjectComposition';
 
-import { ConfigRepository, EventBus, FixedStepClock } from '@framework/kernel';
+import { ConfigRepository } from '@framework/kernel';
+import type { EventBus } from '@framework/kernel';
 import { RUNTIME_VERSION } from '@framework/public';
 
 const { ccclass } = _decorator;
@@ -12,11 +14,6 @@ const { ccclass } = _decorator;
 @ccclass('BootController')
 export class BootController extends Component {
     private readonly config = new ConfigRepository();
-    private readonly events = new EventBus<Record<string, object>>();
-    private readonly clock = new FixedStepClock({
-        stepSeconds: 1 / 60,
-        maxCatchUpSteps: 3,
-    });
     private composition: ProjectComposition | null = null;
     private game: ArpgGameController | null = null;
 
@@ -27,7 +24,7 @@ export class BootController extends Component {
     }
 
     protected override update(deltaTime: number): void {
-        this.clock.advance(deltaTime);
+        this.composition?.advance(deltaTime);
     }
 
     protected override onDestroy(): void {
@@ -39,12 +36,12 @@ export class BootController extends Component {
 
     public get context(): {
         readonly config: ConfigRepository;
-        readonly events: EventBus<Record<string, object>>;
+        readonly events: EventBus<ArpgEventMap> | null;
         readonly composition: ProjectComposition | null;
     } {
         return {
             config: this.config,
-            events: this.events,
+            events: this.composition?.events ?? null,
             composition: this.composition,
         };
     }

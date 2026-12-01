@@ -2,6 +2,7 @@ import { Node } from 'cc';
 
 import { ArpgGameRuntime } from '../features/arpg/application/ArpgGameRuntime';
 import type { ArpgContent } from '../features/arpg/content/ArpgContent';
+import type { ArpgEventMap } from '../features/arpg/domain/ArpgEventMap';
 import { ArpgGuidePresenter } from '../features/arpg/ui/ArpgGuidePresenter';
 import { ArpgUiRoutes } from '../features/arpg/ui/UiKeys';
 import { PROJECT_MODULE_MANIFESTS } from '../generated/project/ProjectManifest';
@@ -27,7 +28,15 @@ import {
 } from '@framework/cocos';
 import { InputService } from '@framework/input';
 import type { Disposable, OperationResult } from '@framework/kernel';
-import { DomainError, ModuleRegistry, RandomStreams, fail, succeed } from '@framework/kernel';
+import {
+    DomainError,
+    EventBus,
+    FixedStepScheduler,
+    ModuleRegistry,
+    RandomStreams,
+    fail,
+    succeed,
+} from '@framework/kernel';
 import { LocalizationService } from '@framework/localization';
 import { RUNTIME_VERSION } from '@framework/public';
 import { SettingsRegistry, SettingsService } from '@framework/settings';
@@ -46,6 +55,12 @@ export class ProjectComposition {
     private started = false;
 
     public readonly random: RandomStreams;
+    public readonly events = new EventBus<ArpgEventMap>();
+    public readonly scheduler = new FixedStepScheduler({
+        stepSeconds: 1 / 60,
+        maxCatchUpSteps: 3,
+        afterStep: () => this.events.flush(),
+    });
     public readonly storage = new CocosSaveStorage();
     public readonly bundles = new CocosBundleLoader();
     public readonly input = new InputService();
@@ -90,6 +105,7 @@ export class ProjectComposition {
         const runtime = new ArpgGameRuntime({
             content,
             input: this.input,
+            events: this.events,
             guidePresenter: new ArpgGuidePresenter(),
         });
         this.arpgRuntime = runtime;
@@ -116,6 +132,8 @@ export class ProjectComposition {
 
         const result = await this.registry.startAll({
             runtimeVersion: RUNTIME_VERSION,
+            events: this.events,
+            scheduler: this.scheduler,
         });
         if (result.ok) {
             this.inputListener = this.inputSource.start();
@@ -139,11 +157,16 @@ export class ProjectComposition {
         return succeed(undefined);
     }
 
+    public advance(deltaSeconds: number): number {
+        return this.scheduler.advance(deltaSeconds);
+    }
+
     public async dispose(): Promise<OperationResult<void>> {
         this.inputListener?.dispose();
         this.inputListener = null;
         this.uiPresenter.dispose();
         this.nodePool.clear();
+        this.scheduler.clear();
         this.started = false;
         const result = await this.registry.disposeAll();
         this.arpgRuntime = null;

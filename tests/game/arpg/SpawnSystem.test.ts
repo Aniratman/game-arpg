@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import { SpawnSystem } from '../../../assets/scripts/features/arpg/application/SpawnSystem';
+import type { ArpgEventMap } from '../../../assets/scripts/features/arpg/domain/ArpgEventMap';
+
+import { EventBus } from '@framework/kernel';
 
 describe('刷怪系统', () => {
     it('相同种子产生相同刷新请求，清空后广播房间完成', () => {
@@ -14,8 +17,8 @@ describe('刷怪系统', () => {
                 weight: 1,
             },
         ];
-        const first = new SpawnSystem();
-        const second = new SpawnSystem();
+        const first = new SpawnSystem(new EventBus<ArpgEventMap>());
+        const second = new SpawnSystem(new EventBus<ArpgEventMap>());
         const requests = first.spawnRoom('room-1', 42, pool, 3, 6);
         expect(second.spawnRoom('room-1', 42, pool, 3, 6)).toEqual(requests);
 

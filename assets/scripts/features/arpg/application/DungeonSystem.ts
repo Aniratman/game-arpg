@@ -1,23 +1,14 @@
+import type { ArpgEventMap } from '../domain/ArpgEventMap';
 import { generateDungeon } from '../domain/dungeon/DungeonGenerator';
 import type { RoomGraph, RoomNode } from '../domain/dungeon/RoomGraph';
 
 import { EventBus } from '@framework/kernel';
 
-interface DungeonEvents extends Record<string, object> {
-    'dungeon:room-entered': {
-        readonly floorId: string;
-        readonly roomId: string;
-    };
-    'dungeon:room-cleared': {
-        readonly floorId: string;
-        readonly roomId: string;
-    };
-}
-
 export class DungeonSystem {
     private graph: RoomGraph | null = null;
     private readonly cleared = new Set<string>();
-    private readonly events = new EventBus<DungeonEvents>();
+
+    public constructor(private readonly events: EventBus<ArpgEventMap>) {}
 
     public generate(seed: number, floorId: string, roomCount: number): RoomGraph {
         this.graph = generateDungeon({
