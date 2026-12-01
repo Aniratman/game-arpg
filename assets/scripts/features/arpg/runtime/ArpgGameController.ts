@@ -3,7 +3,7 @@ import { director, Node } from 'cc';
 import type { ProjectComposition } from '../../../project/ProjectComposition';
 import type { ArpgGameRuntime } from '../application/ArpgGameRuntime';
 import type { ArpgContent } from '../content/ArpgContent';
-import { requireLocalizedText, requireSystemText } from '../content/ContentRequirements';
+import { requireSystemText } from '../content/ContentRequirements';
 import type { RewardOption } from '../domain/loot/LootRoller';
 
 import { ArpgUiController } from './ArpgUiController';
@@ -241,6 +241,6 @@ export class ArpgGameController {
     }
 
     private localize(key: string): string {
-        return requireLocalizedText(this.content.localization, key);
+        return this.composition.localization.translateRequired(key);
     }
 }

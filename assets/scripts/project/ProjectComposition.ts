@@ -40,7 +40,7 @@ import {
 import { LocalizationService } from '@framework/localization';
 import { RUNTIME_VERSION } from '@framework/public';
 import { SettingsRegistry, SettingsService } from '@framework/settings';
-import { NavigationService, NotificationService } from '@framework/ui-flow';
+import { LoadingService, NavigationService, NotificationService } from '@framework/ui-flow';
 import { WechatPlatformService } from '@framework/wechat';
 
 /**
@@ -75,6 +75,7 @@ export class ProjectComposition {
     public readonly audio: AudioService;
     public readonly navigation: NavigationService;
     public readonly notifications = new NotificationService();
+    public readonly loading = new LoadingService();
     public readonly inputSource: CocosInputSource;
     public readonly uiPresenter: CocosUiPresenter;
     public readonly nodePool: CocosNodePool;
@@ -102,6 +103,7 @@ export class ProjectComposition {
             throw new Error('ARPG runtime must be configured once before startup');
         }
 
+        this.localization.configure(content.localization);
         const runtime = new ArpgGameRuntime({
             content,
             input: this.input,
@@ -182,6 +184,7 @@ export class ProjectComposition {
             audio: this.audio,
             navigation: this.navigation,
             notifications: this.notifications,
+            loading: this.loading,
             wechatPlatform: this.wechatPlatform,
             arpgRuntime,
         };

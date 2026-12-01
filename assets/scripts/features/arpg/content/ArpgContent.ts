@@ -6,10 +6,14 @@ import type {
     AssetPolicyConfig,
     EquipmentConfig,
     GuideConfig,
+    LocaleConfig,
     QuestConfig,
     RedDotConfig,
     RelicConfig,
 } from '../../../generated/config/ConfigTypes';
+
+import { createLocalizationContent } from './LocalizationContent';
+import type { LocalizationContent } from './LocalizationContent';
 
 import type { CocosBundleLoader } from '@framework/cocos';
 import { DomainError, fail, succeed } from '@framework/kernel';
@@ -21,6 +25,7 @@ export type {
     AssetPolicyConfig,
     EquipmentConfig,
     GuideConfig,
+    LocaleConfig,
     QuestConfig,
     RedDotConfig,
     RelicConfig,
@@ -115,7 +120,7 @@ export interface ArpgContent {
     readonly enemies: ReadonlyMap<string, EnemyConfig>;
     readonly rooms: ReadonlyMap<string, RoomConfig>;
     readonly lootTables: ReadonlyMap<string, LootTableConfig>;
-    readonly localization: ReadonlyMap<string, string>;
+    readonly localization: LocalizationContent;
     readonly equipment: ReadonlyMap<string, EquipmentConfig>;
     readonly relics: ReadonlyMap<string, RelicConfig>;
     readonly quests: ReadonlyMap<string, QuestConfig>;
@@ -134,6 +139,7 @@ interface LoadedArpgTables {
     readonly enemies: readonly EnemyConfig[];
     readonly lootTables: readonly LootTableConfig[];
     readonly rooms: readonly RoomConfig[];
+    readonly locales: readonly LocaleConfig[];
     readonly localization: readonly LocalizationEntryConfig[];
     readonly equipment: readonly EquipmentConfig[];
     readonly relics: readonly RelicConfig[];
@@ -179,6 +185,7 @@ export class ArpgContentLoader {
             enemies,
             lootTables,
             rooms,
+            locales,
             localization,
             equipment,
             relics,
@@ -196,6 +203,7 @@ export class ArpgContentLoader {
             this.loadJson<readonly EnemyConfig[]>(arpg, 'tables/arpg/dungeon/Enemy'),
             this.loadJson<readonly LootTableConfig[]>(arpg, 'tables/arpg/loot/LootTable'),
             this.loadJson<readonly RoomConfig[]>(arpg, 'tables/arpg/dungeon/Room'),
+            this.loadJson<readonly LocaleConfig[]>(common, 'tables/shared/localization/Locale'),
             this.loadJson<readonly LocalizationEntryConfig[]>(
                 common,
                 'tables/shared/localization/LocalizationEntry',
@@ -223,6 +231,7 @@ export class ArpgContentLoader {
             enemies,
             lootTables,
             rooms,
+            locales,
             localization,
             equipment,
             relics,
@@ -257,11 +266,7 @@ function createArpgContent(tables: LoadedArpgTables): ArpgContent {
         enemies: toMap(tables.enemies),
         rooms: toMap(tables.rooms),
         lootTables: toMap(tables.lootTables),
-        localization: new Map(
-            tables.localization
-                .filter((entry) => entry.locale === 'zh-CN')
-                .map((entry) => [entry.key, entry.text]),
-        ),
+        localization: createLocalizationContent(tables.locales, tables.localization),
         equipment: toMap(tables.equipment),
         relics: toMap(tables.relics),
         quests: toMap(tables.quests),

@@ -14,6 +14,7 @@
         "build:report": "tsx tools/project/CollectBuildReport.ts",
         "config:check": "tsx tools/framework/src/cli/index.ts config:check --root .",
         "config:export": "tsx tools/framework/src/cli/index.ts config:export --root .",
+        "config:watch": "tsx tools/framework/src/cli/index.ts config:watch --root .",
         "deps:check": "npm ls --depth=0 --workspaces --include-workspace-root",
         "deps:install": "npm ci",
         "test": "vitest run",
@@ -24,9 +25,12 @@
         "project:generate": "tsx tools/framework/src/cli/index.ts project:generate --root .",
         "toolchain:build": "npm --prefix tools/framework run build",
         "verify:commit-message": "tsx tools/framework/src/cli/index.ts verify:commit-message",
+        "verify:naming": "tsx tools/framework/src/cli/index.ts verify:naming --root .",
+        "verify:architecture": "tsx tools/framework/src/cli/index.ts verify:architecture --root .",
+        "verify:asset-codes": "tsx tools/framework/src/cli/index.ts verify:asset-codes --root .",
         "verify:types": "tsc --noEmit -p tsconfig.test.json",
         "verify": "npm run format:check && npm run lint && npm run verify:types && npm test",
-        "verify:all": "npm run verify && npm run config:check && npm run asset:allocate",
+        "verify:all": "npm run verify && npm run config:check && npm run verify:naming && npm run verify:architecture && npm run verify:asset-codes",
         "verify:bundles": "tsx tools/project/BuildWechat.ts --verify-only"
     },
     "devDependencies": {

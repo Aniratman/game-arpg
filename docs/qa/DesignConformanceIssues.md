@@ -82,6 +82,8 @@
 
 ### P1-02 通用本地化模块没有接入 Excel 内容
 
+状态：已修复（2026-12-01）。Locale、LocalizationEntry 和回退链由 Excel 加载到通用 LocalizationService，UI 统一通过必需翻译端口取文本。
+
 证据：`ProjectComposition` 初始化空 `zh-CN` 字典；`ArpgGameController` 直接读取 `ArpgContent.localization`；大量界面文案写在代码里。
 
 影响：通用本地化服务无法成为唯一入口，语言切换、缺失键校验和 UI Provider 都没有形成闭环。
@@ -97,6 +99,8 @@
 处理：把 `AssetInstanceRepository.entries()` 纳入快照；增加恢复接口、版本迁移、校验和异常回滚，并接入关键节点存档。
 
 ### P1-04 UI Flow 缺少 LoadingService
+
+状态：已修复（2026-12-01）。UIFlowModule 新增 LoadingService，覆盖路由绑定的开始、进度、完成、失败和取消状态。
 
 证据：设计明确要求 `LoadingService`，实际 `UIFlowModule` 只有 `NavigationService` 和 `NotificationService`。
 
@@ -131,6 +135,8 @@
 处理：运行时只消费生成类型，业务需要窄化时使用类型守卫或派生类型，不复制完整配置接口。
 
 ### P1-08 工具链命令与设计命令表不一致
+
+状态：已修复（2026-12-01）。补齐 `config:watch`、`verify:naming`、`verify:architecture`、`verify:asset-codes`，并将命名、架构和资产编码校验纳入 `verify:all`。
 
 证据：设计列出 `config:watch`、`verify:naming`、`verify:architecture`、`verify:asset-codes`；当前 `package.json` 没有对应脚本，`verify:all` 也没有自动执行 Bundle 审计。
 

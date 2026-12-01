@@ -5,11 +5,7 @@ import type { ArpgGameRuntime } from '../application/ArpgGameRuntime';
 import { SkillSystem } from '../application/SkillSystem';
 import { SpawnSystem } from '../application/SpawnSystem';
 import type { ArpgContent, EnemyConfig } from '../content/ArpgContent';
-import {
-    requireLocalizedText,
-    requireSystemNumber,
-    requireSystemText,
-} from '../content/ContentRequirements';
+import { requireSystemNumber, requireSystemText } from '../content/ContentRequirements';
 import { AttributeSet } from '../domain/combat/AttributeSet';
 import { CombatWorld } from '../domain/combat/CombatWorld';
 import { RoomEncounter } from '../domain/dungeon/RoomEncounter';
@@ -562,10 +558,10 @@ export class BattleSceneController extends Component implements Tickable {
     }
 
     private localize(key: string): string {
-        if (this.content === null) {
-            throw new DomainError('Battle content is not initialized', 'battle-content-not-ready');
+        if (this.composition === null) {
+            throw new DomainError('Battle composition is not initialized', 'battle-not-ready');
         }
-        return requireLocalizedText(this.content.localization, key);
+        return this.composition.localization.translateRequired(key);
     }
 
     private systemText(id: string): string {

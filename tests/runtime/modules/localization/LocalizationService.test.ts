@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import { DomainError } from '@framework/kernel';
 import { LocalizationService } from '@framework/localization';
 
 function createService() {
@@ -37,5 +38,27 @@ describe('本地化模块', () => {
 
         expect(listener).toHaveBeenCalledWith('en-US');
         expect(service.translate('missing.key')).toBe('[[missing.key]]');
+    });
+
+    it('reconfigures from content data and requires configured keys', () => {
+        const service = createService();
+        service.configure({
+            defaultLocale: 'zh-CN',
+            locales: {
+                'zh-CN': {
+                    'ui.title': '余烬地牢',
+                },
+                'en-US': {},
+            },
+            fallbacks: {
+                'en-US': ['zh-CN'],
+                'zh-CN': [],
+            },
+        });
+
+        expect(service.translateRequired('ui.title')).toBe('余烬地牢');
+        expect(service.setLocale('en-US').ok).toBe(true);
+        expect(service.translateRequired('ui.title')).toBe('余烬地牢');
+        expect(() => service.translateRequired('missing.key')).toThrow(DomainError);
     });
 });

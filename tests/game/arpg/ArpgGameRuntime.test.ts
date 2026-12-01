@@ -79,7 +79,15 @@ function createContent(): ArpgContent {
                 relicPool: ['relic.iron-heart'],
             },
         ]),
-        localization: new Map(),
+        localization: {
+            defaultLocale: 'zh-CN',
+            locales: {
+                'zh-CN': {},
+            },
+            fallbacks: {
+                'zh-CN': [],
+            },
+        },
         equipment: map([]),
         relics: map([]),
         quests: map([
