@@ -882,6 +882,8 @@ Match3、DIY 和 Place 不进入首版验收链路，但保留以下接入点：
 
 ### 7.1 目录与命名空间
 
+> 当前落地约定（2026-12-01）：正式源文件采用同一业务域下的多 Sheet 工作簿；工作簿文件名只用于文件组织，TableKey 仍由目录命名空间和 Sheet 名组成。Schema 位于各命名空间的 `schema/` 目录，并由 `config:check` 和 `config:export` 统一校验。
+
 ```text
 configs/
 ├─ tables/

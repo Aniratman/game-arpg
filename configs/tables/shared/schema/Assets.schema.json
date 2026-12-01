@@ -1,0 +1,23 @@
+{
+    "tables": {
+        "shared.asset.AssetDefinition": {
+            "fields": {
+                "containerId": {
+                    "ref": "shared.asset.AssetContainer"
+                }
+            },
+            "unique": [["assetCode"]]
+        },
+        "shared.asset.AssetContainer": {
+            "fields": {
+                "capacity": {
+                    "min": 1
+                },
+                "policyId": {
+                    "ref": "shared.asset.AssetPolicy"
+                }
+            }
+        },
+        "shared.asset.AssetPolicy": {}
+    }
+}

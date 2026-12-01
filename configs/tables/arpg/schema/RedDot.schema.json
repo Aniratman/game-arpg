@@ -1,0 +1,20 @@
+{
+    "tables": {
+        "arpg.ui.RedDot": {
+            "fields": {
+                "parentId": {
+                    "ref": "arpg.ui.RedDot"
+                },
+                "conditionKey": {
+                    "ref": "shared.rules.Condition"
+                },
+                "mode": {
+                    "enum": ["dot", "count", "new"]
+                },
+                "aggregation": {
+                    "enum": ["any", "sum", "max"]
+                }
+            }
+        }
+    }
+}

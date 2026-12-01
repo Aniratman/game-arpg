@@ -4,6 +4,7 @@ import type {
     AssetContainerConfig,
     AssetDefinitionConfig,
     AssetPolicyConfig,
+    ConditionConfig,
     EnemyConfig,
     EquipmentConfig,
     FloorConfig,
@@ -12,9 +13,12 @@ import type {
     LocaleConfig,
     LootTableConfig,
     QuestConfig,
+    QuestObjectiveConfig,
     RedDotConfig,
     RelicConfig,
+    RewardConfig,
     RoomConfig,
+    SettingDefinitionConfig,
     SkillConfig,
     SystemConfig,
     WeaponConfig,
@@ -31,6 +35,7 @@ export type {
     AssetContainerConfig,
     AssetDefinitionConfig,
     AssetPolicyConfig,
+    ConditionConfig,
     EnemyConfig,
     EquipmentConfig,
     FloorConfig,
@@ -39,9 +44,12 @@ export type {
     LocaleConfig,
     LootTableConfig,
     QuestConfig,
+    QuestObjectiveConfig,
     RedDotConfig,
     RelicConfig,
+    RewardConfig,
     RoomConfig,
+    SettingDefinitionConfig,
     SkillConfig,
     SystemConfig,
     WeaponConfig,
@@ -59,8 +67,12 @@ export interface ArpgContent {
     readonly equipment: ReadonlyMap<string, EquipmentConfig>;
     readonly relics: ReadonlyMap<string, RelicConfig>;
     readonly quests: ReadonlyMap<string, QuestConfig>;
+    readonly questObjectives: ReadonlyMap<string, QuestObjectiveConfig>;
+    readonly rewards: ReadonlyMap<string, RewardConfig>;
     readonly guides: ReadonlyMap<string, GuideConfig>;
     readonly redDots: ReadonlyMap<string, RedDotConfig>;
+    readonly conditions: ReadonlyMap<string, ConditionConfig>;
+    readonly settings: ReadonlyMap<string, SettingDefinitionConfig>;
     readonly assetDefinitions: ReadonlyMap<string, AssetDefinitionConfig>;
     readonly assetContainers: ReadonlyMap<string, AssetContainerConfig>;
     readonly assetPolicies: ReadonlyMap<string, AssetPolicyConfig>;
@@ -79,8 +91,12 @@ interface LoadedArpgTables {
     readonly equipment: readonly EquipmentConfig[];
     readonly relics: readonly RelicConfig[];
     readonly quests: readonly QuestConfig[];
+    readonly questObjectives: readonly QuestObjectiveConfig[];
+    readonly rewards: readonly RewardConfig[];
     readonly guides: readonly GuideConfig[];
     readonly redDots: readonly RedDotConfig[];
+    readonly conditions: readonly ConditionConfig[];
+    readonly settings: readonly SettingDefinitionConfig[];
     readonly assetDefinitions: readonly AssetDefinitionConfig[];
     readonly assetContainers: readonly AssetContainerConfig[];
     readonly assetPolicies: readonly AssetPolicyConfig[];
@@ -112,42 +128,118 @@ export class ArpgContentLoader {
         common: AssetManager.Bundle,
         arpg: AssetManager.Bundle,
     ): Promise<LoadedArpgTables> {
-        const [
+        const [commonTables, arpgTables, assetTables] = await Promise.all([
+            this.loadCommonTables(common),
+            this.loadArpgTables(arpg),
+            this.loadAssetTables(common),
+        ]);
+        return {
+            ...commonTables,
+            ...arpgTables,
+            ...assetTables,
+        };
+    }
+
+    private async loadCommonTables(
+        common: AssetManager.Bundle,
+    ): Promise<
+        Pick<LoadedArpgTables, 'system' | 'locales' | 'localization' | 'conditions' | 'settings'>
+    > {
+        const [system, locales, localization, conditions, settings] = await Promise.all([
+            this.loadJson<readonly SystemConfig[]>(common, 'tables/shared/config/System'),
+            this.loadJson<readonly LocaleConfig[]>(common, 'tables/shared/localization/Locale'),
+            this.loadJson<readonly LocalizationEntryConfig[]>(
+                common,
+                'tables/shared/localization/LocalizationEntry',
+            ),
+            this.loadJson<readonly ConditionConfig[]>(common, 'tables/shared/rules/Condition'),
+            this.loadJson<readonly SettingDefinitionConfig[]>(
+                common,
+                'tables/shared/settings/SettingDefinition',
+            ),
+        ]);
+        return {
             system,
+            locales,
+            localization,
+            conditions,
+            settings,
+        };
+    }
+
+    private async loadArpgTables(
+        arpg: AssetManager.Bundle,
+    ): Promise<
+        Pick<
+            LoadedArpgTables,
+            | 'weapons'
+            | 'skills'
+            | 'floors'
+            | 'enemies'
+            | 'lootTables'
+            | 'rooms'
+            | 'equipment'
+            | 'relics'
+            | 'quests'
+            | 'questObjectives'
+            | 'rewards'
+            | 'guides'
+            | 'redDots'
+        >
+    > {
+        const [
             weapons,
             skills,
             floors,
             enemies,
             lootTables,
             rooms,
-            locales,
-            localization,
             equipment,
             relics,
             quests,
+            questObjectives,
+            rewards,
             guides,
             redDots,
-            assetDefinitions,
-            assetContainers,
-            assetPolicies,
         ] = await Promise.all([
-            this.loadJson<readonly SystemConfig[]>(common, 'tables/shared/config/System'),
             this.loadJson<readonly WeaponConfig[]>(arpg, 'tables/arpg/combat/Weapon'),
             this.loadJson<readonly SkillConfig[]>(arpg, 'tables/arpg/combat/Skill'),
             this.loadJson<readonly FloorConfig[]>(arpg, 'tables/arpg/dungeon/Floor'),
             this.loadJson<readonly EnemyConfig[]>(arpg, 'tables/arpg/dungeon/Enemy'),
             this.loadJson<readonly LootTableConfig[]>(arpg, 'tables/arpg/loot/LootTable'),
             this.loadJson<readonly RoomConfig[]>(arpg, 'tables/arpg/dungeon/Room'),
-            this.loadJson<readonly LocaleConfig[]>(common, 'tables/shared/localization/Locale'),
-            this.loadJson<readonly LocalizationEntryConfig[]>(
-                common,
-                'tables/shared/localization/LocalizationEntry',
-            ),
             this.loadJson<readonly EquipmentConfig[]>(arpg, 'tables/arpg/equipment/Equipment'),
             this.loadJson<readonly RelicConfig[]>(arpg, 'tables/arpg/loot/Relic'),
             this.loadJson<readonly QuestConfig[]>(arpg, 'tables/arpg/guidance/Quest'),
+            this.loadJson<readonly QuestObjectiveConfig[]>(
+                arpg,
+                'tables/arpg/guidance/QuestObjective',
+            ),
+            this.loadJson<readonly RewardConfig[]>(arpg, 'tables/arpg/reward/Reward'),
             this.loadJson<readonly GuideConfig[]>(arpg, 'tables/arpg/guidance/Guide'),
             this.loadJson<readonly RedDotConfig[]>(arpg, 'tables/arpg/ui/RedDot'),
+        ]);
+        return {
+            weapons,
+            skills,
+            floors,
+            enemies,
+            lootTables,
+            rooms,
+            equipment,
+            relics,
+            quests,
+            questObjectives,
+            rewards,
+            guides,
+            redDots,
+        };
+    }
+
+    private async loadAssetTables(
+        common: AssetManager.Bundle,
+    ): Promise<Pick<LoadedArpgTables, 'assetDefinitions' | 'assetContainers' | 'assetPolicies'>> {
+        const [assetDefinitions, assetContainers, assetPolicies] = await Promise.all([
             this.loadJson<readonly AssetDefinitionConfig[]>(
                 common,
                 'tables/shared/asset/AssetDefinition',
@@ -159,20 +251,6 @@ export class ArpgContentLoader {
             this.loadJson<readonly AssetPolicyConfig[]>(common, 'tables/shared/asset/AssetPolicy'),
         ]);
         return {
-            system,
-            weapons,
-            skills,
-            floors,
-            enemies,
-            lootTables,
-            rooms,
-            locales,
-            localization,
-            equipment,
-            relics,
-            quests,
-            guides,
-            redDots,
             assetDefinitions,
             assetContainers,
             assetPolicies,
@@ -205,8 +283,12 @@ function createArpgContent(tables: LoadedArpgTables): ArpgContent {
         equipment: toMap(tables.equipment),
         relics: toMap(tables.relics),
         quests: toMap(tables.quests),
+        questObjectives: toMap(tables.questObjectives),
+        rewards: toMap(tables.rewards),
         guides: toMap(tables.guides),
         redDots: toMap(tables.redDots),
+        conditions: toMap(tables.conditions),
+        settings: toMap(tables.settings),
         assetDefinitions: toMap(tables.assetDefinitions),
         assetContainers: toMap(tables.assetContainers),
         assetPolicies: toMap(tables.assetPolicies),

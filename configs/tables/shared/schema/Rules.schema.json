@@ -1,0 +1,17 @@
+{
+    "tables": {
+        "shared.rules.Condition": {
+            "fields": {
+                "type": {
+                    "enum": ["compare", "collection", "all", "any", "not", "event"]
+                },
+                "condition": {
+                    "ref": "shared.rules.Condition"
+                },
+                "conditions": {
+                    "ref": "shared.rules.Condition"
+                }
+            }
+        }
+    }
+}

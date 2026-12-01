@@ -13,7 +13,9 @@ import type { InputService } from '@framework/input';
 import { LocalizationModule } from '@framework/localization';
 import type { LocalizationService } from '@framework/localization';
 import { QuestModule } from '@framework/quest';
+import type { QuestPersistence } from '@framework/quest';
 import { RedDotModule } from '@framework/reddot';
+import type { RedDotPersistence } from '@framework/reddot';
 import { RewardModule } from '@framework/reward';
 import { RulesModule } from '@framework/rules';
 import { SettingsModule } from '@framework/settings';
@@ -40,12 +42,19 @@ export interface ProjectModuleFactoryContext {
     readonly loading: LoadingService;
     readonly wechatPlatform: WechatPlatformService | null;
     readonly userAssetPersistence: UserAssetPersistence;
+    readonly questPersistence: QuestPersistence;
+    readonly redDotPersistence: RedDotPersistence;
     readonly arpgRuntime: ArpgGameRuntime;
 }
 
 export const PROJECT_MODULE_FACTORIES = {
     'app-lifecycle': (context) => new AppLifecycleModule(context.appLifecycle),
-    settings: (context) => new SettingsModule(context.settings),
+    settings: (context) =>
+        new SettingsModule(context.settings, {
+            migrations: {
+                0: (values) => values,
+            },
+        }),
     localization: (context) => new LocalizationModule(context.localization),
     input: (context) => new InputModule(context.input),
     audio: (context) => new AudioModule(context.audio),
@@ -54,9 +63,14 @@ export const PROJECT_MODULE_FACTORIES = {
         new UIFlowModule(context.navigation, context.notifications, context.loading),
     'user-asset': (context) =>
         new UserAssetModule(context.arpgRuntime.assets, context.userAssetPersistence),
-    reddot: (context) => new RedDotModule(context.arpgRuntime.redDots),
+    reddot: (context) =>
+        new RedDotModule(
+            context.arpgRuntime.redDots,
+            context.redDotPersistence,
+            context.arpgRuntime.rules,
+        ),
     reward: (context) => new RewardModule(context.arpgRuntime.rewards),
-    quest: (context) => new QuestModule(context.arpgRuntime.quests),
+    quest: (context) => new QuestModule(context.arpgRuntime.quests, context.questPersistence),
     guide: (context) => new GuideModule(context.arpgRuntime.guide),
     rules: (context) => new RulesModule(context.arpgRuntime.rules),
 } satisfies Readonly<Record<ProjectModuleId, ProjectModuleFactory<ProjectModuleFactoryContext>>>;

@@ -1,0 +1,35 @@
+{
+    "tables": {
+        "arpg.loot.LootTable": {
+            "fields": {
+                "goldMin": {
+                    "min": 0
+                },
+                "goldMax": {
+                    "min": 0
+                },
+                "equipmentChance": {
+                    "min": 0,
+                    "max": 1
+                },
+                "relicChance": {
+                    "min": 0,
+                    "max": 1
+                },
+                "equipmentPool": {
+                    "ref": "arpg.equipment.Equipment"
+                },
+                "relicPool": {
+                    "ref": "arpg.loot.Relic"
+                }
+            }
+        },
+        "arpg.loot.Relic": {
+            "fields": {
+                "rarity": {
+                    "enum": ["common", "rare", "epic", "legendary"]
+                }
+            }
+        }
+    }
+}

@@ -1,7 +1,7 @@
 import { Node } from 'cc';
 
 import { ArpgGameRuntime } from '../features/arpg/application/ArpgGameRuntime';
-import type { ArpgContent } from '../features/arpg/content/ArpgContent';
+import type { ArpgContent, SettingDefinitionConfig } from '../features/arpg/content/ArpgContent';
 import type { ArpgEventMap } from '../features/arpg/domain/ArpgEventMap';
 import { ArpgGuidePresenter } from '../features/arpg/ui/ArpgGuidePresenter';
 import { ArpgUiRoutes } from '../features/arpg/ui/UiKeys';
@@ -32,6 +32,7 @@ import {
     DomainError,
     EventBus,
     FixedStepScheduler,
+    JsonSaveCodec,
     ModuleRegistry,
     RandomStreams,
     SaveService,
@@ -40,7 +41,10 @@ import {
 } from '@framework/kernel';
 import { LocalizationService } from '@framework/localization';
 import { RUNTIME_VERSION } from '@framework/public';
+import type { QuestSnapshot } from '@framework/quest';
+import type { RedDotSnapshot } from '@framework/reddot';
 import { SettingsRegistry, SettingsService } from '@framework/settings';
+import type { SettingToken } from '@framework/settings';
 import { LoadingService, NavigationService, NotificationService } from '@framework/ui-flow';
 import { AssetSaveCodec } from '@framework/user-asset';
 import type { UserAssetSnapshot } from '@framework/user-asset';
@@ -65,6 +69,18 @@ export class ProjectComposition {
         afterStep: () => this.events.flush(),
     });
     public readonly storage = new CocosSaveStorage();
+    public readonly questPersistence = new SaveService<QuestSnapshot>({
+        key: 'arpg:quests',
+        storage: this.storage,
+        codec: new JsonSaveCodec<QuestSnapshot>(),
+        migrate: (value) => value,
+    });
+    public readonly redDotPersistence = new SaveService<RedDotSnapshot>({
+        key: 'arpg:red-dots',
+        storage: this.storage,
+        codec: new JsonSaveCodec<RedDotSnapshot>(),
+        migrate: (value) => value,
+    });
     public readonly userAssetPersistence = new SaveService<UserAssetSnapshot>({
         key: 'arpg:user-assets',
         storage: this.storage,
@@ -75,6 +91,8 @@ export class ProjectComposition {
     public readonly input = new InputService();
     public readonly appLifecycle = new AppLifecycleService();
     public readonly settings: SettingsService;
+    private readonly settingsRegistry: SettingsRegistry;
+    private readonly settingsTokens = new Map<string, SettingToken<unknown>>();
     public readonly localization = new LocalizationService({
         defaultLocale: 'zh-CN',
         locales: {
@@ -94,9 +112,9 @@ export class ProjectComposition {
     public constructor(root: Node) {
         this.random = new RandomStreams(Date.now());
 
-        const settingsRegistry = new SettingsRegistry();
+        this.settingsRegistry = new SettingsRegistry();
         this.settings = new SettingsService(
-            settingsRegistry,
+            this.settingsRegistry,
             new CocosSettingsPersistence(this.storage, 'arpg:settings'),
         );
         this.audio = new AudioService(new CocosAudioBackend(root, 'audio'));
@@ -113,6 +131,7 @@ export class ProjectComposition {
         }
 
         this.localization.configure(content.localization);
+        this.configureSettings(content.settings);
         const runtime = new ArpgGameRuntime({
             content,
             input: this.input,
@@ -196,6 +215,8 @@ export class ProjectComposition {
             loading: this.loading,
             wechatPlatform: this.wechatPlatform,
             userAssetPersistence: this.userAssetPersistence,
+            questPersistence: this.questPersistence,
+            redDotPersistence: this.redDotPersistence,
             arpgRuntime,
         };
         for (const definition of createProjectModuleDefinitions(
@@ -208,5 +229,58 @@ export class ProjectComposition {
                 throw result.error;
             }
         }
+    }
+
+    private configureSettings(definitions: ReadonlyMap<string, SettingDefinitionConfig>): void {
+        for (const definition of definitions.values()) {
+            const token = createSettingToken(definition);
+            this.settingsRegistry.register(token);
+            this.settingsTokens.set(definition.id, token);
+        }
+
+        const master = this.settingsTokens.get('setting.audio.master');
+        if (master !== undefined) {
+            this.audio.setMasterVolume(Number(this.settings.get(master)));
+            this.settings.observe(master, () => {
+                this.audio.setMasterVolume(Number(this.settings.get(master)));
+            });
+        }
+
+        const locale = this.settingsTokens.get('setting.localization.locale');
+        if (locale !== undefined) {
+            this.settings.observe(locale, () => {
+                void this.localization.setLocale(String(this.settings.get(locale)));
+            });
+        }
+    }
+}
+
+function createSettingToken(definition: SettingDefinitionConfig): SettingToken<unknown> {
+    switch (definition.type) {
+        case 'number': {
+            const defaultValue = Number(definition.defaultValue);
+            return new SettingToken(definition.id, defaultValue, {
+                validate: (value) =>
+                    typeof value === 'number' &&
+                    Number.isFinite(value) &&
+                    value >= definition.minValue &&
+                    value <= definition.maxValue,
+            });
+        }
+        case 'bool':
+            return new SettingToken(definition.id, definition.defaultValue === 'TRUE', {
+                validate: (value) => typeof value === 'boolean',
+            });
+        case 'string':
+            return new SettingToken(definition.id, definition.defaultValue, {
+                validate: (value) =>
+                    typeof value === 'string' &&
+                    (definition.options.length === 0 || definition.options.includes(value)),
+            });
+        default:
+            throw new DomainError(
+                `Invalid setting type: ${definition.type}`,
+                'invalid-setting-type',
+            );
     }
 }

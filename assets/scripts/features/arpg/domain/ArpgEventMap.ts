@@ -29,6 +29,12 @@ export interface ArpgEventMap extends Record<string, object> {
         readonly floorId: string;
         readonly roomId: string;
     };
+    'dungeon:floor-cleared': {
+        readonly floorId: string;
+    };
+    'equipment:equipped': {
+        readonly equipmentId: string;
+    };
     'entity:damaged': {
         readonly sourceId: string;
         readonly targetId: string;
@@ -38,5 +44,8 @@ export interface ArpgEventMap extends Record<string, object> {
     'entity:died': {
         readonly entityId: string;
         readonly sourceId: string;
+    };
+    'enemy:defeated': {
+        readonly enemyId: string;
     };
 }

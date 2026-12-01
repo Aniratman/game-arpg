@@ -1,0 +1,11 @@
+{
+    "tables": {
+        "arpg.equipment.Equipment": {
+            "fields": {
+                "slot": {
+                    "enum": ["head", "body", "hands", "feet", "accessory"]
+                }
+            }
+        }
+    }
+}

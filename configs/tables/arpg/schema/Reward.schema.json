@@ -1,0 +1,14 @@
+{
+    "tables": {
+        "arpg.reward.Reward": {
+            "fields": {
+                "assetId": {
+                    "ref": "shared.asset.AssetDefinition"
+                },
+                "amount": {
+                    "min": 0
+                }
+            }
+        }
+    }
+}

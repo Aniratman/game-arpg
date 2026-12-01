@@ -6,8 +6,8 @@ import type { ArpgEventMap } from '../../../assets/scripts/features/arpg/domain/
 
 import type { GuidePresenter } from '@framework/guide';
 import { InputService } from '@framework/input';
-import { EventBus } from '@framework/kernel';
-import { QuestState } from '@framework/quest';
+import { EventBus, FixedStepScheduler } from '@framework/kernel';
+import { QuestModule, QuestState } from '@framework/quest';
 
 describe('ARPG game runtime', () => {
     it('completes a boss quest and grants a selected reward', async () => {
@@ -20,11 +20,21 @@ describe('ARPG game runtime', () => {
                 currentStep = null;
             },
         };
+        const events = new EventBus<ArpgEventMap>();
         const runtime = new ArpgGameRuntime({
             content: createContent(),
             input: new InputService(),
-            events: new EventBus<ArpgEventMap>(),
+            events,
             guidePresenter: presenter,
+        });
+        const questModule = new QuestModule(runtime.quests);
+        await questModule.install({
+            runtimeVersion: 'test',
+            events: events as unknown as EventBus<Record<string, object>>,
+            scheduler: new FixedStepScheduler({
+                stepSeconds: 1 / 60,
+                maxCatchUpSteps: 3,
+            }),
         });
 
         await runtime.start();
@@ -94,12 +104,23 @@ function createContent(): ArpgContent {
             {
                 id: 'quest.defeat-warden',
                 title: 'Defeat the Warden',
-                objective: 'enemy-defeated',
-                target: 'enemy.dungeon-warden',
+                dependsOn: '',
                 rewardId: '',
                 autoComplete: true,
             },
         ]),
+        questObjectives: map([
+            {
+                id: 'objective.defeat-warden',
+                questId: 'quest.defeat-warden',
+                event: 'enemy:defeated',
+                target: 'enemy.dungeon-warden',
+                count: 1,
+                hidden: false,
+                order: 1,
+            },
+        ]),
+        rewards: map([]),
         guides: map([
             {
                 id: 'guide.move',
@@ -137,8 +158,23 @@ function createContent(): ArpgContent {
                 mode: 'dot',
                 aggregation: 'any',
                 visibleByDefault: false,
+                priority: 1,
             },
         ]),
+        conditions: map([
+            {
+                id: 'boss.unlocked',
+                type: 'compare',
+                provider: 'boss.unlocked',
+                operator: 'eq',
+                value: 'true',
+                event: '',
+                count: 0,
+                condition: '',
+                conditions: [],
+            },
+        ]),
+        settings: map([]),
         assetDefinitions: map([
             {
                 id: 'currency.gold',

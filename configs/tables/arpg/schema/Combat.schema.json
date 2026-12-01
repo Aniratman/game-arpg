@@ -1,0 +1,22 @@
+{
+    "tables": {
+        "arpg.combat.Weapon": {
+            "fields": {
+                "defaultSkillId": {
+                    "ref": "arpg.combat.Skill"
+                }
+            }
+        },
+        "arpg.combat.Skill": {
+            "fields": {
+                "shape": {
+                    "enum": ["self", "arc", "line", "circle"]
+                },
+                "weaponId": {
+                    "ref": "arpg.combat.Weapon"
+                }
+            }
+        },
+        "arpg.combat.Buff": {}
+    }
+}

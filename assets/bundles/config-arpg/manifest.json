@@ -35,7 +35,11 @@
         },
         {
             "tableKey": "arpg.guidance.Quest",
-            "hash": "c64803d40b2a861224eae5e08e802c5680c184291e30c281d06f952675406916"
+            "hash": "7f0c05ae2250bf0421a5f4ba80e224f81849a3b219fcb2ca80b912fd4232fde4"
+        },
+        {
+            "tableKey": "arpg.guidance.QuestObjective",
+            "hash": "46ec4fc5e85db0cb6e39bfbfcd57d69277f610c5a915058949d62cd54f0a8e4b"
         },
         {
             "tableKey": "arpg.loot.LootTable",
@@ -46,8 +50,12 @@
             "hash": "3bfe1b2dd47c3da2b946da707ccce8dec6aad0c0c501ecbb1cb1957ee1777c18"
         },
         {
+            "tableKey": "arpg.reward.Reward",
+            "hash": "d23658ebaf366c6ba72322e115a9a27867bfc4db3e6c37d2396cec0d8d27695a"
+        },
+        {
             "tableKey": "arpg.ui.RedDot",
-            "hash": "9139a701280b7f16634ccb38992f1b53924befa3656f6c84b67f81bb5c381cc0"
+            "hash": "5bf12f8bbb332a8431535e25144b36816faf6efe796abf4048696acc21478254"
         }
     ]
 }

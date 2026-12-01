@@ -47,4 +47,39 @@ describe('规则模块', () => {
 
         expect(() => rules.evaluate('first')).toThrow();
     });
+
+    it('按事件次数计算条件并通知条件变化', () => {
+        const rules = new RuleService({
+            bossSeen: {
+                type: 'event',
+                event: 'boss:seen',
+                count: 2,
+            },
+        });
+        let changes = 0;
+        rules.observe(() => {
+            changes += 1;
+        });
+
+        rules.recordEvent('boss:seen');
+        expect(rules.evaluate('bossSeen')).toBe(false);
+
+        rules.recordEvent('boss:seen');
+        expect(rules.evaluate('bossSeen')).toBe(true);
+        expect(changes).toBe(2);
+    });
+
+    it('按集合数量比较条件', () => {
+        const rules = new RuleService({
+            manyItems: {
+                type: 'collection',
+                provider: 'inventory.items',
+                operator: 'gte',
+                value: 2,
+            },
+        });
+        rules.registerProvider('inventory.items', () => ['sword', 'shield']);
+
+        expect(rules.evaluate('manyItems')).toBe(true);
+    });
 });

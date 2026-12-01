@@ -1,0 +1,68 @@
+[
+    {
+        "id": "boss.unlocked",
+        "type": "compare",
+        "provider": "boss.unlocked",
+        "operator": "eq",
+        "value": "true",
+        "event": "",
+        "count": 0,
+        "condition": "",
+        "conditions": []
+    },
+    {
+        "id": "combat.enemy-killed",
+        "type": "event",
+        "provider": "",
+        "operator": "",
+        "value": "",
+        "event": "entity:died",
+        "count": 1,
+        "condition": "",
+        "conditions": []
+    },
+    {
+        "id": "inventory.has-new",
+        "type": "compare",
+        "provider": "inventory.has-new",
+        "operator": "eq",
+        "value": "true",
+        "event": "",
+        "count": 0,
+        "condition": "",
+        "conditions": []
+    },
+    {
+        "id": "quest.claimable",
+        "type": "compare",
+        "provider": "quest.claimable",
+        "operator": "eq",
+        "value": "true",
+        "event": "",
+        "count": 0,
+        "condition": "",
+        "conditions": []
+    },
+    {
+        "id": "reward.available",
+        "type": "compare",
+        "provider": "reward.available",
+        "operator": "eq",
+        "value": "true",
+        "event": "",
+        "count": 0,
+        "condition": "",
+        "conditions": []
+    },
+    {
+        "id": "skills.unspent",
+        "type": "compare",
+        "provider": "skills.unspent",
+        "operator": "eq",
+        "value": "true",
+        "event": "",
+        "count": 0,
+        "condition": "",
+        "conditions": []
+    }
+]

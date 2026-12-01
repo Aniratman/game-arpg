@@ -5,7 +5,8 @@
         "conditionKey": "boss.unlocked",
         "mode": "dot",
         "aggregation": "any",
-        "visibleByDefault": false
+        "visibleByDefault": false,
+        "priority": 6
     },
     {
         "id": "reddot.inventory",
@@ -13,7 +14,8 @@
         "conditionKey": "inventory.has-new",
         "mode": "new",
         "aggregation": "any",
-        "visibleByDefault": false
+        "visibleByDefault": false,
+        "priority": 2
     },
     {
         "id": "reddot.main",
@@ -21,7 +23,8 @@
         "conditionKey": "",
         "mode": "dot",
         "aggregation": "any",
-        "visibleByDefault": false
+        "visibleByDefault": false,
+        "priority": 1
     },
     {
         "id": "reddot.quests",
@@ -29,7 +32,8 @@
         "conditionKey": "quest.claimable",
         "mode": "count",
         "aggregation": "sum",
-        "visibleByDefault": false
+        "visibleByDefault": false,
+        "priority": 3
     },
     {
         "id": "reddot.rewards",
@@ -37,7 +41,8 @@
         "conditionKey": "reward.available",
         "mode": "dot",
         "aggregation": "any",
-        "visibleByDefault": false
+        "visibleByDefault": false,
+        "priority": 5
     },
     {
         "id": "reddot.skills",
@@ -45,6 +50,7 @@
         "conditionKey": "skills.unspent",
         "mode": "count",
         "aggregation": "sum",
-        "visibleByDefault": false
+        "visibleByDefault": false,
+        "priority": 4
     }
 ]

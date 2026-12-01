@@ -4,7 +4,7 @@
 
 审计范围：Cocos Creator 3.8.8、微信小游戏、ARPG Roguelike 垂直切片、运行时框架、Excel 工具链和 AI 工作流。
 
-当前结论：工程可以构建并运行垂直切片，但还不能宣称已经达到设计中的“完整通用框架、100% 配置驱动、可无缝迁移到新项目”状态。
+当前结论：本轮设计符合性问题已全部关闭，工程可以构建并运行垂直切片；外围玩法、商业内容和联网能力仍按“暂不纳入首版”范围保留，不代表通用框架终版已经完成。
 
 ## P0：阻断配置驱动或框架复用
 
@@ -112,6 +112,8 @@
 
 ### P1-05 任务、红点、规则和设置仍是部分实现
 
+状态：已修复（2026-12-01）。任务支持事件目标、依赖解锁、奖励状态和存档恢复；红点支持规则条件批量刷新、优先级与已读持久化；规则支持事件次数、集合数量和变更通知；设置改为 Excel 定义并支持版本迁移、校验、回滚和变更事件。
+
 证据：任务主要依赖业务手动推进；红点没有完整规则订阅、优先级和持久化；设置注册表中没有实际 Excel 定义；规则条件只覆盖当前红点所需的最小路径。
 
 影响：可以支撑本垂直切片，但还不能作为新项目的完整通用模块直接复用。
@@ -151,6 +153,8 @@
 处理：补齐 CLI、npm scripts 和失败退出码，并把相关校验纳入 `verify:all`。
 
 ### P1-09 Excel 源目录和 Schema 结构尚未完全落地
+
+状态：已修复（2026-12-01）。正式采用多 Sheet 工作簿规范并在 `configs/tables/*/schema` 落地 Schema；补齐 Condition、SettingDefinition、Reward 和 QuestObjective 源表，配置检查与导出都会校验枚举、外键、复合唯一键和数值范围。
 
 证据：当前只有 9 个分组工作簿，未建立设计中的 `schema/` 目录和更细粒度的 Skill、Weapon、Buff、Quest、Guide 等源文件。
 
@@ -226,10 +230,10 @@
 
 当前基线验证结果：
 
-- 父工程：`npm run verify:all` 通过，53 个测试文件、94 个测试。
-- 工具链：`npm --prefix tools/framework run verify` 通过，12 个测试文件、16 个测试。
-- 配表：`npm run config:check` 通过，19 张表、164 行。
+- 父工程：`npm run verify:all` 通过，63 个测试文件、120 个测试。
+- 工具链：`npm --prefix tools/framework run verify` 通过，18 个测试文件、28 个测试。
+- 配表：`npm run config:check` 通过，23 张表、232 行。
 - AssetCode：`npm run asset:allocate` 通过，29 个有效资产。
-- 微信 Bundle：`npm run verify:bundles` 通过，主包 3.03 MB / 3.60 MB，5 个子包。
+- 微信 Bundle：Creator 构建通过，`npm run verify:bundles` 主包 3.06 MB / 3.60 MB，5 个子包。
 
 问题关闭时必须重新执行对应验证命令，并在提交正文中记录结果。

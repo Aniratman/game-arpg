@@ -2,21 +2,27 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { DomainError, fail, succeed } from '@framework/kernel';
 import { SettingsRegistry, SettingsService, SettingToken } from '@framework/settings';
-import type { SettingsPersistence } from '@framework/settings';
+import type { SettingsPersistence, SettingsSnapshot } from '@framework/settings';
 
 class MemorySettingsPersistence implements SettingsPersistence {
-    public values: Record<string, unknown> = {};
+    public snapshot: SettingsSnapshot = {
+        version: 1,
+        values: {},
+    };
     public failNextWrite = false;
 
     public async load() {
-        return succeed(this.values);
+        return succeed(this.snapshot);
     }
 
-    public async save(values: Readonly<Record<string, unknown>>) {
+    public async save(snapshot: SettingsSnapshot) {
         if (this.failNextWrite) {
             return fail(new DomainError('写入失败'));
         }
-        this.values = { ...values };
+        this.snapshot = {
+            version: snapshot.version,
+            values: { ...snapshot.values },
+        };
         return succeed(undefined);
     }
 }
@@ -58,5 +64,46 @@ describe('设置模块', () => {
         expect(result.ok).toBe(false);
         expect(service.get(volume)).toBe(0.8);
         expect(listener).not.toHaveBeenCalled();
+    });
+
+    it('迁移旧版本设置后恢复值并广播加载变更', async () => {
+        const { registry, persistence, service } = createSettingsService();
+        registry.register(volume);
+        persistence.snapshot = {
+            version: 0,
+            values: { 'audio.master': 0.4 },
+        };
+        const changes: string[] = [];
+        service.observeChanges((change) => {
+            changes.push(`${change.key}:${String(change.previous)}->${String(change.next)}`);
+        });
+
+        const result = await service.initialize({
+            migrations: {
+                0: (values) => ({
+                    ...values,
+                    'audio.master': 0.5,
+                }),
+            },
+        });
+
+        expect(result.ok).toBe(true);
+        expect(service.get(volume)).toBe(0.5);
+        expect(changes).toEqual(['audio.master:0.8->0.5']);
+        expect(persistence.snapshot.version).toBe(1);
+    });
+
+    it('拒绝没有注册迁移函数的旧版本设置', async () => {
+        const { registry, persistence, service } = createSettingsService();
+        registry.register(volume);
+        persistence.snapshot = {
+            version: 0,
+            values: { 'audio.master': 0.4 },
+        };
+
+        const result = await service.initialize();
+
+        expect(result.ok).toBe(false);
+        expect(result.ok ? '' : result.error.code).toBe('missing-settings-migration');
     });
 });

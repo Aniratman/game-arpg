@@ -8,8 +8,10 @@ export const TABLE_KEYS = [
     'arpg.equipment.Equipment',
     'arpg.guidance.Guide',
     'arpg.guidance.Quest',
+    'arpg.guidance.QuestObjective',
     'arpg.loot.LootTable',
     'arpg.loot.Relic',
+    'arpg.reward.Reward',
     'arpg.ui.RedDot',
     'shared.asset.AssetContainer',
     'shared.asset.AssetDefinition',
@@ -18,6 +20,8 @@ export const TABLE_KEYS = [
     'shared.localization.Locale',
     'shared.localization.LocalizationAsset',
     'shared.localization.LocalizationEntry',
+    'shared.rules.Condition',
+    'shared.settings.SettingDefinition',
 ] as const;
 
 export type TableKey = (typeof TABLE_KEYS)[number];

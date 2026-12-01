@@ -1,0 +1,28 @@
+{
+    "tables": {
+        "arpg.dungeon.Floor": {
+            "fields": {
+                "enemyPool": {
+                    "ref": "arpg.dungeon.Enemy"
+                },
+                "bossId": {
+                    "ref": "arpg.dungeon.Enemy"
+                }
+            }
+        },
+        "arpg.dungeon.Room": {
+            "fields": {
+                "type": {
+                    "enum": ["start", "combat", "elite", "treasure", "boss"]
+                }
+            }
+        },
+        "arpg.dungeon.Enemy": {
+            "fields": {
+                "lootTableId": {
+                    "ref": "arpg.loot.LootTable"
+                }
+            }
+        }
+    }
+}

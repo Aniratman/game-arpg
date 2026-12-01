@@ -1,0 +1,60 @@
+[
+    {
+        "id": "setting.audio.effects",
+        "type": "number",
+        "defaultValue": "0.9",
+        "minValue": 0,
+        "maxValue": 1,
+        "options": []
+    },
+    {
+        "id": "setting.audio.master",
+        "type": "number",
+        "defaultValue": "1",
+        "minValue": 0,
+        "maxValue": 1,
+        "options": []
+    },
+    {
+        "id": "setting.audio.music",
+        "type": "number",
+        "defaultValue": "0.8",
+        "minValue": 0,
+        "maxValue": 1,
+        "options": []
+    },
+    {
+        "id": "setting.gameplay.vibration",
+        "type": "bool",
+        "defaultValue": "TRUE",
+        "minValue": 0,
+        "maxValue": 1,
+        "options": [
+            "TRUE",
+            "FALSE"
+        ]
+    },
+    {
+        "id": "setting.localization.locale",
+        "type": "string",
+        "defaultValue": "zh-CN",
+        "minValue": 0,
+        "maxValue": 0,
+        "options": [
+            "zh-CN",
+            "en-US"
+        ]
+    },
+    {
+        "id": "setting.video.quality",
+        "type": "string",
+        "defaultValue": "high",
+        "minValue": 0,
+        "maxValue": 0,
+        "options": [
+            "low",
+            "medium",
+            "high"
+        ]
+    }
+]

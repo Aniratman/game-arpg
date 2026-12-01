@@ -28,6 +28,14 @@
         {
             "tableKey": "shared.localization.LocalizationEntry",
             "hash": "13e786190cd3768901bb0ca22948bced44113bb39285b63cfe1ecde077c6f5a3"
+        },
+        {
+            "tableKey": "shared.rules.Condition",
+            "hash": "b64c5b87ed4ce5611ec440fabf25990dd88d85477b614cc41cbe8359fa9d2de9"
+        },
+        {
+            "tableKey": "shared.settings.SettingDefinition",
+            "hash": "a7938285e1beeaad9612d85a6d9ceb0df39b8dd6e212cdcc1334dc4972e42636"
         }
     ]
 }

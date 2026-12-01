@@ -1,0 +1,16 @@
+{
+    "tables": {
+        "shared.settings.SettingDefinition": {
+            "fields": {
+                "type": {
+                    "enum": ["number", "bool", "string"]
+                },
+                "defaultValue": {
+                    "minField": "minValue",
+                    "maxField": "maxValue",
+                    "inField": "options"
+                }
+            }
+        }
+    }
+}

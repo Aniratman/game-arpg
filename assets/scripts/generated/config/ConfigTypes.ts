@@ -88,10 +88,19 @@ export interface GuideConfig {
 export interface QuestConfig {
     readonly id: string;
     readonly title: string;
-    readonly objective: string;
-    readonly target: string;
+    readonly dependsOn: string;
     readonly rewardId: string;
     readonly autoComplete: boolean;
+}
+
+export interface QuestObjectiveConfig {
+    readonly id: string;
+    readonly questId: string;
+    readonly event: string;
+    readonly target: string;
+    readonly count: number;
+    readonly hidden: boolean;
+    readonly order: number;
 }
 
 export interface LootTableConfig {
@@ -114,6 +123,12 @@ export interface RelicConfig {
     readonly assetCode: string;
 }
 
+export interface RewardConfig {
+    readonly id: string;
+    readonly assetId: string;
+    readonly amount: number;
+}
+
 export interface RedDotConfig {
     readonly id: string;
     readonly parentId: string;
@@ -121,6 +136,7 @@ export interface RedDotConfig {
     readonly mode: string;
     readonly aggregation: string;
     readonly visibleByDefault: boolean;
+    readonly priority: number;
 }
 
 export interface AssetContainerConfig {
@@ -172,4 +188,25 @@ export interface LocalizationEntryConfig {
     readonly locale: string;
     readonly key: string;
     readonly text: string;
+}
+
+export interface ConditionConfig {
+    readonly id: string;
+    readonly type: string;
+    readonly provider: string;
+    readonly operator: string;
+    readonly value: string;
+    readonly event: string;
+    readonly count: number;
+    readonly condition: string;
+    readonly conditions: readonly string[];
+}
+
+export interface SettingDefinitionConfig {
+    readonly id: string;
+    readonly type: string;
+    readonly defaultValue: string;
+    readonly minValue: number;
+    readonly maxValue: number;
+    readonly options: readonly string[];
 }
