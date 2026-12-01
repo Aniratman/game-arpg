@@ -93,7 +93,7 @@ export class ProjectComposition {
         this.uiPresenter = new CocosUiPresenter(root, this.bundles);
         this.navigation = new NavigationService(new Map(ArpgUiRoutes), this.uiPresenter);
         this.inputSource = new CocosInputSource(this.input);
-        this.nodePool = new CocosNodePool(root, 256);
+        this.nodePool = new CocosNodePool(root, 512);
         this.wechatPlatform = WechatPlatformService.create(this.appLifecycle);
     }
 

@@ -68,7 +68,7 @@ export class BattleSceneController extends Component implements Tickable {
         this.spawn = new SpawnSystem(events);
         this.skills = new SkillSystem(events);
         this.world = new CombatWorld(events);
-        this.views = new CombatViewCoordinator(this.node);
+        this.views = new CombatViewCoordinator(composition.nodePool);
         this.fixedTick = composition.scheduler.schedule(this);
 
         this.drawArena();

@@ -19,31 +19,24 @@ export interface ProjectileSnapshot {
 
 export class CombatViewCoordinator {
     private readonly actorViews = new Map<string, ActorView>();
-    private readonly actorsPool: CocosNodePool;
-    private readonly projectilesPool: CocosNodePool;
-    private readonly damagePool: CocosNodePool;
     private readonly projectiles: ViewPoolPolicy<ProjectileView>;
     private readonly damage: ViewPoolPolicy<DamageTextView>;
     private damageSlot = 0;
+    private actorAcquireCount = 0;
 
-    public constructor(private readonly layer: Node) {
-        this.actorsPool = new CocosNodePool(layer, 64);
-        this.projectilesPool = new CocosNodePool(layer, 256);
-        this.damagePool = new CocosNodePool(layer, 64);
+    public constructor(private readonly pool: CocosNodePool) {
         this.projectiles = new ViewPoolPolicy({
             acquire: () =>
                 this.wrapLease(
-                    this.projectilesPool.acquire(() => new Node('Projectile')),
+                    this.pool.acquire(() => new Node('Projectile'), 'projectile'),
                     (node) => new ProjectileView(node),
-                    this.projectilesPool,
                 ),
         });
         this.damage = new ViewPoolPolicy({
             acquire: () =>
                 this.wrapLease(
-                    this.damagePool.acquire(() => new Node('DamageText')),
+                    this.pool.acquire(() => new Node('DamageText'), 'damage'),
                     (node) => new DamageTextView(node),
-                    this.damagePool,
                 ),
         });
     }
@@ -51,7 +44,8 @@ export class CombatViewCoordinator {
     public syncActor(actor: CombatActor, color: Color): void {
         let view = this.actorViews.get(actor.id);
         if (view === undefined) {
-            const node = this.actorsPool.acquire(() => new Node(`Actor-${actor.id}`));
+            const node = this.pool.acquire(() => new Node(`Actor-${actor.id}`), 'actor');
+            this.actorAcquireCount += 1;
             view = new ActorView(node);
             this.actorViews.set(actor.id, view);
         }
@@ -84,11 +78,15 @@ export class CombatViewCoordinator {
             return;
         }
         this.actorViews.delete(id);
-        this.actorsPool.release(view.node);
+        this.pool.release(view.node);
     }
 
     public get poolAcquireCount(): number {
-        return this.projectiles.poolAcquireCount + this.damage.poolAcquireCount;
+        return (
+            this.actorAcquireCount +
+            this.projectiles.poolAcquireCount +
+            this.damage.poolAcquireCount
+        );
     }
 
     public clear(): void {
@@ -102,7 +100,6 @@ export class CombatViewCoordinator {
     private wrapLease<T>(
         node: Node,
         create: (node: Node) => T,
-        pool: CocosNodePool,
     ): {
         readonly value: T;
         release: () => void;
@@ -111,7 +108,7 @@ export class CombatViewCoordinator {
             value: create(node),
             release: () => {
                 node.active = false;
-                pool.release(node);
+                this.pool.release(node);
             },
         };
     }
