@@ -45,6 +45,11 @@ describe('module import convention', () => {
         );
     });
 
+    it('keeps reusable platform adapters inside framework public entries', () => {
+        expect(existsSync(join(process.cwd(), 'assets/scripts/cocos'))).toBe(false);
+        expect(existsSync(join(process.cwd(), 'assets/scripts/platform'))).toBe(false);
+    });
+
     it('enables and defines the project import map', async () => {
         const settings = await readJson<ProjectSettings>(
             join(process.cwd(), 'settings/v2/packages/project.json'),
@@ -60,9 +65,21 @@ describe('module import convention', () => {
         expect(importMap.imports['@framework/kernel']).toBe(
             './assets/scripts/framework/kernel/index.ts',
         );
+        expect(importMap.imports['@framework/cocos']).toBe(
+            './assets/scripts/framework/adapters/cocos/index.ts',
+        );
+        expect(importMap.imports['@framework/wechat']).toBe(
+            './assets/scripts/framework/adapters/wechat/index.ts',
+        );
         expect(importMap.imports['@framework/']).toBeUndefined();
         expect(tsconfig.compilerOptions?.paths?.['@framework/kernel']).toEqual([
             './assets/scripts/framework/kernel',
+        ]);
+        expect(tsconfig.compilerOptions?.paths?.['@framework/cocos']).toEqual([
+            './assets/scripts/framework/adapters/cocos',
+        ]);
+        expect(tsconfig.compilerOptions?.paths?.['@framework/wechat']).toEqual([
+            './assets/scripts/framework/adapters/wechat',
         ]);
         expect(tsconfig.compilerOptions?.paths?.['@framework/*']).toBeUndefined();
         expect(tsconfigTest.compilerOptions?.paths?.['@framework/*']).toBeUndefined();

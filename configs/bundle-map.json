@@ -1,0 +1,14 @@
+{
+    "rules": [
+        {
+            "match": "shared/**",
+            "bundle": "config-common",
+            "phase": "boot"
+        },
+        {
+            "match": "arpg/**",
+            "bundle": "config-arpg",
+            "phase": "run"
+        }
+    ]
+}

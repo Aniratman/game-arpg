@@ -21,6 +21,7 @@
         "lint:fix": "eslint . --ext .ts --fix",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
+        "project:generate": "tsx tools/framework/src/cli/index.ts project:generate --root .",
         "toolchain:build": "npm --prefix tools/framework run build",
         "verify:commit-message": "tsx tools/framework/src/cli/index.ts verify:commit-message",
         "verify:types": "tsc --noEmit -p tsconfig.test.json",

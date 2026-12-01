@@ -1,12 +1,13 @@
 import { Color, Node } from 'cc';
 
-import { CocosNodePool } from '../../../cocos/CocosNodePool';
 import type { CombatActor } from '../domain/combat/CombatWorld';
 
 import { ActorView } from './ActorView';
 import { DamageTextView } from './DamageTextView';
 import { ProjectileView } from './ProjectileView';
 import { ViewPoolPolicy } from './ViewPoolPolicy';
+
+import { CocosNodePool } from '@framework/cocos';
 
 export interface ProjectileSnapshot {
     readonly id: string;

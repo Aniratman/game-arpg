@@ -25,12 +25,13 @@ describe('ARPG game runtime', () => {
         });
 
         await runtime.start();
-        expect(runtime.guide.isGameplayBlocked()).toBe(false);
+        expect(runtime.guide.isGameplayBlocked()).toBe(true);
         expect(runtime.rules.evaluate('boss.unlocked')).toBe(false);
         runtime.conditions.set('boss.unlocked', true);
         expect(runtime.rules.evaluate('boss.unlocked')).toBe(true);
         expect(currentStep).toBe('move');
         await runtime.recordMoved();
+        expect(runtime.guide.isGameplayBlocked()).toBe(false);
         expect(currentStep).toBe('attack');
         await runtime.recordAttacked();
         expect(currentStep).toBe('boss');
@@ -89,7 +90,7 @@ function createContent(): ArpgContent {
                 title: 'Move',
                 action: 'move',
                 targetKey: 'move',
-                blockGameplay: false,
+                blockGameplay: true,
             },
             {
                 id: 'guide.attack',

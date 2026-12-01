@@ -14,6 +14,8 @@
         "paths": {
             "@framework/kernel": ["./assets/scripts/framework/kernel"],
             "@framework/public": ["./assets/scripts/framework/public"],
+            "@framework/cocos": ["./assets/scripts/framework/adapters/cocos"],
+            "@framework/wechat": ["./assets/scripts/framework/adapters/wechat"],
             "@framework/app-lifecycle": ["./assets/scripts/framework/modules/app-lifecycle"],
             "@framework/audio": ["./assets/scripts/framework/modules/audio"],
             "@framework/guide": ["./assets/scripts/framework/modules/guide"],

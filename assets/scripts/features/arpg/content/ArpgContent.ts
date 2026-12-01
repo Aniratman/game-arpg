@@ -1,6 +1,5 @@
 import { JsonAsset, type AssetManager } from 'cc';
 
-import type { CocosBundleLoader } from '../../../cocos/CocosBundleLoader';
 import type {
     AssetContainerConfig,
     AssetDefinitionConfig,
@@ -12,6 +11,7 @@ import type {
     RelicConfig,
 } from '../../../generated/config/ConfigTypes';
 
+import type { CocosBundleLoader } from '@framework/cocos';
 import { DomainError, fail, succeed } from '@framework/kernel';
 import type { OperationResult } from '@framework/kernel';
 

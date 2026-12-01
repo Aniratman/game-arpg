@@ -101,12 +101,14 @@ export class ArpgGameRuntime {
         this.rewards = new RewardService([new ArpgAssetRewardHandler(applier)]);
         this.rewardSelection = new RewardSelectionSystem(this.rewards);
         this.quests = new QuestService(createQuestDefinitions(content));
+        const guides = Array.from(content.guides.values()).sort(
+            (left, right) => left.order - right.order,
+        );
+        const guideByStep = new Map(guides.map((entry) => [entry.stepId, entry]));
         this.guide = new GuideService({
-            steps: Array.from(content.guides.values())
-                .sort((left, right) => left.order - right.order)
-                .map((entry) => entry.stepId),
+            steps: guides.map((entry) => entry.stepId),
             input: options.input,
-            shouldBlockGameplay: () => false,
+            shouldBlockGameplay: (stepId) => guideByStep.get(stepId)?.blockGameplay ?? true,
             ...(options.guidePresenter === undefined
                 ? {}
                 : {

@@ -58,6 +58,15 @@ export class BootController extends Component {
 
         const root = scene.getChildByName('Canvas') ?? scene;
         const composition = new ProjectComposition(root);
+        const bootBundles = await composition.loadBundles('boot');
+        if (!bootBundles.ok) {
+            console.error(
+                `[Framework] Bundle startup failed: ${bootBundles.error.code}; ${bootBundles.error.message}`,
+            );
+            await composition.dispose();
+            return;
+        }
+
         const content = await new ArpgContentLoader(composition.bundles).load();
         if (!content.ok) {
             console.error(

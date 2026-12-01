@@ -1,34 +1,38 @@
 import { Node } from 'cc';
 
-import { CocosAudioBackend } from '../cocos/CocosAudioBackend';
-import { CocosBundleLoader } from '../cocos/CocosBundleLoader';
-import { CocosInputSource } from '../cocos/CocosInputSource';
-import { CocosNodePool } from '../cocos/CocosNodePool';
-import { CocosSaveStorage } from '../cocos/CocosSaveStorage';
-import { CocosSettingsPersistence } from '../cocos/CocosSettingsPersistence';
-import { CocosUiPresenter } from '../cocos/CocosUiPresenter';
 import { ArpgGameRuntime } from '../features/arpg/application/ArpgGameRuntime';
 import type { ArpgContent } from '../features/arpg/content/ArpgContent';
 import { ArpgGuidePresenter } from '../features/arpg/ui/ArpgGuidePresenter';
 import { ArpgUiRoutes } from '../features/arpg/ui/UiKeys';
-import { WechatPlatformModule } from '../platform/WechatPlatformModule';
-import { WechatPlatformService } from '../platform/WechatPlatformService';
+import { PROJECT_MODULE_MANIFESTS } from '../generated/project/ProjectManifest';
 
-import { AppLifecycleModule, AppLifecycleService } from '@framework/app-lifecycle';
-import { AudioModule, AudioService } from '@framework/audio';
-import { GuideModule } from '@framework/guide';
-import { InputModule, InputService } from '@framework/input';
-import type { Disposable, GameModule, OperationResult } from '@framework/kernel';
-import { ModuleRegistry, RandomStreams } from '@framework/kernel';
-import { LocalizationModule, LocalizationService } from '@framework/localization';
+import { createBundleLoadPlan } from './BundleLoadPlan';
+import type { BundleLoadPhase } from './BundleLoadPlan';
+import { createProjectModuleDefinitions } from './ProjectModuleCatalog';
+import {
+    PROJECT_MODULE_FACTORIES,
+    type ProjectModuleFactoryContext,
+} from './ProjectModuleFactories';
+
+import { AppLifecycleService } from '@framework/app-lifecycle';
+import { AudioService } from '@framework/audio';
+import {
+    CocosAudioBackend,
+    CocosBundleLoader,
+    CocosInputSource,
+    CocosNodePool,
+    CocosSaveStorage,
+    CocosSettingsPersistence,
+    CocosUiPresenter,
+} from '@framework/cocos';
+import { InputService } from '@framework/input';
+import type { Disposable, OperationResult } from '@framework/kernel';
+import { DomainError, ModuleRegistry, RandomStreams, fail, succeed } from '@framework/kernel';
+import { LocalizationService } from '@framework/localization';
 import { RUNTIME_VERSION } from '@framework/public';
-import { QuestModule } from '@framework/quest';
-import { RedDotModule } from '@framework/reddot';
-import { RewardModule } from '@framework/reward';
-import { RulesModule } from '@framework/rules';
-import { SettingsModule, SettingsRegistry, SettingsService } from '@framework/settings';
-import { NavigationService, NotificationService, UIFlowModule } from '@framework/ui-flow';
-import { UserAssetModule } from '@framework/user-asset';
+import { SettingsRegistry, SettingsService } from '@framework/settings';
+import { NavigationService, NotificationService } from '@framework/ui-flow';
+import { WechatPlatformService } from '@framework/wechat';
 
 /**
  * 游戏项目的组合根：唯一允许同时了解 Creator 适配器和运行时模块的位置。
@@ -76,8 +80,6 @@ export class ProjectComposition {
         this.inputSource = new CocosInputSource(this.input);
         this.nodePool = new CocosNodePool(root, 256);
         this.wechatPlatform = WechatPlatformService.create(this.appLifecycle);
-
-        this.registerModules();
     }
 
     public configureArpg(content: ArpgContent): ArpgGameRuntime {
@@ -91,16 +93,20 @@ export class ProjectComposition {
             guidePresenter: new ArpgGuidePresenter(),
         });
         this.arpgRuntime = runtime;
-        this.register('user-asset', ['app-lifecycle'], () => new UserAssetModule(runtime.assets));
-        this.register('reddot', [], () => new RedDotModule(runtime.redDots));
-        this.register('reward', ['user-asset'], () => new RewardModule(runtime.rewards));
-        this.register('quest', ['reward'], () => new QuestModule(runtime.quests));
-        this.register('guide', ['input'], () => new GuideModule(runtime.guide));
-        this.register('rules', [], () => new RulesModule(runtime.rules));
+        this.registerModules(runtime);
         return runtime;
     }
 
     public async start(): Promise<OperationResult<void>> {
+        if (this.arpgRuntime === null) {
+            return fail(
+                new DomainError(
+                    'ARPG runtime must be configured before startup',
+                    'project-not-configured',
+                ),
+            );
+        }
+
         if (this.started) {
             return {
                 ok: true,
@@ -118,6 +124,21 @@ export class ProjectComposition {
         return result;
     }
 
+    public async loadBundles(phase: BundleLoadPhase): Promise<OperationResult<void>> {
+        for (const entry of createBundleLoadPlan()) {
+            if (entry.phase !== phase) {
+                continue;
+            }
+
+            const result = await this.bundles.load(entry.name);
+            if (!result.ok) {
+                return fail(result.error);
+            }
+        }
+
+        return succeed(undefined);
+    }
+
     public async dispose(): Promise<OperationResult<void>> {
         this.inputListener?.dispose();
         this.inputListener = null;
@@ -129,35 +150,27 @@ export class ProjectComposition {
         return result;
     }
 
-    private registerModules(): void {
-        this.register('app-lifecycle', [], () => new AppLifecycleModule(this.appLifecycle));
-        this.register('settings', ['app-lifecycle'], () => new SettingsModule(this.settings));
-        this.register('localization', [], () => new LocalizationModule(this.localization));
-        this.register('input', [], () => new InputModule(this.input));
-        this.register('audio', ['app-lifecycle'], () => new AudioModule(this.audio));
-        this.register(
-            'wechat-platform',
-            ['app-lifecycle'],
-            () => new WechatPlatformModule(this.wechatPlatform),
-        );
-        this.register(
-            'ui-flow',
-            ['app-lifecycle', 'wechat-platform'],
-            () => new UIFlowModule(this.navigation, this.notifications),
-        );
-    }
-
-    private register(id: string, dependencies: readonly string[], create: () => GameModule): void {
-        const result = this.registry.register({
-            manifest: {
-                id,
-                version: '0.1.0',
-                dependencies,
-            },
-            create,
-        });
-        if (!result.ok) {
-            throw result.error;
+    private registerModules(arpgRuntime: ArpgGameRuntime): void {
+        const context: ProjectModuleFactoryContext = {
+            appLifecycle: this.appLifecycle,
+            settings: this.settings,
+            localization: this.localization,
+            input: this.input,
+            audio: this.audio,
+            navigation: this.navigation,
+            notifications: this.notifications,
+            wechatPlatform: this.wechatPlatform,
+            arpgRuntime,
+        };
+        for (const definition of createProjectModuleDefinitions(
+            PROJECT_MODULE_MANIFESTS,
+            PROJECT_MODULE_FACTORIES,
+            context,
+        )) {
+            const result = this.registry.register(definition);
+            if (!result.ok) {
+                throw result.error;
+            }
         }
     }
 }

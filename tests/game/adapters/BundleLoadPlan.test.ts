@@ -17,6 +17,7 @@ describe('Bundle 加载计划', () => {
         const plan = createBundleLoadPlan();
         expect(plan.map((entry) => entry.name)).toEqual([
             'config-common',
+            'config-arpg',
             'arpg-common',
             'arpg-ui',
             'arpg-world',

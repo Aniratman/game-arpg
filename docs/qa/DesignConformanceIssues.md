@@ -10,6 +10,8 @@
 
 ### P0-01 配置 Bundle 映射仍是硬编码
 
+状态：已修复（2026-12-01）。配置发现与导出统一读取 `configs/bundle-map.json`，导出目录使用发现阶段解析出的 Bundle。
+
 证据：`configs/bundle-map.json` 不存在；`tools/framework/src/config/discover/ConfigDiscovery.ts` 内置 `DEFAULT_BUNDLE_MAP`；`tools/framework/src/config/ConfigPipeline.ts` 仍按 `shared.` 前缀决定 `config-common`，其余全部进入 `config-arpg`。
 
 影响：新增 Match3、DIY、Place 或独立关卡配置时，必须修改工具链核心代码，不能只增加配置目录。
@@ -18,6 +20,8 @@
 
 ### P0-02 Bundle 加载计划和模块清单仍是代码常量
 
+状态：已修复（2026-12-01）。`configs/project-manifest.json` 作为唯一数据源，通过 `npm run project:generate` 生成 Bundle 计划与模块清单；启动层加载 Boot Bundle 并消费生成模块定义。
+
 证据：`assets/scripts/project/BundleLoadPlan.ts` 写死加载顺序，且启动流程没有消费该计划；`assets/scripts/project/ProjectComposition.ts` 直接注册模块和依赖；`project/manifest.ts`、`generated/modules/ModuleRegistry.ts` 尚未落地。
 
 影响：新项目接入时需要修改组合根和加载代码，模块无法通过配置清单启用、停用或重排。
@@ -25,6 +29,8 @@
 处理：建立项目模块清单和 Bundle 策略的唯一数据源，生成运行时注册表；启动层只消费生成结果。
 
 ### P0-03 Cocos 与微信适配器没有进入可复用边界
+
+状态：已修复（2026-12-01）。Creator 和微信适配器已迁入框架子模块的 `adapters` 目录，项目通过 `@framework/cocos`、`@framework/wechat` 公共入口访问。
 
 证据：设计约定 `framework/adapters/cocos` 和 `framework/adapters/wechat`，实际实现位于 `assets/scripts/cocos` 和 `assets/scripts/platform`；`import-map.json` 也没有 `@framework/cocos`、`@framework/wechat` 入口。
 
@@ -59,6 +65,8 @@
 ## P1：运行时模块未达到设计完整度
 
 ### P1-01 新手引导在真实运行时不会阻塞玩法
+
+状态：已修复（2026-12-01）。运行时按 Excel 中的 `blockGameplay` 控制输入阻断，并有针对性回归测试。
 
 证据：`ArpgGameRuntime` 将 `shouldBlockGameplay` 固定为 `() => false`；Excel 中的 `blockGameplay` 字段没有参与实际运行时决策。
 
@@ -159,6 +167,8 @@
 处理：删除旧树或明确标注为历史参考，统一使用当前一级目录和 `audios` 复数形式。
 
 ### P2-04 AI 规则源和生成入口不一致
+
+状态：已修复（2026-12-01）。`SourceRules.md` 已改为显式模块别名表述，并重新同步生成入口。
 
 证据：`docs/ai/SourceRules.md` 使用 `@framework/*` 通配别名，生成的 `AGENTS.md` 和 `CLAUDE.md` 使用显式别名并要求禁止通配。
 

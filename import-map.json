@@ -2,6 +2,8 @@
     "imports": {
         "@framework/kernel": "./assets/scripts/framework/kernel/index.ts",
         "@framework/public": "./assets/scripts/framework/public/index.ts",
+        "@framework/cocos": "./assets/scripts/framework/adapters/cocos/index.ts",
+        "@framework/wechat": "./assets/scripts/framework/adapters/wechat/index.ts",
         "@framework/app-lifecycle": "./assets/scripts/framework/modules/app-lifecycle/index.ts",
         "@framework/audio": "./assets/scripts/framework/modules/audio/index.ts",
         "@framework/guide": "./assets/scripts/framework/modules/guide/index.ts",

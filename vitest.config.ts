@@ -4,6 +4,8 @@ import { defineConfig } from 'vitest/config';
 
 const frameworkModule = (name: string): string =>
     fileURLToPath(new URL(`./assets/scripts/framework/modules/${name}`, import.meta.url));
+const frameworkAdapter = (name: string): string =>
+    fileURLToPath(new URL(`./assets/scripts/framework/adapters/${name}`, import.meta.url));
 
 export default defineConfig({
     resolve: {
@@ -14,6 +16,8 @@ export default defineConfig({
             '@framework/public': fileURLToPath(
                 new URL('./assets/scripts/framework/public', import.meta.url),
             ),
+            '@framework/cocos': frameworkAdapter('cocos'),
+            '@framework/wechat': frameworkAdapter('wechat'),
             '@framework/app-lifecycle': frameworkModule('app-lifecycle'),
             '@framework/audio': frameworkModule('audio'),
             '@framework/guide': frameworkModule('guide'),

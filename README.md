@@ -6,11 +6,11 @@
 
 ## 仓库组成
 
-| 仓库                                                                                      | 作用                                          | 当前目录                   |
-| ----------------------------------------------------------------------------------------- | --------------------------------------------- | -------------------------- |
-| [game-arpg](https://github.com/Aniratman/game-arpg)                                       | 游戏项目、ARPG 业务、Creator 资产和项目适配器 | 仓库根目录                 |
-| [cocos-game-framework-runtime](https://github.com/Aniratman/cocos-game-framework-runtime) | 不依赖 Creator 节点的运行时内核与通用模块     | `assets/scripts/framework` |
-| [cocos-game-framework-tools](https://github.com/Aniratman/cocos-game-framework-tools)     | Excel 导表、资产编号、校验和 AI 指令工具链    | `tools/framework`          |
+| 仓库                                                                                      | 作用                                       | 当前目录                   |
+| ----------------------------------------------------------------------------------------- | ------------------------------------------ | -------------------------- |
+| [game-arpg](https://github.com/Aniratman/game-arpg)                                       | 游戏项目、ARPG 业务、Creator 资产和组合根  | 仓库根目录                 |
+| [cocos-game-framework-runtime](https://github.com/Aniratman/cocos-game-framework-runtime) | 运行时内核、通用模块与 Creator/微信适配器  | `assets/scripts/framework` |
+| [cocos-game-framework-tools](https://github.com/Aniratman/cocos-game-framework-tools)     | Excel 导表、资产编号、校验和 AI 指令工具链 | `tools/framework`          |
 
 两个子仓库通过 Git submodule 固定提交，根目录 npm workspace 负责统一安装依赖。禁止在 `assets` 目录下生成 `node_modules`。
 
@@ -41,6 +41,7 @@ Excel 是玩法数据的唯一来源。修改 `configs/tables` 后执行：
 ```powershell
 npm run config:check
 npm run config:export
+npm run project:generate
 ```
 
 禁止手工修改 `assets/bundles/config-*` 和 `assets/scripts/generated/config` 中的生成文件。
@@ -78,8 +79,7 @@ game-arpg/
 │  └─ scripts/
 │     ├─ framework/              # 运行时子模块
 │     ├─ features/arpg/          # ARPG 垂直切片
-│     ├─ cocos/                  # Creator 适配器
-│     ├─ platform/               # 微信平台适配器
+│     ├─ framework/adapters/     # Creator 与微信适配器
 │     ├─ project/                # 项目组合根
 │     └─ generated/config/       # 导表生成类型
 ├─ configs/
@@ -111,20 +111,21 @@ game-arpg/
 
 ## 常用命令
 
-| 命令                     | 用途                                   |
-| ------------------------ | -------------------------------------- |
-| `npm run verify`         | 格式、ESLint、类型检查和单元测试       |
-| `npm run verify:all`     | 完整验证并检查配置、分配 AssetCode     |
-| `npm run verify:bundles` | 检查微信构建产物预算                   |
-| `npm run config:check`   | 校验 Excel 配置                        |
-| `npm run config:export`  | 生成 JSON、类型和 Bundle manifest      |
-| `npm run asset:allocate` | 分配并校验资产编号                     |
-| `npm run ai:sync`        | 同步 Codex、Claude Code 和 Cursor 指令 |
-| `npm run build:wechat`   | 构建微信小游戏                         |
+| 命令                       | 用途                                   |
+| -------------------------- | -------------------------------------- |
+| `npm run verify`           | 格式、ESLint、类型检查和单元测试       |
+| `npm run verify:all`       | 完整验证并检查配置、分配 AssetCode     |
+| `npm run verify:bundles`   | 检查微信构建产物预算                   |
+| `npm run config:check`     | 校验 Excel 配置                        |
+| `npm run config:export`    | 生成 JSON、类型和 Bundle manifest      |
+| `npm run project:generate` | 生成项目 Bundle 计划与模块清单         |
+| `npm run asset:allocate`   | 分配并校验资产编号                     |
+| `npm run ai:sync`          | 同步 Codex、Claude Code 和 Cursor 指令 |
+| `npm run build:wechat`     | 构建微信小游戏                         |
 
 ## 当前状态
 
-当前版本是可运行的 ARPG Roguelike 垂直切片，不是已经完成的通用框架终版。配置映射、模块清单、适配器边界、固定步长、全局对象池、用户资产持久化和工具链生成物仍有未关闭项，详见 [设计符合性问题清单](docs/qa/DesignConformanceIssues.md)。
+当前版本是可运行的 ARPG Roguelike 垂直切片，不是已经完成的通用框架终版。配置映射、Bundle 加载计划、模块清单和平台适配器边界已完成；固定步长、统一事件中心、全局对象池、用户资产持久化和工具链生成物仍有未关闭项，详见 [设计符合性问题清单](docs/qa/DesignConformanceIssues.md)。
 
 Match3、DIY 和 Place 是后续外围玩法，不在首版验收链路中。后续接入时应通过 Bundle 和配置扩展点实现，不提前创建空壳系统。
 

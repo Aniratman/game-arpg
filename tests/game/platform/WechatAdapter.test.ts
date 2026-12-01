@@ -1,11 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import type { WechatApi, WechatMemoryWarning } from '../../../assets/scripts/platform/WechatApi';
-import { WechatLifecycleAdapter } from '../../../assets/scripts/platform/WechatLifecycleAdapter';
-import { WechatMemoryAdapter } from '../../../assets/scripts/platform/WechatMemoryAdapter';
-import { WechatSafeArea } from '../../../assets/scripts/platform/WechatSafeArea';
-
 import { AppLifecycleService } from '@framework/app-lifecycle';
+import {
+    WechatLifecycleAdapter,
+    WechatMemoryAdapter,
+    WechatSafeArea,
+    type WechatApi,
+    type WechatMemoryWarning,
+} from '@framework/wechat';
 
 function createApi(): {
     readonly api: WechatApi;

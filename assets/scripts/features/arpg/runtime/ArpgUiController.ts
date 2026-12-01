@@ -1,10 +1,10 @@
-import type { CocosUiPresenter } from '../../../cocos/CocosUiPresenter';
 import { ArpgUiRoutes } from '../ui/UiKeys';
 import type { UiRouteKey } from '../ui/UiKeys';
 
 import { ArpgUiScreenView } from './ArpgUiScreenView';
 import type { ArpgScreenViewModel } from './ArpgUiScreenView';
 
+import type { CocosUiPresenter } from '@framework/cocos';
 import type { OperationResult } from '@framework/kernel';
 import type { UiRoute } from '@framework/ui-flow';
 
