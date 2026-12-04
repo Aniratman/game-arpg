@@ -37,6 +37,7 @@ const SOURCE_ROOTS = [
 const SKIPPED_DIRECTORIES = new Set(['node_modules', 'library', 'temp', 'build', 'dist']);
 const DB_IMPORT_PATTERN = /(?:from\s+|import\s*\()(['"])db:\/\//;
 const FRAMEWORK_DEEP_MODULE_PATTERN = /(?:from\s+|import\s*\()(['"])@framework\/modules\//;
+const FRAMEWORK_ALIAS_PATTERN = /@framework\/[A-Za-z0-9-]+/gu;
 
 describe('module import convention', () => {
     it('keeps installed dependencies outside Creator asset roots', () => {
@@ -117,13 +118,32 @@ describe('module import convention', () => {
     });
 
     it('uses the import map instead of db or deep module imports', async () => {
+        const importMap = await readJson<ImportMap>(join(process.cwd(), 'import-map.json'));
         for (const sourceRoot of SOURCE_ROOTS) {
             for (const file of await listTypeScriptFiles(join(process.cwd(), sourceRoot))) {
                 const content = await readFile(file, 'utf8');
                 const displayPath = relative(process.cwd(), file);
                 expect(content, displayPath).not.toMatch(DB_IMPORT_PATTERN);
                 expect(content, displayPath).not.toMatch(FRAMEWORK_DEEP_MODULE_PATTERN);
+                for (const alias of content.match(FRAMEWORK_ALIAS_PATTERN) ?? []) {
+                    expect(importMap.imports[alias], `${displayPath}: ${alias}`).toBeDefined();
+                }
             }
+        }
+    });
+
+    it('maps every framework adapter and module public entry', async () => {
+        const importMap = await readJson<ImportMap>(join(process.cwd(), 'import-map.json'));
+        const tsconfig = await readJson<TypeScriptConfig>(join(process.cwd(), 'tsconfig.json'));
+        const entries = [
+            ...(await listDirectories(join(process.cwd(), 'assets/scripts/framework/adapters'))),
+            ...(await listDirectories(join(process.cwd(), 'assets/scripts/framework/modules'))),
+        ];
+
+        for (const entry of entries) {
+            const alias = `@framework/${entry}`;
+            expect(importMap.imports[alias], alias).toBeDefined();
+            expect(tsconfig.compilerOptions?.paths?.[alias], alias).toBeDefined();
         }
     });
 
@@ -156,4 +176,11 @@ async function listTypeScriptFiles(directory: string): Promise<readonly string[]
                     .some((segment) => SKIPPED_DIRECTORIES.has(segment)),
         )
         .map((entry) => join(entry.parentPath, entry.name));
+}
+
+async function listDirectories(directory: string): Promise<readonly string[]> {
+    return (await readdir(directory, { withFileTypes: true }))
+        .filter((entry) => entry.isDirectory())
+        .map((entry) => entry.name)
+        .sort((left, right) => left.localeCompare(right));
 }
