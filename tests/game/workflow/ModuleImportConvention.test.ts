@@ -73,13 +73,13 @@ describe('module import convention', () => {
             './assets/scripts/framework/adapters/platform/index.ts',
         );
         expect(importMap.imports['@framework/web']).toBe(
-            './assets/scripts/framework/adapters/web/index.ts',
+            './assets/scripts/framework/adapters/platform/web/index.ts',
         );
         expect(importMap.imports['@framework/bytedance']).toBe(
-            './assets/scripts/framework/adapters/bytedance/index.ts',
+            './assets/scripts/framework/adapters/platform/bytedance/index.ts',
         );
         expect(importMap.imports['@framework/wechat']).toBe(
-            './assets/scripts/framework/adapters/wechat/index.ts',
+            './assets/scripts/framework/adapters/platform/wechat/index.ts',
         );
         expect(importMap.imports['@framework/']).toBeUndefined();
         expect(tsconfig.compilerOptions?.paths?.['@framework/kernel']).toEqual([
@@ -92,13 +92,13 @@ describe('module import convention', () => {
             './assets/scripts/framework/adapters/platform',
         ]);
         expect(tsconfig.compilerOptions?.paths?.['@framework/web']).toEqual([
-            './assets/scripts/framework/adapters/web',
+            './assets/scripts/framework/adapters/platform/web',
         ]);
         expect(tsconfig.compilerOptions?.paths?.['@framework/bytedance']).toEqual([
-            './assets/scripts/framework/adapters/bytedance',
+            './assets/scripts/framework/adapters/platform/bytedance',
         ]);
         expect(tsconfig.compilerOptions?.paths?.['@framework/wechat']).toEqual([
-            './assets/scripts/framework/adapters/wechat',
+            './assets/scripts/framework/adapters/platform/wechat',
         ]);
         expect(tsconfig.compilerOptions?.paths?.['@framework/*']).toBeUndefined();
         expect(tsconfigTest.compilerOptions?.paths?.['@framework/*']).toBeUndefined();

@@ -7,9 +7,11 @@
         "tools/framework"
     ],
     "scripts": {
+        "prepare": "husky",
         "ai:sync": "tsx tools/framework/src/cli/index.ts ai:sync --root .",
         "asset:allocate": "tsx tools/framework/src/cli/index.ts asset:allocate --root .",
-        "build:wechat": "tsx tools/project/BuildWechat.ts",
+        "build:wechat": "tsx tools/project/BuildMiniGame.ts --platform=wechatgame",
+        "build:douyin": "tsx tools/project/BuildMiniGame.ts --platform=bytedance-mini-game",
         "build:web": "tsx tools/project/BuildWeb.ts",
         "build:report": "tsx tools/project/CollectBuildReport.ts",
         "config:schema:init": "tsx tools/framework/src/cli/index.ts config:schema:init --root .",
@@ -29,10 +31,15 @@
         "verify:naming": "tsx tools/framework/src/cli/index.ts verify:naming --root .",
         "verify:architecture": "tsx tools/framework/src/cli/index.ts verify:architecture --root .",
         "verify:asset-codes": "tsx tools/framework/src/cli/index.ts verify:asset-codes --root .",
+        "verify:generated": "tsx tools/framework/src/cli/index.ts verify:generated --root .",
         "verify:types": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json",
         "verify": "npm run format:check && npm run lint && npm run verify:types && npm test",
-        "verify:all": "npm run verify && npm run config:check && npm run verify:naming && npm run verify:architecture && npm run verify:asset-codes",
-        "verify:bundles": "tsx tools/project/BuildWechat.ts --verify-only"
+        "verify:all": "npm run verify && npm run verify --workspace cocos-game-framework-tools && npm run verify:generated && npm run verify:naming && npm run verify:architecture && npm run verify:asset-codes",
+        "verify:bundles": "tsx tools/project/BuildMiniGame.ts --verify-only"
+    },
+    "lint-staged": {
+        "*.{ts,tsx}": "eslint --fix --max-warnings=0",
+        "*": "prettier --write --ignore-unknown"
     },
     "devDependencies": {
         "@types/node": "latest",
@@ -42,6 +49,8 @@
         "eslint-config-prettier": "^10.1.9",
         "eslint-import-resolver-typescript": "^4.4.5",
         "eslint-plugin-import": "^2.32.0",
+        "husky": "^9.1.7",
+        "lint-staged": "^16.4.0",
         "prettier": "latest",
         "tsx": "^4.23.15",
         "typescript": "^5.7.3",

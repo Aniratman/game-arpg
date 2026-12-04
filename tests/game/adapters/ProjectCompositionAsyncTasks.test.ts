@@ -1,0 +1,104 @@
+import { AssetManager, Node } from 'cc';
+import { describe, expect, it, vi } from 'vitest';
+
+import { ProjectComposition } from '../../../assets/scripts/project/ProjectComposition';
+
+import { DomainError, fail, succeed } from '@framework/kernel';
+
+vi.mock('cc', () => ({
+    AssetManager: { Bundle: class {} },
+    AudioSource: class {},
+    KeyCode: { SPACE: 32, KEY_J: 74, KEY_K: 75, DIGIT_1: 49, DIGIT_2: 50 },
+    Node: class {
+        public addChild(): void {}
+
+        public addComponent(): object {
+            return {};
+        }
+    },
+    sys: { platform: 'native' },
+}));
+
+describe('ProjectComposition async tasks', () => {
+    it('cancels only the tasks owned by the disposed composition', async () => {
+        const first = new ProjectComposition(new Node());
+        const second = new ProjectComposition(new Node());
+        const task = first.asyncTasks.start(() => new Promise<never>(() => undefined));
+        const other = second.asyncTasks.start(async () => 'other project');
+        const cancelled = expect(task.promise).rejects.toMatchObject({
+            code: 'operation-cancelled',
+            message: 'project-disposed',
+        });
+
+        expect(await first.dispose()).toMatchObject({ ok: true });
+        await cancelled;
+        await expect(other.promise).resolves.toBe('other project');
+        expect(await second.dispose()).toMatchObject({ ok: true });
+    });
+
+    it('completes project cleanup when a task cancellation callback fails', async () => {
+        const composition = new ProjectComposition(new Node());
+        const clear = vi.spyOn(composition.scheduler, 'clear');
+        const task = composition.asyncTasks.start(
+            (token) =>
+                new Promise<never>(() => {
+                    token.onCancel(() => {
+                        throw new Error('cleanup failed');
+                    });
+                }),
+        );
+        const cancelled = expect(task.promise).rejects.toMatchObject({
+            code: 'operation-cancelled',
+        });
+        await Promise.resolve();
+
+        expect(await composition.dispose()).toMatchObject({
+            ok: false,
+            error: { code: 'project-async-cancellation-error' },
+        });
+        await cancelled;
+        expect(clear).toHaveBeenCalledOnce();
+    });
+
+    it('releases partial acquisitions and keeps successful phase leases until disposal', async () => {
+        const composition = new ProjectComposition(new Node());
+        const partial = { bundle: new AssetManager.Bundle(), dispose: vi.fn() };
+        const first = { bundle: new AssetManager.Bundle(), dispose: vi.fn() };
+        const second = { bundle: new AssetManager.Bundle(), dispose: vi.fn() };
+        vi.spyOn(composition.bundles, 'acquire')
+            .mockResolvedValueOnce(succeed(partial))
+            .mockResolvedValueOnce(fail(new DomainError('bundle missing')))
+            .mockResolvedValueOnce(succeed(first))
+            .mockResolvedValueOnce(succeed(second));
+
+        expect((await composition.loadBundles('boot')).ok).toBe(false);
+        expect(partial.dispose).toHaveBeenCalledOnce();
+        expect((await composition.loadBundles('boot')).ok).toBe(true);
+        expect(first.dispose).not.toHaveBeenCalled();
+        expect(second.dispose).not.toHaveBeenCalled();
+
+        await composition.dispose();
+        expect(partial.dispose).toHaveBeenCalledOnce();
+        expect(first.dispose).toHaveBeenCalledOnce();
+        expect(second.dispose).toHaveBeenCalledOnce();
+    });
+
+    it('releases a bundle that arrives after its composition has been disposed', async () => {
+        const composition = new ProjectComposition(new Node());
+        const late = { bundle: new AssetManager.Bundle(), dispose: vi.fn() };
+        let finishAcquire: () => void = () => undefined;
+        vi.spyOn(composition.bundles, 'acquire').mockImplementation(
+            () =>
+                new Promise((resolve) => {
+                    finishAcquire = () => resolve(succeed(late));
+                }),
+        );
+
+        const loading = composition.loadBundles('boot');
+        await composition.dispose();
+        finishAcquire();
+
+        expect(await loading).toMatchObject({ ok: false, error: { code: 'project-disposed' } });
+        expect(late.dispose).toHaveBeenCalledOnce();
+    });
+});

@@ -42,6 +42,20 @@ const volume = new SettingToken<number>('audio.master', 0.8, {
 });
 
 describe('设置模块', () => {
+    it('persists both updates when settings are changed concurrently', async () => {
+        const { registry, persistence, service } = createSettingsService();
+        const locale = new SettingToken<string>('locale', 'en', {
+            validate: (value) => value === 'en' || value === 'zh',
+        });
+        registry.register(volume);
+        registry.register(locale);
+
+        const results = await Promise.all([service.set(volume, 0.5), service.set(locale, 'zh')]);
+
+        expect(results.map((result) => result.ok)).toEqual([true, true]);
+        expect(persistence.snapshot.values).toEqual({ 'audio.master': 0.5, locale: 'zh' });
+    });
+
     it('拒绝非法设置且不修改内存值', async () => {
         const { registry, service } = createSettingsService();
         registry.register(volume);

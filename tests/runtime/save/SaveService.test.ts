@@ -30,6 +30,58 @@ interface TestSave {
 }
 
 describe('存档服务', () => {
+    it('upgrades a historical payload before decoding with the current codec', async () => {
+        const storage = new MemorySaveStorage();
+        const legacy = new SaveService<{ readonly rank: number }>({
+            key: 'arpg:test',
+            storage,
+            codec: new JsonSaveCodec(),
+            migrate: (value) => value,
+        });
+        await legacy.save({ rank: 3 });
+        const original = await storage.read('arpg:test');
+
+        const service = new SaveService<TestSave>({
+            key: 'arpg:test',
+            storage,
+            contentVersion: 3,
+            codec: new JsonSaveCodec(),
+            migrate: (value) => value,
+            migrations: new Map([
+                [1, (payload: string) => payload.replace('"rank"', '"stage"')],
+                [2, (payload: string) => payload.replace('"stage"', '"level"')],
+            ]),
+        });
+
+        expect(await service.load()).toEqual({ ok: true, value: { level: 3 } });
+        expect(await storage.read('arpg:test')).toBe(original);
+        expect(await service.save({ level: 3 })).toEqual({ ok: true, value: undefined });
+        expect(await storage.read('arpg:test')).toContain('"contentVersion":3');
+        expect(await service.load()).toEqual({ ok: true, value: { level: 3 } });
+    });
+
+    it.each([1, 3])(
+        'rejects unsupported content version %s and preserves the save',
+        async (version) => {
+            const storage = new MemorySaveStorage();
+            const options = {
+                key: 'arpg:test',
+                storage,
+                codec: new JsonSaveCodec<TestSave>(),
+                migrate: (value: TestSave) => value,
+            };
+            await new SaveService({ ...options, contentVersion: version }).save({ level: 3 });
+            const original = await storage.read('arpg:test');
+            const service = new SaveService({ ...options, contentVersion: 2 });
+
+            expect(await service.load()).toMatchObject({
+                ok: false,
+                error: { code: 'unsupported-save-content-version' },
+            });
+            expect(await storage.read('arpg:test')).toBe(original);
+        },
+    );
+
     it('损坏存档返回失败且不覆盖原值', async () => {
         const storage = new MemorySaveStorage({
             'arpg:test': 'corrupt',

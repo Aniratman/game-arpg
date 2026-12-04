@@ -31,7 +31,7 @@ describe('新手引导内容', () => {
             presenter,
         });
 
-        await guide.start('guide.intro');
+        await guide.start();
         expect(guide.isGameplayBlocked()).toBe(true);
         expect(presenter.currentStep).toBe('move');
         await guide.advance('move');

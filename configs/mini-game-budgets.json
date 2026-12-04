@@ -1,0 +1,11 @@
+{
+    "wechatgame": {
+        "subpackageBytes": 4194304,
+        "totalBytes": 20971520
+    },
+    "bytedance-mini-game": {
+        "mainBytes": 3774873,
+        "subpackageBytes": 4194304,
+        "totalBytes": 20971520
+    }
+}

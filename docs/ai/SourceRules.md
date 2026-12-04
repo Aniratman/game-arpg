@@ -22,7 +22,7 @@
 2. `framework/modules`：可插拔通用模块，只依赖 kernel 公开端口。
 3. `features/arpg/domain`：纯 TypeScript 玩法规则，不导入 Cocos。
 4. `features/arpg/application`：编排领域能力并广播事件。
-5. `framework/adapters/cocos`、`framework/adapters/wechat` 与 `features/arpg/runtime`：唯一允许操作平台 API、节点、组件和资源的边界。
+5. `framework/adapters/cocos`、`framework/adapters/platform` 与 `features/arpg/runtime`：唯一允许操作平台 API、节点、组件和资源的边界。
 6. `project`：组合根，唯一同时了解适配器和模块的位置。
 
 ## 配置规则

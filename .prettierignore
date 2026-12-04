@@ -2,6 +2,7 @@ node_modules/
 library/
 temp/
 build/
+tools/framework/dist/
 profiles/
 local/
 coverage/

@@ -62,9 +62,9 @@ Kernel 不导入 `cc`、DOM、Node.js 或微信全局对象。
 
 - `adapters/cocos`：节点池、Bundle、存档、输入、音频、UI 和设置持久化。
 - `adapters/platform`：读取 Cocos 运行时平台并选择具体适配器。
-- `adapters/web`：浏览器可见性与生命周期。
-- `adapters/wechat`：微信生命周期、安全区、内存告警和平台服务。
-- `adapters/bytedance`：抖音生命周期、安全区、内存告警和平台服务。
+- `adapters/platform/web`：浏览器可见性与生命周期。
+- `adapters/platform/wechat`：微信生命周期、安全区、内存告警和平台服务。
+- `adapters/platform/bytedance`：抖音生命周期、安全区、内存告警和平台服务。
 
 业务层不得直接访问 Creator 节点树、浏览器 DOM、`wx` 或 `tt` 全局对象。
 

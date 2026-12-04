@@ -1,8 +1,69 @@
 import { describe, expect, it } from 'vitest';
 
+import { succeed } from '@framework/kernel';
 import { QuestService, QuestState } from '@framework/quest';
+import { RewardService } from '@framework/reward';
+
+const rewardQuestDefinitions = {
+    main: {
+        objectives: [{ id: 'kill', event: 'entity:died', count: 1 }],
+        rewards: [{ kind: 'gold', amount: 10 }],
+    },
+};
 
 describe('任务模块', () => {
+    it('leaves a completed quest claimable when its configured reward has no service', async () => {
+        const quests = new QuestService(rewardQuestDefinitions);
+        await quests.activate('main');
+        await quests.advanceObjective('kill', 1);
+
+        const result = await quests.claimReward('main');
+
+        expect(result).toMatchObject({ ok: false, error: { code: 'missing-reward-service' } });
+        expect(quests.getState('main')).toBe(QuestState.Completed);
+    });
+
+    it('allows claiming a quest that has no rewards', async () => {
+        const quests = new QuestService({
+            main: { ...rewardQuestDefinitions.main, rewards: [] },
+        });
+        await quests.activate('main');
+        await quests.advanceObjective('kill', 1);
+
+        expect((await quests.claimReward('main')).ok).toBe(true);
+        expect(quests.getState('main')).toBe(QuestState.Rewarded);
+    });
+
+    it('applies concurrent claims once and emits one state change', async () => {
+        let balance = 0;
+        const rewards = new RewardService([
+            {
+                kind: 'gold',
+                async prepare(grant) {
+                    return succeed({ kind: grant.kind, data: grant.amount });
+                },
+                async commit(reservation) {
+                    if (typeof reservation.data === 'number') {
+                        balance += reservation.data;
+                    }
+                    return succeed(undefined);
+                },
+                async rollback() {},
+            },
+        ]);
+        const quests = new QuestService(rewardQuestDefinitions, rewards);
+        await quests.activate('main');
+        await quests.advanceObjective('kill', 1);
+        const changes: (QuestState | null)[] = [];
+        quests.observeChanges(() => changes.push(quests.getState('main')));
+
+        const results = await Promise.all([quests.claimReward('main'), quests.claimReward('main')]);
+
+        expect(results.every((result) => result.ok)).toBe(true);
+        expect(balance).toBe(10);
+        expect(changes).toEqual([QuestState.Rewarded]);
+    });
+
     it('顺序任务必须完成全部目标', async () => {
         const quests = new QuestService({
             main: {

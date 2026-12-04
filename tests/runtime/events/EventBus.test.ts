@@ -46,4 +46,44 @@ describe('类型事件总线', () => {
         expect(listener).toHaveBeenNthCalledWith(1, { entityId: 1 });
         expect(listener).toHaveBeenNthCalledWith(2, { entityId: 2 });
     });
+
+    it('将派发期间入队的事件留到下一次 flush', () => {
+        const calls: number[] = [];
+        const bus = new EventBus<Events>();
+        bus.on('entity:died', ({ entityId }) => {
+            calls.push(entityId);
+            if (entityId === 1) {
+                bus.queue('entity:died', { entityId: 3 });
+            }
+        });
+        bus.queue('entity:died', { entityId: 1 });
+        bus.queue('entity:died', { entityId: 2 });
+
+        bus.flush();
+        expect(calls).toEqual([1, 2]);
+
+        bus.flush();
+        expect(calls).toEqual([1, 2, 3]);
+    });
+
+    it('监听器抛错后只保留尚未派发的事件', () => {
+        const calls: number[] = [];
+        const bus = new EventBus<Events>();
+        bus.on('entity:died', ({ entityId }) => {
+            calls.push(entityId);
+            if (entityId === 2) {
+                bus.queue('entity:died', { entityId: 4 });
+                throw new Error('listener failed');
+            }
+        });
+        bus.queue('entity:died', { entityId: 1 });
+        bus.queue('entity:died', { entityId: 2 });
+        bus.queue('entity:died', { entityId: 3 });
+
+        expect(() => bus.flush()).toThrow('listener failed');
+        expect(calls).toEqual([1, 2]);
+
+        bus.flush();
+        expect(calls).toEqual([1, 2, 3, 4]);
+    });
 });

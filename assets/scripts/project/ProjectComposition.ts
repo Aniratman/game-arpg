@@ -3,6 +3,7 @@ import { Node, sys } from 'cc';
 import { ArpgGameRuntime } from '../features/arpg/application/ArpgGameRuntime';
 import type { ArpgContent, SettingDefinitionConfig } from '../features/arpg/content/ArpgContent';
 import type { ArpgEventMap } from '../features/arpg/domain/ArpgEventMap';
+import { ARPG_INPUT_BINDINGS } from '../features/arpg/runtime/ArpgInputBindings';
 import { ArpgGuidePresenter } from '../features/arpg/ui/ArpgGuidePresenter';
 import { ArpgUiRoutes } from '../features/arpg/ui/UiKeys';
 import { PROJECT_MODULE_MANIFESTS } from '../generated/project/ProjectManifest';
@@ -26,9 +27,11 @@ import {
     CocosSettingsPersistence,
     CocosUiPresenter,
 } from '@framework/cocos';
+import type { CocosBundleLease } from '@framework/cocos';
 import { InputService } from '@framework/input';
 import type { Disposable, OperationResult } from '@framework/kernel';
 import {
+    AsyncTaskManager,
     DomainError,
     EventBus,
     FixedStepScheduler,
@@ -40,8 +43,8 @@ import {
     succeed,
 } from '@framework/kernel';
 import { LocalizationService } from '@framework/localization';
-import { createRuntimePlatformService } from '@framework/platform';
 import type { RuntimePlatformService } from '@framework/platform';
+import { createRuntimePlatformService } from '@framework/platform';
 import { RUNTIME_VERSION } from '@framework/public';
 import type { QuestSnapshot } from '@framework/quest';
 import type { RedDotSnapshot } from '@framework/reddot';
@@ -60,9 +63,12 @@ export class ProjectComposition {
     private readonly registry = new ModuleRegistry();
     private inputListener: Disposable | null = null;
     private started = false;
+    private disposed = false;
+    private readonly bundleLeases = new Set<CocosBundleLease>();
 
     public readonly random: RandomStreams;
     public readonly events = new EventBus<ArpgEventMap>();
+    public readonly asyncTasks = new AsyncTaskManager();
     public readonly scheduler = new FixedStepScheduler({
         stepSeconds: 1 / 60,
         maxCatchUpSteps: 3,
@@ -120,13 +126,13 @@ export class ProjectComposition {
         this.audio = new AudioService(new CocosAudioBackend(root, 'audio'));
         this.uiPresenter = new CocosUiPresenter(root, this.bundles);
         this.navigation = new NavigationService(new Map(ArpgUiRoutes), this.uiPresenter);
-        this.inputSource = new CocosInputSource(this.input);
+        this.inputSource = new CocosInputSource(this.input, ARPG_INPUT_BINDINGS);
         this.nodePool = new CocosNodePool(root, 512);
         this.platform = createRuntimePlatformService(this.appLifecycle, sys.platform);
     }
 
     public configureArpg(content: ArpgContent): ArpgGameRuntime {
-        if (this.started || this.arpgRuntime !== null) {
+        if (this.disposed || this.started || this.arpgRuntime !== null) {
             throw new Error('ARPG runtime must be configured once before startup');
         }
 
@@ -144,6 +150,9 @@ export class ProjectComposition {
     }
 
     public async start(): Promise<OperationResult<void>> {
+        if (this.disposed) {
+            return fail(new DomainError('Project is disposed', 'project-disposed'));
+        }
         if (this.arpgRuntime === null) {
             return fail(
                 new DomainError(
@@ -164,7 +173,11 @@ export class ProjectComposition {
             runtimeVersion: RUNTIME_VERSION,
             events: asDynamicEventBus(this.events),
             scheduler: this.scheduler,
+            asyncTasks: this.asyncTasks,
         });
+        if (this.disposed) {
+            return fail(new DomainError('Project is disposed', 'project-disposed'));
+        }
         if (result.ok) {
             this.inputListener = this.inputSource.start();
             this.started = true;
@@ -173,18 +186,38 @@ export class ProjectComposition {
     }
 
     public async loadBundles(phase: BundleLoadPhase): Promise<OperationResult<void>> {
-        for (const entry of createBundleLoadPlan()) {
-            if (entry.phase !== phase) {
-                continue;
+        if (this.disposed) {
+            return fail(new DomainError('Project is disposed', 'project-disposed'));
+        }
+        const acquired: CocosBundleLease[] = [];
+        let completed = false;
+        try {
+            for (const entry of createBundleLoadPlan()) {
+                if (entry.phase !== phase) {
+                    continue;
+                }
+                const result = await this.bundles.acquire(entry.name);
+                if (!result.ok) {
+                    return result;
+                }
+                if (this.disposed) {
+                    result.value.dispose();
+                    return fail(new DomainError('Project is disposed', 'project-disposed'));
+                }
+                acquired.push(result.value);
+                this.bundleLeases.add(result.value);
             }
-
-            const result = await this.bundles.load(entry.name);
-            if (!result.ok) {
-                return fail(result.error);
+            completed = true;
+            return succeed(undefined);
+        } finally {
+            if (!completed) {
+                for (const lease of acquired.reverse()) {
+                    if (this.bundleLeases.delete(lease)) {
+                        lease.dispose();
+                    }
+                }
             }
         }
-
-        return succeed(undefined);
     }
 
     public advance(deltaSeconds: number): number {
@@ -192,15 +225,32 @@ export class ProjectComposition {
     }
 
     public async dispose(): Promise<OperationResult<void>> {
+        this.disposed = true;
+        let cancellationResult: OperationResult<void> = succeed(undefined);
+        try {
+            this.asyncTasks.cancelAll('project-disposed');
+        } catch (error: unknown) {
+            const message =
+                error instanceof Error ? error.message : 'Async task cancellation failed';
+            cancellationResult = fail(new DomainError(message, 'project-async-cancellation-error'));
+        }
+
         this.inputListener?.dispose();
         this.inputListener = null;
         this.uiPresenter.dispose();
         this.nodePool.clear();
         this.scheduler.clear();
         this.started = false;
-        const result = await this.registry.disposeAll();
-        this.arpgRuntime = null;
-        return result;
+        try {
+            const result = await this.registry.disposeAll();
+            return result.ok ? cancellationResult : result;
+        } finally {
+            this.arpgRuntime = null;
+            for (const lease of Array.from(this.bundleLeases).reverse()) {
+                this.bundleLeases.delete(lease);
+                lease.dispose();
+            }
+        }
     }
 
     private registerModules(arpgRuntime: ArpgGameRuntime): void {

@@ -147,7 +147,7 @@ export class ArpgGameRuntime {
             await this.quests.activate(questId);
         }
         if (this.options.content.guides.size > 0) {
-            await this.guide.start('guide.intro');
+            await this.guide.start();
         }
     }
 

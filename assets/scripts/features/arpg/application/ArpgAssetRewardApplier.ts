@@ -1,4 +1,4 @@
-import type { AssetRewardApplier } from './ArpgAssetRewardHandler';
+import type { AssetRewardApplier, RevertAssetReward } from './ArpgAssetRewardHandler';
 
 import { DomainError, fail, succeed } from '@framework/kernel';
 import type { OperationResult } from '@framework/kernel';
@@ -6,6 +6,7 @@ import type {
     AssetContainerService,
     AssetDefinitionRegistry,
     AssetInstanceRepository,
+    AssetInstanceId,
 } from '@framework/user-asset';
 
 export interface AssetRewardDefinition {
@@ -26,7 +27,7 @@ export class ArpgAssetRewardApplier implements AssetRewardApplier {
         this.definitionsByKey = new Map(definitionsByKey.map((entry) => [entry.key, entry]));
     }
 
-    public async apply(_kind: string, id: string, amount: number): Promise<OperationResult<void>> {
+    public async apply(id: string, amount: number): Promise<OperationResult<RevertAssetReward>> {
         const reward = this.definitionsByKey.get(id);
         const definition = this.definitions.getByKey(id);
         if (reward === undefined || definition === undefined) {
@@ -39,36 +40,30 @@ export class ArpgAssetRewardApplier implements AssetRewardApplier {
         }
 
         if (reward.stackable) {
-            return this.containers.add(reward.containerKey, id, amount);
+            const result = await this.containers.add(reward.containerKey, id, amount);
+            if (!result.ok) {
+                return result;
+            }
+            return succeed(async () => {
+                const removed = await this.containers.remove(reward.containerKey, id, amount);
+                if (!removed.ok) {
+                    throw removed.error;
+                }
+            });
         }
 
+        const created: AssetInstanceId[] = [];
         for (let index = 0; index < amount; index += 1) {
-            this.instances.create(definition.code, {
+            const instance = this.instances.create(definition.code, {
                 containerKey: reward.containerKey,
                 rewardId: id,
             });
+            created.push(instance.instanceId);
         }
-        return succeed(undefined);
-    }
-
-    public async rollback(_kind: string, id: string, amount: number): Promise<void> {
-        const reward = this.definitionsByKey.get(id);
-        const definition = this.definitions.getByKey(id);
-        if (reward === undefined || definition === undefined || amount <= 0) {
-            return;
-        }
-
-        if (reward.stackable) {
-            await this.containers.remove(reward.containerKey, id, amount);
-            return;
-        }
-
-        const created = this.instances
-            .getByAssetCode(definition.code)
-            .filter((instance) => instance.state.rewardId === id)
-            .slice(-amount);
-        for (const instance of created) {
-            this.instances.remove(instance.instanceId);
-        }
+        return succeed(async () => {
+            for (const instanceId of created) {
+                this.instances.remove(instanceId);
+            }
+        });
     }
 }

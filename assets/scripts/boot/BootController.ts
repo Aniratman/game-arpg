@@ -15,6 +15,7 @@ const { ccclass } = _decorator;
 export class BootController extends Component {
     private readonly config = new ConfigRepository();
     private composition: ProjectComposition | null = null;
+    private pendingComposition: ProjectComposition | null = null;
     private game: ArpgGameController | null = null;
 
     protected override start(): void {
@@ -32,6 +33,8 @@ export class BootController extends Component {
         this.game = null;
         void this.composition?.dispose();
         this.composition = null;
+        void this.pendingComposition?.dispose();
+        this.pendingComposition = null;
     }
 
     public get context(): {
@@ -55,34 +58,46 @@ export class BootController extends Component {
 
         const root = scene.getChildByName('Canvas') ?? scene;
         const composition = new ProjectComposition(root);
-        const bootBundles = await composition.loadBundles('boot');
-        if (!bootBundles.ok) {
-            console.error(
-                `[Framework] Bundle startup failed: ${bootBundles.error.code}; ${bootBundles.error.message}`,
-            );
-            await composition.dispose();
-            return;
-        }
+        this.pendingComposition = composition;
+        try {
+            const bootBundles = await composition.loadBundles('boot');
+            if (this.pendingComposition !== composition) {
+                return;
+            }
+            if (!bootBundles.ok) {
+                throw bootBundles.error;
+            }
 
-        const content = await new ArpgContentLoader(composition.bundles).load();
-        if (!content.ok) {
-            console.error(
-                `[Framework] Content startup failed: ${content.error.code}; ${content.error.message}`,
-            );
-            await composition.dispose();
-            return;
-        }
+            const content = await new ArpgContentLoader(composition.bundles).load();
+            if (this.pendingComposition !== composition) {
+                return;
+            }
+            if (!content.ok) {
+                throw content.error;
+            }
 
-        const runtime = composition.configureArpg(content.value);
-        const result = await composition.start();
-        if (!result.ok) {
-            console.error(`[Framework] Module startup failed: ${result.error.code}`);
-            await composition.dispose();
-            return;
-        }
+            const runtime = composition.configureArpg(content.value);
+            const result = await composition.start();
+            if (this.pendingComposition !== composition) {
+                return;
+            }
+            if (!result.ok) {
+                throw result.error;
+            }
 
-        this.composition = composition;
-        this.game = new ArpgGameController(root, composition, content.value, runtime);
-        await this.game.start();
+            this.pendingComposition = null;
+            this.composition = composition;
+            this.game = new ArpgGameController(root, composition, content.value, runtime);
+            await this.game.start();
+        } catch (error: unknown) {
+            if (this.pendingComposition === composition || this.composition === composition) {
+                this.pendingComposition = null;
+                this.composition = null;
+                this.game?.dispose();
+                this.game = null;
+                console.error('[Framework] Project startup failed', error);
+                await composition.dispose();
+            }
+        }
     }
 }

@@ -75,9 +75,10 @@ npm run project:generate
 ```powershell
 npm run build:web
 npm run build:wechat
+npm run build:douyin
 ```
 
-构建后可使用 `npm run verify:bundles` 检查现有构建包体。
+微信和抖音构建会检查本次产物。可以用 `npm run verify:bundles` 重新检查现有微信构建。
 
 ## 工程结构
 
@@ -124,6 +125,10 @@ game-arpg/
 - Cocos 和微信 API 只能出现在适配器边界内。
 
 ## 常用命令
+
+`npm run verify:generated` 只读检查表格和项目清单产物是否与源文件一致。
+`npm run verify:asset-codes` 只读检查资产编码登记表，更新登记表使用 `npm run asset:allocate`。
+发布前运行 `npm run verify:all`，再运行目标平台构建。
 
 | 命令                       | 用途                                   |
 | -------------------------- | -------------------------------------- |

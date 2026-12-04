@@ -105,21 +105,26 @@ export class ArpgContentLoader {
     public constructor(private readonly bundles: CocosBundleLoader) {}
 
     public async load(): Promise<OperationResult<ArpgContent>> {
-        const common = await this.bundles.load('config-common');
+        const common = await this.bundles.acquire('config-common');
         if (!common.ok) {
             return common;
         }
-        const arpg = await this.bundles.load('config-arpg');
-        if (!arpg.ok) {
-            return arpg;
-        }
-
         try {
-            const tables = await this.loadTables(common.value, arpg.value);
-            return succeed(createArpgContent(tables));
+            const arpg = await this.bundles.acquire('config-arpg');
+            if (!arpg.ok) {
+                return arpg;
+            }
+            try {
+                const tables = await this.loadTables(common.value.bundle, arpg.value.bundle);
+                return succeed(createArpgContent(tables));
+            } finally {
+                arpg.value.dispose();
+            }
         } catch (error: unknown) {
             const message = error instanceof Error ? error.message : String(error);
             return fail(new DomainError(message, 'arpg-content-load-error'));
+        } finally {
+            common.value.dispose();
         }
     }
 
@@ -127,7 +132,7 @@ export class ArpgContentLoader {
         common: AssetManager.Bundle,
         arpg: AssetManager.Bundle,
     ): Promise<LoadedArpgTables> {
-        const [commonTables, arpgTables, assetTables] = await Promise.all([
+        const [commonTables, arpgTables, assetTables] = await waitForTables([
             this.loadCommonTables(common),
             this.loadArpgTables(arpg),
             this.loadAssetTables(common),
@@ -144,7 +149,7 @@ export class ArpgContentLoader {
     ): Promise<
         Pick<LoadedArpgTables, 'system' | 'locales' | 'localization' | 'conditions' | 'settings'>
     > {
-        const [system, locales, localization, conditions, settings] = await Promise.all([
+        const [system, locales, localization, conditions, settings] = await waitForTables([
             this.loadJson<readonly SystemConfig[]>(common, 'tables/shared/config/System'),
             this.loadJson<readonly LocaleConfig[]>(common, 'tables/shared/localization/Locale'),
             this.loadJson<readonly LocalizationEntryConfig[]>(
@@ -200,7 +205,7 @@ export class ArpgContentLoader {
             rewards,
             guides,
             redDots,
-        ] = await Promise.all([
+        ] = await waitForTables([
             this.loadJson<readonly WeaponConfig[]>(arpg, 'tables/arpg/combat/Weapon'),
             this.loadJson<readonly SkillConfig[]>(arpg, 'tables/arpg/combat/Skill'),
             this.loadJson<readonly FloorConfig[]>(arpg, 'tables/arpg/dungeon/Floor'),
@@ -238,7 +243,7 @@ export class ArpgContentLoader {
     private async loadAssetTables(
         common: AssetManager.Bundle,
     ): Promise<Pick<LoadedArpgTables, 'assetDefinitions' | 'assetContainers' | 'assetPolicies'>> {
-        const [assetDefinitions, assetContainers, assetPolicies] = await Promise.all([
+        const [assetDefinitions, assetContainers, assetPolicies] = await waitForTables([
             this.loadJson<readonly AssetDefinitionConfig[]>(
                 common,
                 'tables/shared/asset/AssetDefinition',
@@ -266,6 +271,18 @@ export class ArpgContentLoader {
                 resolve(asset.json as T);
             });
         });
+    }
+}
+
+async function waitForTables<T extends readonly unknown[] | []>(
+    loads: T,
+): Promise<{ -readonly [Index in keyof T]: Awaited<T[Index]> }> {
+    try {
+        return await Promise.all(loads);
+    } catch (error: unknown) {
+        // Keep the bundles alive until Cocos has returned all outstanding table callbacks.
+        await Promise.allSettled(loads);
+        throw error;
     }
 }
 

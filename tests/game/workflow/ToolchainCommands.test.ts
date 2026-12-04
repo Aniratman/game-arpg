@@ -25,5 +25,10 @@ describe('toolchain commands', () => {
         expect(scripts['verify:all']).toContain('verify:naming');
         expect(scripts['verify:all']).toContain('verify:architecture');
         expect(scripts['verify:all']).toContain('verify:asset-codes');
+        expect(scripts['build:wechat']).toContain('BuildMiniGame.ts --platform=wechatgame');
+        expect(scripts['build:douyin']).toContain(
+            'BuildMiniGame.ts --platform=bytedance-mini-game',
+        );
+        expect(scripts['verify:bundles']).toContain('BuildMiniGame.ts --verify-only');
     });
 });
