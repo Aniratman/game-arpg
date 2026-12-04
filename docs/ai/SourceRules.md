@@ -11,7 +11,7 @@
 - Excel 是唯一玩法数据源，业务数值不得写入运行时逻辑。
 - 功能模块只依赖公开端口，禁止跨功能深导入和循环依赖。
 - Cocos 高频节点必须从对象池获取，战斗中禁止反复实例化。
-- 微信小游戏代码只能通过 `@framework/wechat` 或 `assets/scripts/framework/adapters/wechat` 访问 `wx` API。
+- 平台适配器必须按 Cocos 运行时平台选择。微信只能通过 `@framework/wechat` 访问 `wx`，抖音小游戏只能通过 `@framework/bytedance` 访问 `tt`。
 - 修改后至少执行 `npm run verify`；涉及配置、Bundle 或 Creator 时执行 `npm run verify:all` 和 Creator 构建。
 - 提交标题使用 Conventional Commits，正文使用中文。
 - Markdown 文档必须标注用途和时效。历史实施计划保留在 `docs/superpowers/plans`，但不得覆盖现行设计、规则或验收状态。
@@ -27,11 +27,16 @@
 
 ## 配置规则
 
-- Excel 前三行固定为字段、类型、中文说明，第 4 行开始为数据。
+- Excel 前三行固定为字段、类型、中文说明，第 4 行开始为数据。第三行使用中文描述，可保留 `ID`、`Key` 等技术缩写，并会作为 JSDoc 写入生成类型。
 - Sheet 使用 PascalCase，配置字段使用 camelCase。
 - 禁止手改 `assets/bundles/config-*` 和 `assets/scripts/generated/config`。
 - 配置变更后执行 `npm run config:check && npm run config:export`。
-- 新工作簿必须提供对应 `schema/*.schema.json`，覆盖枚举、外键、唯一键和必要范围。
+- Schema 是可选的增强约束层，只有枚举成员、范围、复合唯一键和嵌套对象等无法从类型行推导的规则才写入 `schema/*.schema.json`。
+- Schema 必须位于命名空间级 `configs/tables/<namespace>/schema/`，不得在业务子目录重复创建。
+- 外键必须直接写入 Excel 类型行，使用 `ref:<TableKey>` 或 `ref:<TableKey>[]`，不得在 Schema 中重复声明。
+- 集中枚举成员必须写入现有 `schema/*.schema.json` 的顶层 `enums`，Excel 类型行直接使用 `enum:<Name>` 或 `enum:<Name>[]`，不得修改工具源码或重复配置字段级枚举引用。`npm run config:schema:init` 可根据配表取值生成缺失枚举骨架。
+- `object` 字段必须提供嵌套 `properties` 和 `required` 校验，禁止无约束 JSON 进入运行时。
+- 默认语言由 `setting.localization.locale` 的 `defaultValue` 决定，不得依赖 `Locale` 表行顺序。
 
 ## 验证规则
 

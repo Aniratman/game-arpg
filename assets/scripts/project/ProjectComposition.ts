@@ -1,4 +1,4 @@
-import { Node } from 'cc';
+import { Node, sys } from 'cc';
 
 import { ArpgGameRuntime } from '../features/arpg/application/ArpgGameRuntime';
 import type { ArpgContent, SettingDefinitionConfig } from '../features/arpg/content/ArpgContent';
@@ -40,6 +40,8 @@ import {
     succeed,
 } from '@framework/kernel';
 import { LocalizationService } from '@framework/localization';
+import { createRuntimePlatformService } from '@framework/platform';
+import type { RuntimePlatformService } from '@framework/platform';
 import { RUNTIME_VERSION } from '@framework/public';
 import type { QuestSnapshot } from '@framework/quest';
 import type { RedDotSnapshot } from '@framework/reddot';
@@ -47,7 +49,6 @@ import { SettingToken, SettingsRegistry, SettingsService } from '@framework/sett
 import { LoadingService, NavigationService, NotificationService } from '@framework/ui-flow';
 import { AssetSaveCodec } from '@framework/user-asset';
 import type { UserAssetSnapshot } from '@framework/user-asset';
-import { WechatPlatformService } from '@framework/wechat';
 
 /**
  * 游戏项目的组合根：唯一允许同时了解 Creator 适配器和运行时模块的位置。
@@ -105,7 +106,7 @@ export class ProjectComposition {
     public readonly inputSource: CocosInputSource;
     public readonly uiPresenter: CocosUiPresenter;
     public readonly nodePool: CocosNodePool;
-    public readonly wechatPlatform: WechatPlatformService | null;
+    public readonly platform: RuntimePlatformService | null;
     public arpgRuntime: ArpgGameRuntime | null = null;
 
     public constructor(root: Node) {
@@ -121,7 +122,7 @@ export class ProjectComposition {
         this.navigation = new NavigationService(new Map(ArpgUiRoutes), this.uiPresenter);
         this.inputSource = new CocosInputSource(this.input);
         this.nodePool = new CocosNodePool(root, 512);
-        this.wechatPlatform = WechatPlatformService.create(this.appLifecycle);
+        this.platform = createRuntimePlatformService(this.appLifecycle, sys.platform);
     }
 
     public configureArpg(content: ArpgContent): ArpgGameRuntime {
@@ -212,7 +213,7 @@ export class ProjectComposition {
             navigation: this.navigation,
             notifications: this.notifications,
             loading: this.loading,
-            wechatPlatform: this.wechatPlatform,
+            platform: this.platform,
             userAssetPersistence: this.userAssetPersistence,
             questPersistence: this.questPersistence,
             redDotPersistence: this.redDotPersistence,
@@ -248,8 +249,16 @@ export class ProjectComposition {
         const locale = this.settingsTokens.get('setting.localization.locale');
         if (locale !== undefined) {
             this.settings.observe(locale, () => {
-                void this.localization.setLocale(String(this.settings.get(locale)));
+                this.applyLocaleSetting(locale);
             });
+            this.applyLocaleSetting(locale);
+        }
+    }
+
+    private applyLocaleSetting(locale: SettingToken<unknown>): void {
+        const result = this.localization.setLocale(String(this.settings.get(locale)));
+        if (!result.ok) {
+            throw result.error;
         }
     }
 }

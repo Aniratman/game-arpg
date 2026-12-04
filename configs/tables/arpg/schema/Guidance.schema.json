@@ -1,20 +1,7 @@
 {
     "tables": {
-        "arpg.guidance.Quest": {
-            "fields": {
-                "dependsOn": {
-                    "ref": "arpg.guidance.Quest"
-                },
-                "rewardId": {
-                    "ref": "arpg.reward.Reward"
-                }
-            }
-        },
         "arpg.guidance.QuestObjective": {
             "fields": {
-                "questId": {
-                    "ref": "arpg.guidance.Quest"
-                },
                 "count": {
                     "min": 1
                 },
@@ -22,7 +9,6 @@
                     "min": 1
                 }
             }
-        },
-        "arpg.guidance.Guide": {}
+        }
     }
 }

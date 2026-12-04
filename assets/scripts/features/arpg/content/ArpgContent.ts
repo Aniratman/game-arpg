@@ -270,6 +270,9 @@ export class ArpgContentLoader {
 }
 
 function createArpgContent(tables: LoadedArpgTables): ArpgContent {
+    const defaultLocale = tables.settings.find(
+        (setting) => setting.id === 'setting.localization.locale',
+    )?.defaultValue;
     return {
         system: toMap(tables.system),
         weapons: toMap(tables.weapons),
@@ -278,7 +281,7 @@ function createArpgContent(tables: LoadedArpgTables): ArpgContent {
         enemies: toMap(tables.enemies),
         rooms: toMap(tables.rooms),
         lootTables: toMap(tables.lootTables),
-        localization: createLocalizationContent(tables.locales, tables.localization),
+        localization: createLocalizationContent(tables.locales, tables.localization, defaultLocale),
         equipment: toMap(tables.equipment),
         relics: toMap(tables.relics),
         quests: toMap(tables.quests),

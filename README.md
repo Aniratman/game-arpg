@@ -6,11 +6,11 @@
 
 ## 仓库组成
 
-| 仓库                                                                                      | 作用                                       | 当前目录                   |
-| ----------------------------------------------------------------------------------------- | ------------------------------------------ | -------------------------- |
-| [game-arpg](https://github.com/Aniratman/game-arpg)                                       | 游戏项目、ARPG 业务、Creator 资产和组合根  | 仓库根目录                 |
-| [cocos-game-framework-runtime](https://github.com/Aniratman/cocos-game-framework-runtime) | 运行时内核、通用模块与 Creator/微信适配器  | `assets/scripts/framework` |
-| [cocos-game-framework-tools](https://github.com/Aniratman/cocos-game-framework-tools)     | Excel 导表、资产编号、校验和 AI 指令工具链 | `tools/framework`          |
+| 仓库                                                                                      | 作用                                               | 当前目录                   |
+| ----------------------------------------------------------------------------------------- | -------------------------------------------------- | -------------------------- |
+| [game-arpg](https://github.com/Aniratman/game-arpg)                                       | 游戏项目、ARPG 业务、Creator 资产和组合根          | 仓库根目录                 |
+| [cocos-game-framework-runtime](https://github.com/Aniratman/cocos-game-framework-runtime) | 运行时内核、通用模块与 Creator/Web/微信/抖音适配器 | `assets/scripts/framework` |
+| [cocos-game-framework-tools](https://github.com/Aniratman/cocos-game-framework-tools)     | Excel 导表、资产编号、校验和 AI 指令工具链         | `tools/framework`          |
 
 两个子仓库通过 Git submodule 固定提交，根目录 npm workspace 负责统一安装依赖。禁止在 `assets` 目录下生成 `node_modules`。
 
@@ -60,7 +60,7 @@ npm run project:generate
 
 禁止手工修改 `assets/bundles/config-*` 和 `assets/scripts/generated/config` 中的生成文件。
 
-### 5. 构建微信小游戏
+### 5. 构建 Web 与微信小游戏
 
 在 `local/cocos-paths.json` 中配置 Creator 路径，或设置 `COCOS_CREATOR_PATH`：
 
@@ -73,6 +73,7 @@ npm run project:generate
 然后执行：
 
 ```powershell
+npm run build:web
 npm run build:wechat
 ```
 
@@ -134,6 +135,7 @@ game-arpg/
 | `npm run project:generate` | 生成项目 Bundle 计划与模块清单         |
 | `npm run asset:allocate`   | 分配并校验资产编号                     |
 | `npm run ai:sync`          | 同步 Codex、Claude Code 和 Cursor 指令 |
+| `npm run build:web`        | 构建 Web Desktop                       |
 | `npm run build:wechat`     | 构建微信小游戏                         |
 
 ## 当前状态

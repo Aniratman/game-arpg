@@ -1,13 +1,13 @@
 [
     {
         "id": "system.arena-half-height",
-        "kind": "int",
+        "kind": "number",
         "value": "310",
         "description": "Playable arena half height"
     },
     {
         "id": "system.arena-half-width",
-        "kind": "int",
+        "kind": "number",
         "value": "590",
         "description": "Playable arena half width"
     },
@@ -43,7 +43,7 @@
     },
     {
         "id": "system.dungeon-min-rooms",
-        "kind": "int",
+        "kind": "number",
         "value": "3",
         "description": "Minimum dungeon room count"
     },
@@ -55,25 +55,25 @@
     },
     {
         "id": "system.enemy-boss-radius",
-        "kind": "int",
+        "kind": "number",
         "value": "34",
         "description": "Boss collision radius"
     },
     {
         "id": "system.enemy-chase-range",
-        "kind": "int",
+        "kind": "number",
         "value": "500",
         "description": "Enemy aggro range in world units"
     },
     {
         "id": "system.enemy-radius",
-        "kind": "int",
+        "kind": "number",
         "value": "18",
         "description": "Normal enemy collision radius"
     },
     {
         "id": "system.enemy-spawn-radius",
-        "kind": "int",
+        "kind": "number",
         "value": "250",
         "description": "Initial enemy spawn radius"
     },
@@ -85,7 +85,7 @@
     },
     {
         "id": "system.main-package-budget",
-        "kind": "int",
+        "kind": "number",
         "value": "3774873",
         "description": "WeChat main package soft limit in bytes"
     },
@@ -97,7 +97,7 @@
     },
     {
         "id": "system.player-base-attack",
-        "kind": "int",
+        "kind": "number",
         "value": "4",
         "description": "Player base attack"
     },
@@ -121,19 +121,19 @@
     },
     {
         "id": "system.player-max-health",
-        "kind": "int",
+        "kind": "number",
         "value": "100",
         "description": "Player base maximum health"
     },
     {
         "id": "system.player-move-speed",
-        "kind": "int",
+        "kind": "number",
         "value": "140",
         "description": "Player movement speed in world units per second"
     },
     {
         "id": "system.player-radius",
-        "kind": "int",
+        "kind": "number",
         "value": "20",
         "description": "Player collision radius"
     },

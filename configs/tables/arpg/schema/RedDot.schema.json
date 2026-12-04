@@ -1,20 +1,21 @@
 {
-    "tables": {
-        "arpg.ui.RedDot": {
-            "fields": {
-                "parentId": {
-                    "ref": "arpg.ui.RedDot"
-                },
-                "conditionKey": {
-                    "ref": "shared.rules.Condition"
-                },
-                "mode": {
-                    "enum": ["dot", "count", "new"]
-                },
-                "aggregation": {
-                    "enum": ["any", "sum", "max"]
-                }
-            }
+    "enums": {
+        "RedDotMode": {
+            "comment": "红点显示模式",
+            "members": [
+                { "key": "Dot", "value": "dot", "comment": "圆点模式" },
+                { "key": "Count", "value": "count", "comment": "数量模式" },
+                { "key": "New", "value": "new", "comment": "新内容标记" }
+            ]
+        },
+        "RedDotAggregation": {
+            "comment": "红点聚合方式",
+            "members": [
+                { "key": "Any", "value": "any", "comment": "任一子项启用" },
+                { "key": "Sum", "value": "sum", "comment": "子项数量求和" },
+                { "key": "Max", "value": "max", "comment": "子项最大数量" }
+            ]
         }
-    }
+    },
+    "tables": {}
 }

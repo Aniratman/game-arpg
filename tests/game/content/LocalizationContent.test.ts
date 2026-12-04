@@ -7,14 +7,14 @@ describe('localization content', () => {
         const localization = createLocalizationContent(
             [
                 {
-                    id: 'zh-CN',
-                    displayName: '简体中文',
-                    fallback: '',
-                },
-                {
                     id: 'en-US',
                     displayName: 'English',
                     fallback: 'zh-CN',
+                },
+                {
+                    id: 'zh-CN',
+                    displayName: '简体中文',
+                    fallback: '',
                 },
             ],
             [
@@ -37,5 +37,26 @@ describe('localization content', () => {
         expect(localization.locales['zh-CN']?.['ui.title']).toBe('余烬地牢');
         expect(localization.locales['en-US']?.['ui.title']).toBe('Ember Crypt');
         expect(localization.fallbacks['en-US']).toEqual(['zh-CN']);
+    });
+
+    it('uses the configured locale setting even when it is not listed first', () => {
+        const localization = createLocalizationContent(
+            [
+                {
+                    id: 'en-US',
+                    displayName: 'English',
+                    fallback: '',
+                },
+                {
+                    id: 'zh-CN',
+                    displayName: '简体中文',
+                    fallback: '',
+                },
+            ],
+            [],
+            'zh-CN',
+        );
+
+        expect(localization.defaultLocale).toBe('zh-CN');
     });
 });

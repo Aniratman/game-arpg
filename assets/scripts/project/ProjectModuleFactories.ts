@@ -12,6 +12,8 @@ import { InputModule } from '@framework/input';
 import type { InputService } from '@framework/input';
 import { LocalizationModule } from '@framework/localization';
 import type { LocalizationService } from '@framework/localization';
+import { PlatformModule } from '@framework/platform';
+import type { RuntimePlatformService } from '@framework/platform';
 import { QuestModule } from '@framework/quest';
 import type { QuestPersistence } from '@framework/quest';
 import { RedDotModule } from '@framework/reddot';
@@ -28,9 +30,6 @@ import {
 } from '@framework/ui-flow';
 import { UserAssetModule } from '@framework/user-asset';
 import type { UserAssetPersistence } from '@framework/user-asset';
-import { WechatPlatformModule } from '@framework/wechat';
-import type { WechatPlatformService } from '@framework/wechat';
-
 export interface ProjectModuleFactoryContext {
     readonly appLifecycle: AppLifecycleService;
     readonly settings: SettingsService;
@@ -40,7 +39,7 @@ export interface ProjectModuleFactoryContext {
     readonly navigation: NavigationService;
     readonly notifications: NotificationService;
     readonly loading: LoadingService;
-    readonly wechatPlatform: WechatPlatformService | null;
+    readonly platform: RuntimePlatformService | null;
     readonly userAssetPersistence: UserAssetPersistence;
     readonly questPersistence: QuestPersistence;
     readonly redDotPersistence: RedDotPersistence;
@@ -58,7 +57,7 @@ export const PROJECT_MODULE_FACTORIES = {
     localization: (context) => new LocalizationModule(context.localization),
     input: (context) => new InputModule(context.input),
     audio: (context) => new AudioModule(context.audio),
-    'wechat-platform': (context) => new WechatPlatformModule(context.wechatPlatform),
+    platform: (context) => new PlatformModule(context.platform),
     'ui-flow': (context) =>
         new UIFlowModule(context.navigation, context.notifications, context.loading),
     'user-asset': (context) =>

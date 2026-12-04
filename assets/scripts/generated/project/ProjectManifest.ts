@@ -63,14 +63,14 @@ export const PROJECT_MODULE_MANIFESTS = [
         dependencies: ["app-lifecycle"],
     },
     {
-        id: "wechat-platform",
+        id: "platform",
         version: "0.1.0",
         dependencies: ["app-lifecycle"],
     },
     {
         id: "ui-flow",
         version: "0.1.0",
-        dependencies: ["app-lifecycle", "wechat-platform"],
+        dependencies: ["app-lifecycle", "platform"],
     },
     {
         id: "user-asset",

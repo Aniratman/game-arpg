@@ -1,28 +1,15 @@
 {
-    "tables": {
-        "arpg.dungeon.Floor": {
-            "fields": {
-                "enemyPool": {
-                    "ref": "arpg.dungeon.Enemy"
-                },
-                "bossId": {
-                    "ref": "arpg.dungeon.Enemy"
-                }
-            }
-        },
-        "arpg.dungeon.Room": {
-            "fields": {
-                "type": {
-                    "enum": ["start", "combat", "elite", "treasure", "boss"]
-                }
-            }
-        },
-        "arpg.dungeon.Enemy": {
-            "fields": {
-                "lootTableId": {
-                    "ref": "arpg.loot.LootTable"
-                }
-            }
+    "enums": {
+        "RoomType": {
+            "comment": "地牢房间类型",
+            "members": [
+                { "key": "Start", "value": "start", "comment": "起始房" },
+                { "key": "Combat", "value": "combat", "comment": "普通战斗房" },
+                { "key": "Elite", "value": "elite", "comment": "精英战斗房" },
+                { "key": "Treasure", "value": "treasure", "comment": "宝箱房" },
+                { "key": "Boss", "value": "boss", "comment": "首领房" }
+            ]
         }
-    }
+    },
+    "tables": {}
 }

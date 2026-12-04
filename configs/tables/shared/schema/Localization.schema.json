@@ -1,26 +1,9 @@
 {
     "tables": {
-        "shared.localization.Locale": {
-            "fields": {
-                "fallback": {
-                    "ref": "shared.localization.Locale"
-                }
-            }
-        },
         "shared.localization.LocalizationEntry": {
-            "fields": {
-                "locale": {
-                    "ref": "shared.localization.Locale"
-                }
-            },
             "unique": [["locale", "key"]]
         },
         "shared.localization.LocalizationAsset": {
-            "fields": {
-                "locale": {
-                    "ref": "shared.localization.Locale"
-                }
-            },
             "unique": [["locale", "key"]]
         }
     }

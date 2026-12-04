@@ -12,6 +12,7 @@
         "build:wechat": "tsx tools/project/BuildWechat.ts",
         "build:web": "tsx tools/project/BuildWeb.ts",
         "build:report": "tsx tools/project/CollectBuildReport.ts",
+        "config:schema:init": "tsx tools/framework/src/cli/index.ts config:schema:init --root .",
         "config:check": "tsx tools/framework/src/cli/index.ts config:check --root .",
         "config:export": "tsx tools/framework/src/cli/index.ts config:export --root .",
         "config:watch": "tsx tools/framework/src/cli/index.ts config:watch --root .",

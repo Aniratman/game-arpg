@@ -2,7 +2,7 @@
 
 - 状态：现行设计
 - 目标引擎：Cocos Creator 3.8.8
-- 目标平台：微信小游戏
+- 目标平台：Web、微信小游戏、抖音小游戏
 - 最后对齐：2026-12-01
 
 本文描述当前仓库已经落地的架构和约束。首版详细实施计划保留在 `docs/superpowers/plans`，用于追溯交付过程；计划中的旧路径和旧接口以本文为准。
@@ -58,12 +58,15 @@ Kernel 不导入 `cc`、DOM、Node.js 或微信全局对象。
 
 ### 3.3 平台适配器
 
-`framework/adapters` 是 Creator 和微信 API 的唯一通用边界：
+`framework/adapters` 是 Creator、浏览器和宿主平台 API 的唯一通用边界：
 
 - `adapters/cocos`：节点池、Bundle、存档、输入、音频、UI 和设置持久化。
+- `adapters/platform`：读取 Cocos 运行时平台并选择具体适配器。
+- `adapters/web`：浏览器可见性与生命周期。
 - `adapters/wechat`：微信生命周期、安全区、内存告警和平台服务。
+- `adapters/bytedance`：抖音生命周期、安全区、内存告警和平台服务。
 
-业务层不得直接访问 Creator 节点树或 `wx` 全局对象。
+业务层不得直接访问 Creator 节点树、浏览器 DOM、`wx` 或 `tt` 全局对象。
 
 ### 3.4 ARPG 业务
 
@@ -186,14 +189,22 @@ interface GameModule {
 - 第 4 行开始为数据。
 - 每张表必须包含字符串主键 `id`。
 
-Schema 位于 `configs/tables/<namespace>/schema/*.schema.json`，支持：
+Schema 位于 `configs/tables/<namespace>/schema/*.schema.json`，是可选的高级约束层，支持：
 
-- 全表覆盖检查。
-- 枚举。
-- 外键。
+- Schema 漂移检查。
+- Excel 类型行中的集中枚举 `enum:<Name>` 和内联枚举。
 - 复合唯一键。
 - 固定数值范围。
 - 基于同行字段的范围和选项校验。
+- 带嵌套 `properties` 和 `required` 的对象字段。
+
+集中枚举成员定义位于现有 `schema/*.schema.json` 的顶层 `enums`，同时用于运行时枚举生成、Excel 取值校验和配置类型生成。
+
+基础类型、数组和 `ref:<TableKey>` 外键直接由 Excel 类型行驱动。简单表不需要 Schema，`npm run config:schema:init` 可生成缺失的约束和枚举骨架。
+
+Excel 第三行的中文字段说明会作为 JSDoc 写入 `ConfigTypes.ts`，生成类型和配置源头保持同步。
+
+本地化默认语言由 `setting.localization.locale` 的 `defaultValue` 决定。`Locale` 表经过稳定 ID 排序后不能作为默认语言依据。
 
 ### 9.2 生成物
 
@@ -201,6 +212,7 @@ Schema 位于 `configs/tables/<namespace>/schema/*.schema.json`，支持：
 
 - 各 Bundle 的 `manifest.json` 和配置 JSON。
 - `ConfigTypes.ts`。
+- `ConfigEnums.ts`。
 - `TableKeys.ts`。
 - `IdTypes.ts`。
 - `TableRegistry.ts`。

@@ -22,11 +22,13 @@ export interface LocalizationContent {
 export function createLocalizationContent(
     localeEntries: readonly LocaleContentEntry[],
     textEntries: readonly LocalizedTextEntry[],
+    preferredLocale?: string,
 ): LocalizationContent {
     const first = localeEntries[0];
     if (first === undefined) {
         throw new DomainError('Localization requires at least one locale', 'missing-locale');
     }
+    const defaultLocale = localeEntries.find((locale) => locale.fallback.trim().length === 0);
 
     const messages: Record<string, Record<string, string>> = {};
     const fallbacks: Record<string, readonly string[]> = {};
@@ -46,8 +48,23 @@ export function createLocalizationContent(
         localeMessages[entry.key] = entry.text;
     }
 
+    const configuredDefault = preferredLocale?.trim();
+    if (configuredDefault !== undefined && configuredDefault in messages) {
+        return {
+            defaultLocale: configuredDefault,
+            locales: messages,
+            fallbacks,
+        };
+    }
+    if (configuredDefault !== undefined && configuredDefault.length > 0) {
+        throw new DomainError(
+            `Configured default locale does not exist: ${configuredDefault}`,
+            'missing-default-locale',
+        );
+    }
+
     return {
-        defaultLocale: first.id,
+        defaultLocale: defaultLocale?.id ?? first.id,
         locales: messages,
         fallbacks,
     };

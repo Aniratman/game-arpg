@@ -11,5 +11,6 @@ assets/scenes/
 assets/prefabs/
 assets/bundles/**/*.json
 assets/scripts/generated/
+settings/v2/packages/
 package-lock.json
 tools/framework/package-lock.json

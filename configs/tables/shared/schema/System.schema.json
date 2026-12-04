@@ -1,4 +1,5 @@
 {
+    "enums": {},
     "tables": {
         "shared.config.System": {}
     }

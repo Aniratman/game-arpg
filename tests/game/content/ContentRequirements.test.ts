@@ -15,7 +15,7 @@ describe('required content lookups', () => {
                 'system.player-radius',
                 {
                     id: 'system.player-radius',
-                    kind: 'int',
+                    kind: 'number',
                     value: '20',
                     description: '',
                 },
