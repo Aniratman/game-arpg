@@ -6,6 +6,7 @@ build/
 profiles/
 local/
 coverage/
+preview-template/
 
 # Generated configuration types
 assets/scripts/generated/
