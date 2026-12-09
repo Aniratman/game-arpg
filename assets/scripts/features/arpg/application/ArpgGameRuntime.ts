@@ -134,6 +134,7 @@ export class ArpgGameRuntime {
             steps: guides.map((entry) => entry.stepId),
             input: options.input,
             shouldBlockGameplay: (stepId) => guideByStep.get(stepId)?.blockGameplay ?? true,
+            allowedActions: (id) => ['move', guideByStep.get(id)?.targetKey ?? ''].filter(Boolean),
             ...(options.guidePresenter === undefined
                 ? {}
                 : {

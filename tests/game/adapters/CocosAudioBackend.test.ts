@@ -2,10 +2,12 @@ import { AudioSource, Node } from 'cc';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CocosAudioBackend } from '../../../assets/scripts/framework/adapters/cocos/CocosAudioBackend';
+import { CocosBundleLoader } from '../../../assets/scripts/framework/adapters/cocos/CocosBundleLoader';
 
 type ClipCallback = (error: Error | null, clip?: object) => void;
 
 const engine = vi.hoisted(() => ({
+    bundle: null as object | null,
     sources: [] as {
         clip: object | null;
         volume: number;
@@ -13,6 +15,11 @@ const engine = vi.hoisted(() => ({
         stop: () => void;
     }[],
     requests: new Map<string, ClipCallback>(),
+    loads: vi.fn(),
+    acquire: vi.fn(),
+    release: vi.fn(),
+    addRef: vi.fn(),
+    decRef: vi.fn(),
 }));
 
 vi.mock('cc', () => ({
@@ -27,6 +34,7 @@ vi.mock('cc', () => ({
     },
     Node: class {
         public readonly children: Node[] = [];
+        public destroy = vi.fn();
         private readonly events = new Map<string, () => void>();
 
         public addChild(node: Node): void {
@@ -55,32 +63,106 @@ vi.mock('cc', () => ({
             listener?.();
         }
     },
-    resources: {
-        load: (path: string, _type: unknown, callback: ClipCallback) => {
-            engine.requests.set(path, callback);
+    assetManager: {
+        getBundle: () => engine.bundle,
+        loadBundle: (_name: string, callback: (error: null, bundle: object) => void) => {
+            engine.acquire(_name);
+            engine.bundle = { name: _name, load: loadClip, releaseAll: engine.release };
+            callback(null, engine.bundle);
+        },
+        removeBundle: () => {
+            engine.bundle = null;
         },
     },
+    path: { basename: (name: string) => name },
 }));
 
-function finishClipLoad(cueId: string, error: Error | null = null): void {
+function loadClip(path: string, _type: unknown, callback: ClipCallback): void {
+    engine.loads(path);
+    engine.requests.set(path, callback);
+}
+
+async function finishClipLoad(cueId: string, error: Error | null = null): Promise<void> {
+    await vi.waitFor(() => expect(engine.requests.has(`audio/${cueId}`)).toBe(true));
     const path = `audio/${cueId}`;
     const callback = engine.requests.get(path);
     engine.requests.delete(path);
-    callback?.(error, error === null ? { name: cueId } : undefined);
+    callback?.(
+        error,
+        error === null ? { name: cueId, addRef: engine.addRef, decRef: engine.decRef } : undefined,
+    );
 }
 
 beforeEach(() => {
+    engine.bundle = null;
     engine.sources.length = 0;
     engine.requests.clear();
+    engine.loads.mockClear();
+    engine.acquire.mockClear();
+    engine.release.mockClear();
+    engine.addRef.mockClear();
+    engine.decRef.mockClear();
 });
 
 describe('CocosAudioBackend', () => {
+    it('shares clip loading, retains once, and releases its clips and playback on disposal', async () => {
+        const backend = new CocosAudioBackend(
+            new Node(),
+            new CocosBundleLoader(),
+            'arpg-common',
+            'audio',
+            2,
+        );
+        const first = backend.play('same', 1);
+        const second = backend.play('same', 1);
+        await finishClipLoad('same');
+        expect(engine.loads).toHaveBeenCalledTimes(1);
+        expect(engine.acquire).toHaveBeenCalledWith('arpg-common');
+        const results = await Promise.all([first, second]);
+        expect(engine.addRef).toHaveBeenCalledTimes(1);
+        backend.dispose();
+        backend.dispose();
+        expect(engine.decRef).toHaveBeenCalledTimes(1);
+        expect(engine.release).toHaveBeenCalledOnce();
+        for (const result of results) {
+            if (!result.ok) {
+                throw result.error;
+            }
+            await expect(result.value.finished).resolves.toBeUndefined();
+        }
+    });
+
+    it('does not cache or play a clip arriving after disposal', async () => {
+        const backend = new CocosAudioBackend(
+            new Node(),
+            new CocosBundleLoader(),
+            'arpg-common',
+            'audio',
+            1,
+        );
+        const play = backend.play('late', 1);
+        await vi.waitFor(() => expect(engine.requests.has('audio/late')).toBe(true));
+        backend.dispose();
+        await finishClipLoad('late');
+        await expect(play).resolves.toMatchObject({
+            ok: false,
+            error: { code: 'audio-backend-disposed' },
+        });
+        expect(engine.addRef).not.toHaveBeenCalled();
+        expect(engine.release).toHaveBeenCalledOnce();
+        expect(engine.sources[0]?.play).not.toHaveBeenCalled();
+    });
     it('reserves a slot before loading and frees it if loading fails', async () => {
-        const backend = new CocosAudioBackend(new Node(), 'audio', 1);
+        const backend = new CocosAudioBackend(
+            new Node(),
+            new CocosBundleLoader(),
+            'arpg-common',
+            'audio',
+            1,
+        );
         const first = backend.play('first', 0.5);
         const second = backend.play('second', 0.5);
-        finishClipLoad('first', new Error('missing cue'));
-        finishClipLoad('second');
+        await finishClipLoad('first', new Error('missing cue'));
 
         await expect(first).resolves.toMatchObject({ ok: false });
         await expect(second).resolves.toMatchObject({
@@ -88,15 +170,21 @@ describe('CocosAudioBackend', () => {
             error: { code: 'audio-pool-full' },
         });
         const retried = backend.play('second', 0.5);
-        finishClipLoad('second');
+        await finishClipLoad('second');
         await expect(retried).resolves.toMatchObject({ ok: true });
     });
 
     it('reuses naturally completed slots and ignores old playback handles', async () => {
         const parent = new Node();
-        const backend = new CocosAudioBackend(parent, 'audio', 1);
+        const backend = new CocosAudioBackend(
+            parent,
+            new CocosBundleLoader(),
+            'arpg-common',
+            'audio',
+            1,
+        );
         const first = backend.play('first', 0.5);
-        finishClipLoad('first');
+        await finishClipLoad('first');
         const firstResult = await first;
         if (!firstResult.ok) {
             throw firstResult.error;
@@ -105,20 +193,26 @@ describe('CocosAudioBackend', () => {
         await expect(firstResult.value.finished).resolves.toBeUndefined();
 
         const second = backend.play('second', 0.75);
-        finishClipLoad('second');
+        await finishClipLoad('second');
         await expect(second).resolves.toMatchObject({ ok: true });
         const source = engine.sources[0];
         firstResult.value.stop();
         firstResult.value.setVolume(0.25);
-        expect(source?.clip).toEqual({ name: 'second' });
+        expect(source?.clip).toMatchObject({ name: 'second' });
         expect(source?.volume).toBe(0.75);
         expect(source?.stop).not.toHaveBeenCalled();
     });
 
     it('ignores stopped handles after their slot is reused', async () => {
-        const backend = new CocosAudioBackend(new Node(), 'audio', 1);
+        const backend = new CocosAudioBackend(
+            new Node(),
+            new CocosBundleLoader(),
+            'arpg-common',
+            'audio',
+            1,
+        );
         const first = backend.play('first', 0.5);
-        finishClipLoad('first');
+        await finishClipLoad('first');
         const firstResult = await first;
         if (!firstResult.ok) {
             throw firstResult.error;
@@ -126,21 +220,27 @@ describe('CocosAudioBackend', () => {
         firstResult.value.stop();
 
         const second = backend.play('second', 0.75);
-        finishClipLoad('second');
+        await finishClipLoad('second');
         await expect(second).resolves.toMatchObject({ ok: true });
         const source = engine.sources[0];
         firstResult.value.stop();
         firstResult.value.setVolume(0.25);
-        expect(source?.clip).toEqual({ name: 'second' });
+        expect(source?.clip).toMatchObject({ name: 'second' });
         expect(source?.volume).toBe(0.75);
         expect(source?.stop).toHaveBeenCalledOnce();
     });
 
     it('waits for resume before playing a clip that loads during a pause', async () => {
-        const backend = new CocosAudioBackend(new Node(), 'audio', 1);
+        const backend = new CocosAudioBackend(
+            new Node(),
+            new CocosBundleLoader(),
+            'arpg-common',
+            'audio',
+            1,
+        );
         const playback = backend.play('first', 0.5);
         backend.pauseAll();
-        finishClipLoad('first');
+        await finishClipLoad('first');
         await expect(playback).resolves.toMatchObject({ ok: true });
 
         expect(engine.sources[0]?.play).not.toHaveBeenCalled();

@@ -65,6 +65,7 @@ export class ProjectComposition {
     private started = false;
     private disposed = false;
     private readonly bundleLeases = new Set<CocosBundleLease>();
+    private readonly bundlePhases = new Map<BundleLoadPhase, Promise<OperationResult<void>>>();
 
     public readonly random: RandomStreams;
     public readonly events = new EventBus<ArpgEventMap>();
@@ -106,6 +107,7 @@ export class ProjectComposition {
         },
     });
     public readonly audio: AudioService;
+    private readonly audioBackend: CocosAudioBackend;
     public readonly navigation: NavigationService;
     public readonly notifications = new NotificationService();
     public readonly loading = new LoadingService();
@@ -123,7 +125,8 @@ export class ProjectComposition {
             this.settingsRegistry,
             new CocosSettingsPersistence(this.storage, 'arpg:settings'),
         );
-        this.audio = new AudioService(new CocosAudioBackend(root, 'audio'));
+        this.audioBackend = new CocosAudioBackend(root, this.bundles, 'arpg-common', 'audios');
+        this.audio = new AudioService(this.audioBackend);
         this.uiPresenter = new CocosUiPresenter(root, this.bundles);
         this.navigation = new NavigationService(new Map(ArpgUiRoutes), this.uiPresenter);
         this.inputSource = new CocosInputSource(this.input, ARPG_INPUT_BINDINGS);
@@ -189,6 +192,26 @@ export class ProjectComposition {
         if (this.disposed) {
             return fail(new DomainError('Project is disposed', 'project-disposed'));
         }
+        const pending = this.bundlePhases.get(phase);
+        if (pending !== undefined) {
+            return pending;
+        }
+
+        const loading = this.acquireBundlePhase(phase);
+        this.bundlePhases.set(phase, loading);
+        try {
+            const result = await loading;
+            if (!result.ok) {
+                this.bundlePhases.delete(phase);
+            }
+            return result;
+        } catch (error: unknown) {
+            this.bundlePhases.delete(phase);
+            throw error;
+        }
+    }
+
+    private async acquireBundlePhase(phase: BundleLoadPhase): Promise<OperationResult<void>> {
         const acquired: CocosBundleLease[] = [];
         let completed = false;
         try {
@@ -226,6 +249,7 @@ export class ProjectComposition {
 
     public async dispose(): Promise<OperationResult<void>> {
         this.disposed = true;
+        this.bundlePhases.clear();
         let cancellationResult: OperationResult<void> = succeed(undefined);
         try {
             this.asyncTasks.cancelAll('project-disposed');
@@ -246,9 +270,13 @@ export class ProjectComposition {
             return result.ok ? cancellationResult : result;
         } finally {
             this.arpgRuntime = null;
-            for (const lease of Array.from(this.bundleLeases).reverse()) {
-                this.bundleLeases.delete(lease);
-                lease.dispose();
+            try {
+                this.audioBackend.dispose();
+            } finally {
+                for (const lease of Array.from(this.bundleLeases).reverse()) {
+                    this.bundleLeases.delete(lease);
+                    lease.dispose();
+                }
             }
         }
     }

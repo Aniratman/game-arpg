@@ -4,6 +4,7 @@ temp/
 build/
 tools/framework/dist/
 profiles/
+preview-template/
 local/
 coverage/
 assets/resources/

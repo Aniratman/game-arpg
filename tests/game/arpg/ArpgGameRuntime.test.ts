@@ -10,6 +10,33 @@ import { EventBus, FixedStepScheduler } from '@framework/kernel';
 import { QuestModule, QuestState } from '@framework/quest';
 
 describe('ARPG game runtime', () => {
+    it('keeps movement available during the attack tutorial so the player can reach a target', async () => {
+        const content = createContent();
+        const input = new InputService();
+        const runtime = new ArpgGameRuntime({
+            content: {
+                ...content,
+                guides: new Map(
+                    Array.from(content.guides, ([key, row]) => [
+                        key,
+                        row.stepId === 'attack' ? { ...row, blockGameplay: true } : row,
+                    ]),
+                ),
+            },
+            input,
+            events: new EventBus<ArpgEventMap>(),
+        });
+        await runtime.start();
+        await runtime.recordMoved();
+        expect(runtime.guide.currentStep).toBe('attack');
+        input.setActionValue('move.x', 1);
+        input.setActionValue('attack', true);
+        input.setActionValue('skill.primary', true);
+
+        expect(input.getSnapshot().get('move', { x: 0, y: 0 })).toEqual({ x: 1, y: 0 });
+        expect(input.getSnapshot().actions.get('attack')).toBe(true);
+        expect(input.getSnapshot().actions.get('skill.primary')).toBe(false);
+    });
     it('completes a boss quest and grants a selected reward', async () => {
         let currentStep: string | null = null;
         const presenter: GuidePresenter = {

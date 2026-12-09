@@ -1,4 +1,4 @@
-import { director, Node } from 'cc';
+import { Node } from 'cc';
 
 import type { ProjectComposition } from '../../../project/ProjectComposition';
 import type { ArpgGameRuntime } from '../application/ArpgGameRuntime';
@@ -14,6 +14,8 @@ export class ArpgGameController {
     private battleNode: Node | null = null;
     private rewardOptions: readonly RewardOption[] = [];
     private selectionId = 0;
+    private startingBattle = false;
+    private disposed = false;
 
     public constructor(
         private readonly root: Node,
@@ -30,6 +32,7 @@ export class ArpgGameController {
     }
 
     public dispose(): void {
+        this.disposed = true;
         this.destroyBattle();
     }
 
@@ -54,8 +57,35 @@ export class ArpgGameController {
     }
 
     private async startBattle(): Promise<void> {
-        await this.hideOverlays();
+        if (this.disposed || this.startingBattle) {
+            return;
+        }
+        this.startingBattle = true;
+        try {
+            const loaded = await this.composition.loadBundles('run');
+            if (this.disposed) {
+                return;
+            }
+            if (!loaded.ok) {
+                console.error('[Framework] Battle preload failed', loaded.error);
+                return;
+            }
+            await this.hideOverlays();
+            if (!this.disposed) {
+                this.createBattle();
+            }
+        } catch (error: unknown) {
+            if (!this.disposed) {
+                console.error('[Framework] Could not start battle', error);
+            }
+        } finally {
+            this.startingBattle = false;
+        }
+    }
+
+    private createBattle(): void {
         this.destroyBattle();
+        this.rewardOptions = [];
 
         const node = new Node('BattleSession');
         this.root.addChild(node);
@@ -150,9 +180,7 @@ export class ArpgGameController {
             actions: [
                 {
                     label: this.localize('settlement.retry'),
-                    onClick: () => {
-                        director.loadScene('Boot');
-                    },
+                    onClick: () => this.startBattle(),
                 },
                 {
                     label: this.localize('settlement.main-menu'),

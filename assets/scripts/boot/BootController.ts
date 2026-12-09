@@ -60,14 +60,7 @@ export class BootController extends Component {
         const composition = new ProjectComposition(root);
         this.pendingComposition = composition;
         try {
-            const bootBundles = await composition.loadBundles('boot');
-            if (this.pendingComposition !== composition) {
-                return;
-            }
-            if (!bootBundles.ok) {
-                throw bootBundles.error;
-            }
-
+            // The content loader owns the configuration bundles until all tables are decoded.
             const content = await new ArpgContentLoader(composition.bundles).load();
             if (this.pendingComposition !== composition) {
                 return;

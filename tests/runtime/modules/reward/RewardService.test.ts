@@ -3,7 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { DomainError, fail, succeed } from '@framework/kernel';
 import type { OperationResult } from '@framework/kernel';
 import { RewardService } from '@framework/reward';
-import type { RewardGrant, RewardHandler, RewardReservation } from '@framework/reward';
+import type {
+    RewardGrant,
+    RewardHandler,
+    RewardIdempotencyStore,
+    RewardReservation,
+} from '@framework/reward';
 
 class GoldHandler implements RewardHandler {
     public readonly kind = 'gold';
@@ -42,6 +47,57 @@ class FailingItemHandler implements RewardHandler {
 
     public async rollback(): Promise<void> {}
 }
+
+describe('reward idempotency retention', () => {
+    it('keeps accepting new keys in a long default session', async () => {
+        const service = new RewardService([]);
+        for (let index = 0; index < 10_001; index += 1) {
+            const result = await service.grant({ idempotencyKey: String(index), rewards: [] });
+            if (!result.ok) {
+                throw result.error;
+            }
+        }
+    });
+
+    it('fails closed at capacity without replaying existing keys', async () => {
+        const state = { gold: 0 };
+        const service = new RewardService([new GoldHandler(state)], { maxRetainedKeys: 1 });
+        const rewards = [{ kind: 'gold', amount: 2 }];
+        const first = service.grant({ idempotencyKey: 'first', rewards });
+        await expect(service.grant({ idempotencyKey: 'second', rewards })).resolves.toMatchObject({
+            ok: false,
+            error: { code: 'reward-idempotency-capacity' },
+        });
+        await expect(first).resolves.toEqual(succeed(undefined));
+        await expect(service.grant({ idempotencyKey: 'first', rewards })).resolves.toEqual(
+            succeed(undefined),
+        );
+        expect(state.gold).toBe(2);
+    });
+
+    it('delegates cross-instance deduplication to the configured store', async () => {
+        const state = { gold: 0 };
+        const results = new Map<string, OperationResult<void>>();
+        const idempotencyStore: RewardIdempotencyStore = {
+            async execute(key, execute) {
+                const existing = results.get(key);
+                if (existing !== undefined) {
+                    return existing;
+                }
+                const result = await execute();
+                results.set(key, result);
+                return result;
+            },
+        };
+        const createService = () =>
+            new RewardService([new GoldHandler(state)], { idempotencyStore });
+        const request = { idempotencyKey: 'persisted', rewards: [{ kind: 'gold', amount: 2 }] };
+
+        await expect(createService().grant(request)).resolves.toEqual(succeed(undefined));
+        await expect(createService().grant(request)).resolves.toEqual(succeed(undefined));
+        expect(state.gold).toBe(2);
+    });
+});
 
 function createReservingHandler(
     kind: string,

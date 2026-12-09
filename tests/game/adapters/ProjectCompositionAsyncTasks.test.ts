@@ -11,6 +11,7 @@ vi.mock('cc', () => ({
     KeyCode: { SPACE: 32, KEY_J: 74, KEY_K: 75, DIGIT_1: 49, DIGIT_2: 50 },
     Node: class {
         public addChild(): void {}
+        public destroy(): void {}
 
         public addComponent(): object {
             return {};
@@ -81,6 +82,23 @@ describe('ProjectComposition async tasks', () => {
         expect(partial.dispose).toHaveBeenCalledOnce();
         expect(first.dispose).toHaveBeenCalledOnce();
         expect(second.dispose).toHaveBeenCalledOnce();
+    });
+
+    it('shares in-flight and completed run preloads', async () => {
+        const composition = new ProjectComposition(new Node());
+        const acquire = vi
+            .spyOn(composition.bundles, 'acquire')
+            .mockImplementation(async () =>
+                succeed({ bundle: new AssetManager.Bundle(), dispose: vi.fn() }),
+            );
+        const results = await Promise.all([
+            composition.loadBundles('run'),
+            composition.loadBundles('run'),
+        ]);
+        expect(results.every((result) => result.ok)).toBe(true);
+        expect((await composition.loadBundles('run')).ok).toBe(true);
+        expect(acquire.mock.calls.flat()).toEqual(['arpg-common', 'arpg-ui', 'arpg-world']);
+        await composition.dispose();
     });
 
     it('releases a bundle that arrives after its composition has been disposed', async () => {

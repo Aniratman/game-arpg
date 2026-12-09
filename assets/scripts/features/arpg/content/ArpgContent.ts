@@ -261,16 +261,12 @@ export class ArpgContentLoader {
         };
     }
 
-    private loadJson<T>(bundle: AssetManager.Bundle, path: string): Promise<T> {
-        return new Promise((resolve, reject) => {
-            bundle.load(path, JsonAsset, (error, asset) => {
-                if (error !== null && error !== undefined) {
-                    reject(new Error(`Failed to load ${path}: ${error.message}`));
-                    return;
-                }
-                resolve(asset.json as T);
-            });
-        });
+    private async loadJson<T>(bundle: AssetManager.Bundle, path: string): Promise<T> {
+        const result = await this.bundles.loadAsset(bundle, path, JsonAsset);
+        if (!result.ok) {
+            throw result.error;
+        }
+        return result.value.json as T;
     }
 }
 

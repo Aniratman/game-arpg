@@ -23,6 +23,34 @@ const presenter: NavigationPresenter = {
     hideScreen: async () => undefined,
 };
 
+it('closes only the newest route instance, including when a duplicate open is cancelled', async () => {
+    const route = { key: 'Board', bundle: 'ui', prefab: 'board', allowDuplicate: true };
+    const source = new CancelSource();
+    const closed: unknown[] = [];
+    const navigation = new NavigationService(new Map([[route.key, route]]), {
+        ...presenter,
+        openScreen: async (_route, parameters) => {
+            if (parameters.id === 'cancelled') {
+                source.cancel();
+            }
+            return {
+                ok: true,
+                value: {
+                    close: async () => {
+                        closed.push(parameters.id);
+                    },
+                },
+            };
+        },
+    });
+    await navigation.push(route.key, { id: 'first' }, source.token);
+    await navigation.openModal(route.key, { id: 'modal' });
+    expect((await navigation.back()).ok).toBe(true);
+    expect((await navigation.push(route.key, { id: 'cancelled' }, source.token)).ok).toBe(false);
+    expect(closed).toEqual(['modal', 'cancelled']);
+    expect(navigation.getScreenStack()).toEqual([route.key]);
+});
+
 describe('页面导航', () => {
     it('串行完成页面跳转并正确返回', async () => {
         const navigation = new NavigationService(routes, presenter);

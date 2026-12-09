@@ -145,6 +145,14 @@ game-arpg/
 
 ## 当前状态
 
+启动时，ARPG 内容加载器持有配置 Bundle 的临时租约，表格解码后释放。
+首次进入战斗时按项目清单加载 `run` 阶段 Bundle。成功后由当前项目组合持有，后续战斗复用，
+组合销毁时统一释放。
+远程 Bundle 可通过 `acquire(source, version)` 指定版本。Creator 同时只能按同一个名称注册
+一份 Bundle，已有同名来源或版本仍在使用时，加载器会报告冲突。
+配置表、UI Prefab 和音频均经 Bundle 加载器读取。ARPG 音频放在
+`assets/bundles/arpg-common/audios`，其路径相对于 Bundle 根目录。
+
 当前版本是可运行的 ARPG Roguelike 垂直切片，不是通用框架终版。本轮设计符合性审计项已关闭；微信开发者工具、真机性能和发布验收仍待人工补齐。
 
 Match3、DIY 和 Place 是后续外围玩法，不在首版验收链路中。后续接入时应通过 Bundle 和配置扩展点实现，不提前创建空壳系统。
