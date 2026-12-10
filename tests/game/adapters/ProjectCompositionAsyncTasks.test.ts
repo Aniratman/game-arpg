@@ -66,7 +66,7 @@ describe('ProjectComposition async tasks', () => {
         const partial = { bundle: new AssetManager.Bundle(), dispose: vi.fn() };
         const first = { bundle: new AssetManager.Bundle(), dispose: vi.fn() };
         const second = { bundle: new AssetManager.Bundle(), dispose: vi.fn() };
-        vi.spyOn(composition.bundles, 'acquire')
+        vi.spyOn(composition.bundleLoader, 'acquire')
             .mockResolvedValueOnce(succeed(partial))
             .mockResolvedValueOnce(fail(new DomainError('bundle missing')))
             .mockResolvedValueOnce(succeed(first))
@@ -87,7 +87,7 @@ describe('ProjectComposition async tasks', () => {
     it('shares in-flight and completed run preloads', async () => {
         const composition = new ProjectComposition(new Node());
         const acquire = vi
-            .spyOn(composition.bundles, 'acquire')
+            .spyOn(composition.bundleLoader, 'acquire')
             .mockImplementation(async () =>
                 succeed({ bundle: new AssetManager.Bundle(), dispose: vi.fn() }),
             );
@@ -105,7 +105,7 @@ describe('ProjectComposition async tasks', () => {
         const composition = new ProjectComposition(new Node());
         const late = { bundle: new AssetManager.Bundle(), dispose: vi.fn() };
         let finishAcquire: () => void = () => undefined;
-        vi.spyOn(composition.bundles, 'acquire').mockImplementation(
+        vi.spyOn(composition.bundleLoader, 'acquire').mockImplementation(
             () =>
                 new Promise((resolve) => {
                     finishAcquire = () => resolve(succeed(late));

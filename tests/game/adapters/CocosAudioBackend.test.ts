@@ -248,4 +248,29 @@ describe('CocosAudioBackend', () => {
         backend.resumeAll();
         expect(engine.sources[0]?.play).toHaveBeenCalledOnce();
     });
+
+    it('frees the reserved slot when playback setup throws before delivery', async () => {
+        const backend = new CocosAudioBackend(
+            new Node(),
+            new CocosBundleLoader(),
+            'arpg-common',
+            'audio',
+            1,
+        );
+        const playback = backend.play('first', 0.5);
+        await vi.waitFor(() => expect(engine.requests.has('audio/first')).toBe(true));
+        const play = engine.sources[0]?.play as unknown as {
+            mockImplementationOnce: (implementation: () => void) => void;
+        };
+        play.mockImplementationOnce(() => {
+            throw new Error('audio failed');
+        });
+        await finishClipLoad('first');
+
+        await expect(playback).rejects.toThrow('audio failed');
+        const retried = backend.play('second', 0.5);
+        await finishClipLoad('second');
+        await expect(retried).resolves.toMatchObject({ ok: true });
+        backend.dispose();
+    });
 });

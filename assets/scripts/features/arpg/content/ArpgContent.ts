@@ -102,15 +102,15 @@ interface LoadedArpgTables {
 }
 
 export class ArpgContentLoader {
-    public constructor(private readonly bundles: CocosBundleLoader) {}
+    public constructor(private readonly bundleLoader: CocosBundleLoader) {}
 
     public async load(): Promise<OperationResult<ArpgContent>> {
-        const common = await this.bundles.acquire('config-common');
+        const common = await this.bundleLoader.acquire('config-common');
         if (!common.ok) {
             return common;
         }
         try {
-            const arpg = await this.bundles.acquire('config-arpg');
+            const arpg = await this.bundleLoader.acquire('config-arpg');
             if (!arpg.ok) {
                 return arpg;
             }
@@ -262,7 +262,7 @@ export class ArpgContentLoader {
     }
 
     private async loadJson<T>(bundle: AssetManager.Bundle, path: string): Promise<T> {
-        const result = await this.bundles.loadAsset(bundle, path, JsonAsset);
+        const result = await this.bundleLoader.loadAsset(bundle, path, JsonAsset);
         if (!result.ok) {
             throw result.error;
         }

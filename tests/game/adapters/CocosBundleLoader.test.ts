@@ -66,6 +66,10 @@ function finishBundleLoad(bundle: TestBundle): void {
     }
 }
 
+function createPrefab(): { addRef: () => void; decRef: () => void } {
+    return { addRef: vi.fn(), decRef: vi.fn() };
+}
+
 const route = { key: 'settings', bundle: 'ui', prefab: 'Settings', allowDuplicate: false };
 
 beforeEach(() => {
@@ -76,23 +80,27 @@ beforeEach(() => {
 });
 
 describe('CocosBundleLoader', () => {
-    it('shares an in-flight load and releases the bundle after the final loader releases it', async () => {
+    it('shares an in-flight acquire and releases the bundle after the final lease', async () => {
         const first = new CocosBundleLoader();
         const second = new CocosBundleLoader();
-        const firstLoad = first.load('ui');
-        const secondLoad = second.load('ui');
+        const firstLoad = first.acquire('ui');
+        const secondLoad = second.acquire('ui');
         const requestCount = engine.bundleRequests.length;
         const bundle = createBundle('ui');
         finishBundleLoad(bundle);
 
-        await expect(firstLoad).resolves.toEqual({ ok: true, value: bundle });
-        await expect(secondLoad).resolves.toEqual({ ok: true, value: bundle });
-        first.release('ui', true);
-        first.release('ui');
+        const firstResult = await firstLoad;
+        const secondResult = await secondLoad;
+        if (!firstResult.ok || !secondResult.ok) {
+            throw new Error('Expected both acquisitions to succeed');
+        }
+        expect(firstResult.value.bundle).toBe(bundle);
+        expect(secondResult.value.bundle).toBe(bundle);
+        firstResult.value.dispose();
         expect(engine.bundles.get('ui')).toBe(bundle);
         expect(bundle.releaseAll).not.toHaveBeenCalled();
 
-        second.release('ui');
+        secondResult.value.dispose();
         expect(bundle.releaseAll).toHaveBeenCalledOnce();
         expect(engine.bundles.has('ui')).toBe(false);
         expect(requestCount).toBe(1);
@@ -100,20 +108,21 @@ describe('CocosBundleLoader', () => {
 
     it('does not remove unowned or preloaded bundles', async () => {
         const bundle = createBundle('ui');
-        const loader = new CocosBundleLoader();
-        loader.release('ui', true);
-        expect(engine.bundles.get('ui')).toBe(bundle);
+        const bundleLoader = new CocosBundleLoader();
+        const acquired = await bundleLoader.acquire('ui');
+        if (!acquired.ok) {
+            throw acquired.error;
+        }
 
-        await expect(loader.load('ui')).resolves.toEqual({ ok: true, value: bundle });
-        loader.release('ui');
+        acquired.value.dispose();
         expect(engine.bundles.get('ui')).toBe(bundle);
         expect(bundle.releaseAll).not.toHaveBeenCalled();
     });
 
-    it('lets a caller release its lease twice without taking another lease', async () => {
-        const loader = new CocosBundleLoader();
-        const firstLoad = loader.acquire('ui');
-        const secondLoad = loader.acquire('ui');
+    it('lets a caller dispose its lease twice without releasing another lease', async () => {
+        const bundleLoader = new CocosBundleLoader();
+        const firstLoad = bundleLoader.acquire('ui');
+        const secondLoad = bundleLoader.acquire('ui');
         const bundle = createBundle('ui');
         finishBundleLoad(bundle);
         const first = await firstLoad;
@@ -124,7 +133,6 @@ describe('CocosBundleLoader', () => {
 
         first.value.dispose();
         first.value.dispose();
-        loader.release('ui', true);
         expect(engine.bundles.get('ui')).toBe(second.value.bundle);
 
         second.value.dispose();
@@ -133,10 +141,10 @@ describe('CocosBundleLoader', () => {
     });
 
     it('retries a bundle load after the shared attempt fails', async () => {
-        const loader = new CocosBundleLoader();
-        const first = loader.load('ui');
-        const second = new CocosBundleLoader().load('ui');
-        const requestCount = engine.bundleRequests.length;
+        const bundleLoader = new CocosBundleLoader();
+        const first = bundleLoader.acquire('ui');
+        const second = new CocosBundleLoader().acquire('ui');
+        expect(engine.bundleRequests).toHaveLength(1);
         for (const callback of engine.bundleRequests.splice(0)) {
             callback(new Error('network error'));
         }
@@ -149,18 +157,22 @@ describe('CocosBundleLoader', () => {
             error: { code: 'bundle-load-error' },
         });
 
-        const retried = loader.load('ui');
+        const retried = bundleLoader.acquire('ui');
         expect(engine.bundleRequests).toHaveLength(1);
         const bundle = createBundle('ui');
         finishBundleLoad(bundle);
-        await expect(retried).resolves.toMatchObject({ ok: true, value: bundle });
-        loader.release('ui');
-        expect(requestCount).toBe(1);
+        const retriedResult = await retried;
+        if (!retriedResult.ok) {
+            throw retriedResult.error;
+        }
+        expect(retriedResult.value.bundle).toBe(bundle);
+        retriedResult.value.dispose();
+        expect(engine.bundles.has('ui')).toBe(false);
     });
 
     it('retains a cached bundle before its last existing lease can be disposed', async () => {
-        const loader = new CocosBundleLoader();
-        const opening = loader.acquire('ui');
+        const bundleLoader = new CocosBundleLoader();
+        const opening = bundleLoader.acquire('ui');
         const bundle = createBundle('ui');
         finishBundleLoad(bundle);
         const first = await opening;
@@ -168,7 +180,7 @@ describe('CocosBundleLoader', () => {
             throw first.error;
         }
 
-        const acquiring = loader.acquire('ui');
+        const acquiring = bundleLoader.acquire('ui');
         first.value.dispose();
         expect(engine.bundles.get('ui')).toBe(bundle);
         expect(engine.bundleRequests).toHaveLength(0);
@@ -181,9 +193,9 @@ describe('CocosBundleLoader', () => {
     });
 
     it('rejects distinct sources that would alias the same engine bundle', async () => {
-        const loader = new CocosBundleLoader();
-        const opening = loader.acquire('https://one.example/ui');
-        const conflict = loader.acquire('https://two.example/ui');
+        const bundleLoader = new CocosBundleLoader();
+        const opening = bundleLoader.acquire('https://one.example/ui');
+        const conflict = bundleLoader.acquire('https://two.example/ui');
         const bundle = createBundle('ui');
         finishBundleLoad(bundle);
         await expect(conflict).resolves.toMatchObject({
@@ -194,7 +206,7 @@ describe('CocosBundleLoader', () => {
         if (!first.ok) {
             throw first.error;
         }
-        await expect(loader.acquire('ui')).resolves.toMatchObject({
+        await expect(bundleLoader.acquire('ui')).resolves.toMatchObject({
             ok: false,
             error: { code: 'bundle-source-conflict' },
         });
@@ -202,13 +214,15 @@ describe('CocosBundleLoader', () => {
     });
 
     it('shares matching versioned requests and refuses an incompatible version', async () => {
-        const loader = new CocosBundleLoader();
-        const first = loader.acquire('https://assets.example/ui', 'old');
-        const same = loader.acquire('https://assets.example/ui', 'old');
+        const bundleLoader = new CocosBundleLoader();
+        const first = bundleLoader.acquire('https://assets.example/ui', 'old');
+        const same = bundleLoader.acquire('https://assets.example/ui', 'old');
         expect(engine.bundleRequests).toHaveLength(1);
         const bundle = createBundle('ui');
         finishBundleLoad(bundle);
-        await expect(loader.acquire('https://assets.example/ui', 'new')).resolves.toMatchObject({
+        await expect(
+            bundleLoader.acquire('https://assets.example/ui', 'new'),
+        ).resolves.toMatchObject({
             ok: false,
             error: { code: 'bundle-source-conflict' },
         });
@@ -223,15 +237,15 @@ describe('CocosBundleLoader', () => {
     });
 
     it('preserves the original acquisition while later callers briefly lease the loaded bundle', async () => {
-        const loader = new CocosBundleLoader();
-        const firstLoad = loader.acquire('ui');
+        const bundleLoader = new CocosBundleLoader();
+        const firstLoad = bundleLoader.acquire('ui');
         const bundle = createBundle('ui');
         finishBundleLoad(bundle);
 
         const observations: Array<TestBundle | undefined> = [];
         const laterLoads: Promise<void>[] = [];
         for (let attempt = 0; attempt < 8; attempt += 1) {
-            const laterLoad = loader.acquire('ui').then((result) => {
+            const laterLoad = bundleLoader.acquire('ui').then((result) => {
                 if (!result.ok) {
                     throw result.error;
                 }
@@ -263,7 +277,7 @@ describe('CocosUiPresenter', () => {
         await vi.waitFor(() => expect(engine.prefabRequests.length).toBeGreaterThanOrEqual(1));
         const requests = engine.prefabRequests.splice(0);
         for (const callback of requests) {
-            callback(null, {});
+            callback(null, createPrefab());
         }
 
         const results = await Promise.all([first, second]);
@@ -273,7 +287,7 @@ describe('CocosUiPresenter', () => {
         presenter.dispose();
         other.dispose();
     });
-    it('gives duplicate navigation entries independent nodes and bundle leases', async () => {
+    it('gives duplicate navigation entries independent nodes while sharing one prefab load', async () => {
         const reusableRoute = { ...route, allowDuplicate: true };
         const presenter = new CocosUiPresenter(new Node(), new CocosBundleLoader());
         const initialized: unknown[] = [];
@@ -286,13 +300,13 @@ describe('CocosUiPresenter', () => {
         const bundle = createBundle('ui');
         finishBundleLoad(bundle);
         await vi.waitFor(() => expect(engine.prefabRequests).toHaveLength(1));
-        engine.prefabRequests.shift()?.(null, {});
+        engine.prefabRequests.shift()?.(null, createPrefab());
         await expect(first).resolves.toMatchObject({ ok: true });
 
         const second = navigation.openModal(route.key, { id: 'second' });
-        await vi.waitFor(() => expect(engine.prefabRequests).toHaveLength(1));
-        engine.prefabRequests.shift()?.(null, {});
         await expect(second).resolves.toMatchObject({ ok: true });
+        expect(engine.prefabRequests).toHaveLength(0);
+        expect(engine.instantiate).toHaveBeenCalledTimes(2);
         expect(initialized).toEqual(['first', 'second']);
 
         const firstNode = engine.instantiate.mock.results[0]?.value;
@@ -327,7 +341,7 @@ describe('CocosUiPresenter', () => {
         const bundle = createBundle('ui');
         finishBundleLoad(bundle);
         await vi.waitFor(() => expect(engine.prefabRequests).toHaveLength(1));
-        engine.prefabRequests.shift()?.(null, {});
+        engine.prefabRequests.shift()?.(null, createPrefab());
 
         await expect(showing).resolves.toMatchObject({ ok: true });
         await presenter.hideScreen(route);
@@ -344,7 +358,7 @@ describe('CocosUiPresenter', () => {
         const showing = presenter.showScreen(route, {});
         finishBundleLoad(createBundle('ui'));
         await vi.waitFor(() => expect(engine.prefabRequests).toHaveLength(1));
-        engine.prefabRequests.shift()?.(null, {});
+        engine.prefabRequests.shift()?.(null, createPrefab());
         await expect(showing).resolves.toMatchObject({ ok: true });
         await presenter.hideScreen(route);
 
@@ -364,10 +378,32 @@ describe('CocosUiPresenter', () => {
         finishBundleLoad(bundle);
         await vi.waitFor(() => expect(engine.prefabRequests).toHaveLength(1));
         presenter.dispose();
-        engine.prefabRequests.shift()?.(null, {});
+        engine.prefabRequests.shift()?.(null, createPrefab());
 
         await expect(showing).resolves.toMatchObject({ ok: false });
         expect(engine.instantiate).not.toHaveBeenCalled();
         expect(engine.bundles.has('ui')).toBe(false);
+    });
+
+    it('does not attach a screen when the initializer disposes the presenter', async () => {
+        const layer = new Node();
+        const addChild = vi.spyOn(layer, 'addChild');
+        const presenter = new CocosUiPresenter(layer, new CocosBundleLoader());
+        let initializedNode: Node | undefined;
+        presenter.setScreenInitializer((_route, node) => {
+            initializedNode = node;
+            presenter.dispose();
+        });
+        const showing = presenter.showScreen(route, {});
+        finishBundleLoad(createBundle('ui'));
+        await vi.waitFor(() => expect(engine.prefabRequests).toHaveLength(1));
+        engine.prefabRequests.shift()?.(null, createPrefab());
+
+        await expect(showing).resolves.toMatchObject({
+            ok: false,
+            error: { code: 'ui-show-cancelled' },
+        });
+        expect(addChild).not.toHaveBeenCalled();
+        expect(initializedNode?.destroy).toHaveBeenCalledTimes(1);
     });
 });

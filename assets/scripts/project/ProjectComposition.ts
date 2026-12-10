@@ -19,6 +19,7 @@ import {
 import { AppLifecycleService } from '@framework/app-lifecycle';
 import { AudioService } from '@framework/audio';
 import {
+    CocosAssetScope,
     CocosAudioBackend,
     CocosBundleLoader,
     CocosInputSource,
@@ -94,7 +95,8 @@ export class ProjectComposition {
         codec: new AssetSaveCodec(),
         migrate: (value) => value,
     });
-    public readonly bundles = new CocosBundleLoader();
+    public readonly bundleLoader = new CocosBundleLoader();
+    public readonly assetScope: CocosAssetScope;
     public readonly input = new InputService();
     public readonly appLifecycle = new AppLifecycleService();
     public readonly settings: SettingsService;
@@ -125,9 +127,10 @@ export class ProjectComposition {
             this.settingsRegistry,
             new CocosSettingsPersistence(this.storage, 'arpg:settings'),
         );
-        this.audioBackend = new CocosAudioBackend(root, this.bundles, 'arpg-common', 'audios');
+        this.audioBackend = new CocosAudioBackend(root, this.bundleLoader, 'arpg-common', 'audios');
+        this.assetScope = new CocosAssetScope(this.bundleLoader);
         this.audio = new AudioService(this.audioBackend);
-        this.uiPresenter = new CocosUiPresenter(root, this.bundles);
+        this.uiPresenter = new CocosUiPresenter(root, this.bundleLoader);
         this.navigation = new NavigationService(new Map(ArpgUiRoutes), this.uiPresenter);
         this.inputSource = new CocosInputSource(this.input, ARPG_INPUT_BINDINGS);
         this.nodePool = new CocosNodePool(root, 512);
@@ -219,7 +222,7 @@ export class ProjectComposition {
                 if (entry.phase !== phase) {
                     continue;
                 }
-                const result = await this.bundles.acquire(entry.name);
+                const result = await this.bundleLoader.acquire(entry.name);
                 if (!result.ok) {
                     return result;
                 }
@@ -262,6 +265,7 @@ export class ProjectComposition {
         this.inputListener?.dispose();
         this.inputListener = null;
         this.uiPresenter.dispose();
+        this.assetScope.dispose();
         this.nodePool.clear();
         this.scheduler.clear();
         this.started = false;
