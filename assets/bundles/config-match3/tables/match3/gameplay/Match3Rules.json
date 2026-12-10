@@ -1,0 +1,10 @@
+[
+    {
+        "id": "default",
+        "columns": 7,
+        "rows": 7,
+        "colors": 5,
+        "moves": 12,
+        "pointsPerTile": 10
+    }
+]

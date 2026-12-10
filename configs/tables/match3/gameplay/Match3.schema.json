@@ -1,0 +1,13 @@
+{
+    "tables": {
+        "match3.gameplay.Match3Rules": {
+            "fields": {
+                "columns": { "integer": true, "min": 3, "max": 10 },
+                "rows": { "integer": true, "min": 3, "max": 10 },
+                "colors": { "integer": true, "min": 3, "max": 6 },
+                "moves": { "integer": true, "min": 1, "max": 100 },
+                "pointsPerTile": { "integer": true, "min": 1, "max": 1000 }
+            }
+        }
+    }
+}

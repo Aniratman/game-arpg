@@ -1,0 +1,263 @@
+[
+    {
+        "id": "currency.gem",
+        "assetCode": "0x12280002",
+        "domain": 2,
+        "kind": 10,
+        "displayName": "Gem",
+        "containerId": "container.currency",
+        "stackLimit": 999999
+    },
+    {
+        "id": "currency.gold",
+        "assetCode": "0x12280001",
+        "domain": 2,
+        "kind": 10,
+        "displayName": "Gold",
+        "containerId": "container.currency",
+        "stackLimit": 9999999
+    },
+    {
+        "id": "equipment.ember-robe",
+        "assetCode": "0x11100006",
+        "domain": 1,
+        "kind": 4,
+        "displayName": "Ember Robe",
+        "containerId": "container.equipment",
+        "stackLimit": 1
+    },
+    {
+        "id": "equipment.iron-gauntlets",
+        "assetCode": "0x11100008",
+        "domain": 1,
+        "kind": 4,
+        "displayName": "Iron Gauntlets",
+        "containerId": "container.equipment",
+        "stackLimit": 1
+    },
+    {
+        "id": "equipment.iron-greaves",
+        "assetCode": "0x1110000a",
+        "domain": 1,
+        "kind": 4,
+        "displayName": "Iron Greaves",
+        "containerId": "container.equipment",
+        "stackLimit": 1
+    },
+    {
+        "id": "equipment.iron-helm",
+        "assetCode": "0x11100002",
+        "domain": 1,
+        "kind": 4,
+        "displayName": "Iron Helm",
+        "containerId": "container.equipment",
+        "stackLimit": 1
+    },
+    {
+        "id": "equipment.iron-mail",
+        "assetCode": "0x11100005",
+        "domain": 1,
+        "kind": 4,
+        "displayName": "Iron Mail",
+        "containerId": "container.equipment",
+        "stackLimit": 1
+    },
+    {
+        "id": "equipment.leather-armor",
+        "assetCode": "0x11100004",
+        "domain": 1,
+        "kind": 4,
+        "displayName": "Leather Armor",
+        "containerId": "container.equipment",
+        "stackLimit": 1
+    },
+    {
+        "id": "equipment.leather-gloves",
+        "assetCode": "0x11100007",
+        "domain": 1,
+        "kind": 4,
+        "displayName": "Leather Gloves",
+        "containerId": "container.equipment",
+        "stackLimit": 1
+    },
+    {
+        "id": "equipment.leather-helm",
+        "assetCode": "0x11100001",
+        "domain": 1,
+        "kind": 4,
+        "displayName": "Leather Helm",
+        "containerId": "container.equipment",
+        "stackLimit": 1
+    },
+    {
+        "id": "equipment.ranger-hood",
+        "assetCode": "0x11100003",
+        "domain": 1,
+        "kind": 4,
+        "displayName": "Ranger Hood",
+        "containerId": "container.equipment",
+        "stackLimit": 1
+    },
+    {
+        "id": "equipment.swift-boots",
+        "assetCode": "0x11100009",
+        "domain": 1,
+        "kind": 4,
+        "displayName": "Swift Boots",
+        "containerId": "container.equipment",
+        "stackLimit": 1
+    },
+    {
+        "id": "equipment.warden-seal",
+        "assetCode": "0x1110000c",
+        "domain": 1,
+        "kind": 4,
+        "displayName": "Warden Seal",
+        "containerId": "container.equipment",
+        "stackLimit": 1
+    },
+    {
+        "id": "equipment.wolf-pendant",
+        "assetCode": "0x1110000b",
+        "domain": 1,
+        "kind": 4,
+        "displayName": "Wolf Pendant",
+        "containerId": "container.equipment",
+        "stackLimit": 1
+    },
+    {
+        "id": "relic.burning-step",
+        "assetCode": "0x13080005",
+        "domain": 3,
+        "kind": 2,
+        "displayName": "Burning Step",
+        "containerId": "container.backpack",
+        "stackLimit": 99
+    },
+    {
+        "id": "relic.clear-mind",
+        "assetCode": "0x13080008",
+        "domain": 3,
+        "kind": 2,
+        "displayName": "Clear Mind",
+        "containerId": "container.backpack",
+        "stackLimit": 99
+    },
+    {
+        "id": "relic.frost-charm",
+        "assetCode": "0x13080006",
+        "domain": 3,
+        "kind": 2,
+        "displayName": "Frost Charm",
+        "containerId": "container.backpack",
+        "stackLimit": 99
+    },
+    {
+        "id": "relic.glass-edge",
+        "assetCode": "0x13080001",
+        "domain": 3,
+        "kind": 2,
+        "displayName": "Glass Edge",
+        "containerId": "container.backpack",
+        "stackLimit": 99
+    },
+    {
+        "id": "relic.greedy-coin",
+        "assetCode": "0x1308000b",
+        "domain": 3,
+        "kind": 2,
+        "displayName": "Greedy Coin",
+        "containerId": "container.backpack",
+        "stackLimit": 99
+    },
+    {
+        "id": "relic.hunter-mark",
+        "assetCode": "0x13080007",
+        "domain": 3,
+        "kind": 2,
+        "displayName": "Hunter Mark",
+        "containerId": "container.backpack",
+        "stackLimit": 99
+    },
+    {
+        "id": "relic.iron-heart",
+        "assetCode": "0x13080002",
+        "domain": 3,
+        "kind": 2,
+        "displayName": "Iron Heart",
+        "containerId": "container.backpack",
+        "stackLimit": 99
+    },
+    {
+        "id": "relic.quick-cast",
+        "assetCode": "0x13080003",
+        "domain": 3,
+        "kind": 2,
+        "displayName": "Quick Cast",
+        "containerId": "container.backpack",
+        "stackLimit": 99
+    },
+    {
+        "id": "relic.second-wind",
+        "assetCode": "0x1308000c",
+        "domain": 3,
+        "kind": 2,
+        "displayName": "Second Wind",
+        "containerId": "container.backpack",
+        "stackLimit": 99
+    },
+    {
+        "id": "relic.sharpened-soul",
+        "assetCode": "0x13080009",
+        "domain": 3,
+        "kind": 2,
+        "displayName": "Sharpened Soul",
+        "containerId": "container.backpack",
+        "stackLimit": 99
+    },
+    {
+        "id": "relic.stone-skin",
+        "assetCode": "0x1308000a",
+        "domain": 3,
+        "kind": 2,
+        "displayName": "Stone Skin",
+        "containerId": "container.backpack",
+        "stackLimit": 99
+    },
+    {
+        "id": "relic.vampire-fang",
+        "assetCode": "0x13080004",
+        "domain": 3,
+        "kind": 2,
+        "displayName": "Vampire Fang",
+        "containerId": "container.backpack",
+        "stackLimit": 99
+    },
+    {
+        "id": "weapon.bow.short",
+        "assetCode": "0x110c0002",
+        "domain": 1,
+        "kind": 3,
+        "displayName": "Short Bow",
+        "containerId": "container.equipment",
+        "stackLimit": 1
+    },
+    {
+        "id": "weapon.staff.ember",
+        "assetCode": "0x110c0003",
+        "domain": 1,
+        "kind": 3,
+        "displayName": "Ember Staff",
+        "containerId": "container.equipment",
+        "stackLimit": 1
+    },
+    {
+        "id": "weapon.sword.iron",
+        "assetCode": "0x110c0001",
+        "domain": 1,
+        "kind": 3,
+        "displayName": "Iron Sword",
+        "containerId": "container.equipment",
+        "stackLimit": 1
+    }
+]

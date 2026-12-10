@@ -1,0 +1,20 @@
+[
+    {
+        "id": "policy.currency",
+        "allowStacking": true,
+        "allowNegative": false,
+        "allowInstance": false
+    },
+    {
+        "id": "policy.stackable",
+        "allowStacking": true,
+        "allowNegative": false,
+        "allowInstance": false
+    },
+    {
+        "id": "policy.unique",
+        "allowStacking": false,
+        "allowNegative": false,
+        "allowInstance": true
+    }
+]

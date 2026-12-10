@@ -1,0 +1,16 @@
+[
+    {
+        "cueId": "sfx_chest_open_common",
+        "bundle": "example-audio",
+        "path": "sfx_chest_open_common",
+        "maxConcurrent": 1,
+        "volumeGroup": "sfx"
+    },
+    {
+        "cueId": "sfx_arpg_battle_start",
+        "bundle": "example-audio",
+        "path": "sfx_arpg_battle_start",
+        "maxConcurrent": 1,
+        "volumeGroup": "sfx"
+    }
+]

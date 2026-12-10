@@ -1,0 +1,29 @@
+[
+    {
+        "id": "objective.clear-floor-1",
+        "questId": "quest.clear-floor-1",
+        "event": "dungeon:floor-cleared",
+        "target": "floor-1",
+        "count": 1,
+        "hidden": false,
+        "order": 1
+    },
+    {
+        "id": "objective.defeat-warden",
+        "questId": "quest.defeat-warden",
+        "event": "enemy:defeated",
+        "target": "enemy.dungeon-warden",
+        "count": 1,
+        "hidden": false,
+        "order": 2
+    },
+    {
+        "id": "objective.equip-item",
+        "questId": "quest.equip-item",
+        "event": "equipment:equipped",
+        "target": "",
+        "count": 1,
+        "hidden": false,
+        "order": 3
+    }
+]

@@ -1,0 +1,110 @@
+[
+    {
+        "id": "relic.burning-step",
+        "name": "Burning Step",
+        "description": "Dash leaves a short trail of fire.",
+        "effectType": "dash-burn",
+        "value": 8,
+        "rarity": "rare",
+        "assetCode": "0x13080005"
+    },
+    {
+        "id": "relic.clear-mind",
+        "name": "Clear Mind",
+        "description": "Start each floor with full energy.",
+        "effectType": "energy",
+        "value": 30,
+        "rarity": "common",
+        "assetCode": "0x13080008"
+    },
+    {
+        "id": "relic.frost-charm",
+        "name": "Frost Charm",
+        "description": "Attacks can slow enemies.",
+        "effectType": "slow",
+        "value": 0.2,
+        "rarity": "rare",
+        "assetCode": "0x13080006"
+    },
+    {
+        "id": "relic.glass-edge",
+        "name": "Glass Edge",
+        "description": "Damage rises while health is low.",
+        "effectType": "damage",
+        "value": 0.18,
+        "rarity": "rare",
+        "assetCode": "0x13080001"
+    },
+    {
+        "id": "relic.greedy-coin",
+        "name": "Greedy Coin",
+        "description": "Increase gold rewards.",
+        "effectType": "gold",
+        "value": 0.2,
+        "rarity": "common",
+        "assetCode": "0x1308000b"
+    },
+    {
+        "id": "relic.hunter-mark",
+        "name": "Hunter Mark",
+        "description": "Deal more damage to distant enemies.",
+        "effectType": "range-damage",
+        "value": 0.15,
+        "rarity": "common",
+        "assetCode": "0x13080007"
+    },
+    {
+        "id": "relic.iron-heart",
+        "name": "Iron Heart",
+        "description": "Gain maximum health.",
+        "effectType": "max-health",
+        "value": 18,
+        "rarity": "common",
+        "assetCode": "0x13080002"
+    },
+    {
+        "id": "relic.quick-cast",
+        "name": "Quick Cast",
+        "description": "Reduce skill cooldowns.",
+        "effectType": "cooldown",
+        "value": 0.12,
+        "rarity": "rare",
+        "assetCode": "0x13080003"
+    },
+    {
+        "id": "relic.second-wind",
+        "name": "Second Wind",
+        "description": "Survive one fatal hit per floor.",
+        "effectType": "revive",
+        "value": 1,
+        "rarity": "legendary",
+        "assetCode": "0x1308000c"
+    },
+    {
+        "id": "relic.sharpened-soul",
+        "name": "Sharpened Soul",
+        "description": "Increase critical multiplier.",
+        "effectType": "critical",
+        "value": 0.25,
+        "rarity": "epic",
+        "assetCode": "0x13080009"
+    },
+    {
+        "id": "relic.stone-skin",
+        "name": "Stone Skin",
+        "description": "Reduce incoming damage.",
+        "effectType": "defense",
+        "value": 0.1,
+        "rarity": "rare",
+        "assetCode": "0x1308000a"
+    },
+    {
+        "id": "relic.vampire-fang",
+        "name": "Vampire Fang",
+        "description": "Recover health on critical hits.",
+        "effectType": "lifesteal",
+        "value": 0.05,
+        "rarity": "epic",
+        "assetCode": "0x13080004"
+    }
+]

@@ -1,0 +1,12 @@
+[
+    {
+        "id": "en-US",
+        "displayName": "English",
+        "fallback": "zh-CN"
+    },
+    {
+        "id": "zh-CN",
+        "displayName": "简体中文",
+        "fallback": ""
+    }
+]

@@ -1,0 +1,23 @@
+{
+    "imports": {
+        "@framework/kernel": "./assets/scripts/framework/kernel/index.ts",
+        "@framework/public": "./assets/scripts/framework/public/index.ts",
+        "@framework/cocos": "./assets/scripts/framework/adapters/cocos/index.ts",
+        "@framework/platform": "./assets/scripts/framework/adapters/platform/index.ts",
+        "@framework/web": "./assets/scripts/framework/adapters/platform/web/index.ts",
+        "@framework/bytedance": "./assets/scripts/framework/adapters/platform/bytedance/index.ts",
+        "@framework/wechat": "./assets/scripts/framework/adapters/platform/wechat/index.ts",
+        "@framework/app-lifecycle": "./assets/scripts/framework/modules/app-lifecycle/index.ts",
+        "@framework/audio": "./assets/scripts/framework/modules/audio/index.ts",
+        "@framework/guide": "./assets/scripts/framework/modules/guide/index.ts",
+        "@framework/input": "./assets/scripts/framework/modules/input/index.ts",
+        "@framework/localization": "./assets/scripts/framework/modules/localization/index.ts",
+        "@framework/quest": "./assets/scripts/framework/modules/quest/index.ts",
+        "@framework/reddot": "./assets/scripts/framework/modules/reddot/index.ts",
+        "@framework/reward": "./assets/scripts/framework/modules/reward/index.ts",
+        "@framework/rules": "./assets/scripts/framework/modules/rules/index.ts",
+        "@framework/settings": "./assets/scripts/framework/modules/settings/index.ts",
+        "@framework/ui-flow": "./assets/scripts/framework/modules/ui-flow/index.ts",
+        "@framework/user-asset": "./assets/scripts/framework/modules/user-asset/index.ts"
+    }
+}

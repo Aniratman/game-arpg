@@ -1,0 +1,86 @@
+[
+    {
+        "id": "enemy.bat",
+        "name": "Cave Bat",
+        "maxHealth": 55,
+        "attack": 7,
+        "defense": 0,
+        "speed": 130,
+        "attackRange": 1,
+        "attackInterval": 0.9,
+        "aiProfile": "swarm",
+        "lootTableId": "loot.bat"
+    },
+    {
+        "id": "enemy.dungeon-warden",
+        "name": "Dungeon Warden",
+        "maxHealth": 720,
+        "attack": 28,
+        "defense": 18,
+        "speed": 62,
+        "attackRange": 2.2,
+        "attackInterval": 1.2,
+        "aiProfile": "boss",
+        "lootTableId": "loot.dungeon-warden"
+    },
+    {
+        "id": "enemy.mage-orb",
+        "name": "Mage Orb",
+        "maxHealth": 85,
+        "attack": 16,
+        "defense": 3,
+        "speed": 60,
+        "attackRange": 5.5,
+        "attackInterval": 2.2,
+        "aiProfile": "ranged",
+        "lootTableId": "loot.mage-orb"
+    },
+    {
+        "id": "enemy.shield-guard",
+        "name": "Shield Guard",
+        "maxHealth": 180,
+        "attack": 18,
+        "defense": 14,
+        "speed": 55,
+        "attackRange": 1.5,
+        "attackInterval": 1.6,
+        "aiProfile": "guard",
+        "lootTableId": "loot.shield-guard"
+    },
+    {
+        "id": "enemy.skeleton-archer",
+        "name": "Skeleton Archer",
+        "maxHealth": 90,
+        "attack": 12,
+        "defense": 2,
+        "speed": 75,
+        "attackRange": 4.5,
+        "attackInterval": 1.7,
+        "aiProfile": "ranged",
+        "lootTableId": "loot.skeleton-archer"
+    },
+    {
+        "id": "enemy.skeleton-warrior",
+        "name": "Skeleton Warrior",
+        "maxHealth": 120,
+        "attack": 14,
+        "defense": 5,
+        "speed": 85,
+        "attackRange": 1.4,
+        "attackInterval": 1.1,
+        "aiProfile": "melee",
+        "lootTableId": "loot.skeleton-warrior"
+    },
+    {
+        "id": "enemy.slime",
+        "name": "Green Slime",
+        "maxHealth": 70,
+        "attack": 8,
+        "defense": 0,
+        "speed": 70,
+        "attackRange": 1.2,
+        "attackInterval": 1.4,
+        "aiProfile": "melee",
+        "lootTableId": "loot.slime"
+    }
+]

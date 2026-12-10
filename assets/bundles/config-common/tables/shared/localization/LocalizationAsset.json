@@ -1,0 +1,14 @@
+[
+    {
+        "id": "loc.asset.title",
+        "locale": "zh-CN",
+        "key": "ui.title",
+        "assetCode": "0x12280010"
+    },
+    {
+        "id": "loc.asset.title.en",
+        "locale": "en-US",
+        "key": "ui.title",
+        "assetCode": "0x12280011"
+    }
+]

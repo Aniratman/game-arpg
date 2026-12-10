@@ -1,0 +1,41 @@
+{
+    "version": 1,
+    "tables": [
+        {
+            "tableKey": "shared.asset.AssetContainer",
+            "hash": "46a4490097ab2a4f6cd13bf7a4428c6ca160fa35dd3f58a5a3a5d07524bf5ae8"
+        },
+        {
+            "tableKey": "shared.asset.AssetDefinition",
+            "hash": "47f13812a18f1015edd7395c84343b692077ec9d0606b302d27548e061c1fd9a"
+        },
+        {
+            "tableKey": "shared.asset.AssetPolicy",
+            "hash": "e436ec13dfbbe559e82c568bad50a38a8c63d155469b493bcc7956d1fd17942a"
+        },
+        {
+            "tableKey": "shared.config.System",
+            "hash": "5eaf9d33f6c9ae8dcdb258defb9cf78df725159440f838e24d7972b44608dc4c"
+        },
+        {
+            "tableKey": "shared.localization.Locale",
+            "hash": "e382af388c364574cdcd61db682849f5b1387fd20149f8d6834c2a506bc0ea2e"
+        },
+        {
+            "tableKey": "shared.localization.LocalizationAsset",
+            "hash": "72842a575104ae1989f1b698aace6bf6bd1bf76eeebefe73e26ff89fa20b2a52"
+        },
+        {
+            "tableKey": "shared.localization.LocalizationEntry",
+            "hash": "13e786190cd3768901bb0ca22948bced44113bb39285b63cfe1ecde077c6f5a3"
+        },
+        {
+            "tableKey": "shared.rules.Condition",
+            "hash": "b64c5b87ed4ce5611ec440fabf25990dd88d85477b614cc41cbe8359fa9d2de9"
+        },
+        {
+            "tableKey": "shared.settings.SettingDefinition",
+            "hash": "edd622ac0cda66ed30506a50bfad590565026787319646856c233751893f6f66"
+        }
+    ]
+}

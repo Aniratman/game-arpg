@@ -1,0 +1,32 @@
+[
+    {
+        "key": "MainMenu",
+        "bundle": "arpg-ui",
+        "prefab": "prefabs/screens/MainMenu",
+        "allowDuplicate": false
+    },
+    {
+        "key": "Battle",
+        "bundle": "arpg-world",
+        "prefab": "scenes/battle",
+        "allowDuplicate": false
+    },
+    {
+        "key": "Inventory",
+        "bundle": "arpg-ui",
+        "prefab": "prefabs/screens/Inventory",
+        "allowDuplicate": false
+    },
+    {
+        "key": "Settlement",
+        "bundle": "arpg-ui",
+        "prefab": "prefabs/screens/Settlement",
+        "allowDuplicate": false
+    },
+    {
+        "key": "RewardSelection",
+        "bundle": "arpg-ui",
+        "prefab": "prefabs/screens/RewardSelection",
+        "allowDuplicate": false
+    }
+]

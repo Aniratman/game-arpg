@@ -1,0 +1,13 @@
+{
+    "tables": {
+        "idle.gameplay.IdleRules": {
+            "fields": {
+                "cycleSeconds": { "integer": true, "min": 1 },
+                "unitsPerCycle": { "integer": true, "min": 1 },
+                "baseUpgradeCost": { "integer": true, "min": 1 },
+                "maxLevel": { "integer": true, "min": 1 },
+                "maxOfflineSeconds": { "integer": true, "minField": "cycleSeconds" }
+            }
+        }
+    }
+}

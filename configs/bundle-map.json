@@ -1,0 +1,24 @@
+{
+    "rules": [
+        {
+            "match": "shared/**",
+            "bundle": "config-common",
+            "phase": "boot"
+        },
+        {
+            "match": "arpg/**",
+            "bundle": "config-arpg",
+            "phase": "run"
+        },
+        {
+            "match": "match3/**",
+            "bundle": "config-match3",
+            "phase": "run"
+        },
+        {
+            "match": "idle/**",
+            "bundle": "config-idle",
+            "phase": "run"
+        }
+    ]
+}

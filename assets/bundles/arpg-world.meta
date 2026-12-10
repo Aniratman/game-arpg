@@ -1,0 +1,16 @@
+{
+  "ver": "1.2.0",
+  "importer": "directory",
+  "imported": true,
+  "uuid": "c2d01385-ac8b-4216-9a02-e8a3ef844584",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "isBundle": true,
+    "bundleConfigID": "default",
+    "bundleName": "arpg-world",
+    "compressionType": {},
+    "isRemoteBundle": {},
+    "priority": 7
+  }
+}

@@ -1,0 +1,8 @@
+{
+    "enums": {},
+    "tables": {
+        "shared.config.System": {
+            "constants": { "typeField": "kind", "valueField": "value" }
+        }
+    }
+}

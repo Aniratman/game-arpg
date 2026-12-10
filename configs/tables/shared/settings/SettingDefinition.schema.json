@@ -1,0 +1,28 @@
+{
+    "enums": {
+        "SettingType": {
+            "comment": "设置值类型",
+            "members": [
+                { "key": "Number", "value": "number", "comment": "数值设置" },
+                { "key": "Bool", "value": "bool", "comment": "布尔设置" },
+                { "key": "String", "value": "string", "comment": "字符串设置" }
+            ]
+        }
+    },
+    "tables": {
+        "shared.settings.SettingDefinition": {
+            "constants": {
+                "typeField": "type",
+                "valueField": "defaultValue",
+                "metadata": ["minValue", "maxValue", "options"]
+            },
+            "fields": {
+                "defaultValue": {
+                    "minField": "minValue",
+                    "maxField": "maxValue",
+                    "inField": "options"
+                }
+            }
+        }
+    }
+}

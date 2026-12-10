@@ -1,0 +1,16 @@
+{
+  "ver": "1.2.0",
+  "importer": "directory",
+  "imported": true,
+  "uuid": "4c9b54dc-5408-4c52-86cb-40728511e430",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "isBundle": true,
+    "bundleConfigID": "default",
+    "bundleName": "config-idle",
+    "compressionType": {},
+    "isRemoteBundle": {},
+    "priority": 5
+  }
+}

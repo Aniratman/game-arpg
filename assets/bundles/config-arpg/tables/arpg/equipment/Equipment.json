@@ -1,0 +1,122 @@
+[
+    {
+        "id": "equipment.ember-robe",
+        "name": "Ember Robe",
+        "slot": "body",
+        "attack": 5,
+        "defense": 4,
+        "maxHealth": 18,
+        "affixId": "affix.equipment-6",
+        "assetCode": "0x11100006"
+    },
+    {
+        "id": "equipment.iron-gauntlets",
+        "name": "Iron Gauntlets",
+        "slot": "hands",
+        "attack": 0,
+        "defense": 6,
+        "maxHealth": 14,
+        "affixId": "affix.equipment-8",
+        "assetCode": "0x11100008"
+    },
+    {
+        "id": "equipment.iron-greaves",
+        "name": "Iron Greaves",
+        "slot": "feet",
+        "attack": 0,
+        "defense": 7,
+        "maxHealth": 18,
+        "affixId": "affix.equipment-10",
+        "assetCode": "0x1110000a"
+    },
+    {
+        "id": "equipment.iron-helm",
+        "name": "Iron Helm",
+        "slot": "head",
+        "attack": 0,
+        "defense": 8,
+        "maxHealth": 20,
+        "affixId": "affix.equipment-2",
+        "assetCode": "0x11100002"
+    },
+    {
+        "id": "equipment.iron-mail",
+        "name": "Iron Mail",
+        "slot": "body",
+        "attack": 0,
+        "defense": 12,
+        "maxHealth": 36,
+        "affixId": "affix.equipment-5",
+        "assetCode": "0x11100005"
+    },
+    {
+        "id": "equipment.leather-armor",
+        "name": "Leather Armor",
+        "slot": "body",
+        "attack": 0,
+        "defense": 7,
+        "maxHealth": 24,
+        "affixId": "affix.equipment-4",
+        "assetCode": "0x11100004"
+    },
+    {
+        "id": "equipment.leather-gloves",
+        "name": "Leather Gloves",
+        "slot": "hands",
+        "attack": 2,
+        "defense": 2,
+        "maxHealth": 8,
+        "affixId": "affix.equipment-7",
+        "assetCode": "0x11100007"
+    },
+    {
+        "id": "equipment.leather-helm",
+        "name": "Leather Helm",
+        "slot": "head",
+        "attack": 0,
+        "defense": 4,
+        "maxHealth": 12,
+        "affixId": "affix.equipment-1",
+        "assetCode": "0x11100001"
+    },
+    {
+        "id": "equipment.ranger-hood",
+        "name": "Ranger Hood",
+        "slot": "head",
+        "attack": 3,
+        "defense": 3,
+        "maxHealth": 10,
+        "affixId": "affix.equipment-3",
+        "assetCode": "0x11100003"
+    },
+    {
+        "id": "equipment.swift-boots",
+        "name": "Swift Boots",
+        "slot": "feet",
+        "attack": 4,
+        "defense": 2,
+        "maxHealth": 9,
+        "affixId": "affix.equipment-9",
+        "assetCode": "0x11100009"
+    },
+    {
+        "id": "equipment.warden-seal",
+        "name": "Warden Seal",
+        "slot": "accessory",
+        "attack": 8,
+        "defense": 3,
+        "maxHealth": 15,
+        "affixId": "affix.equipment-12",
+        "assetCode": "0x1110000c"
+    },
+    {
+        "id": "equipment.wolf-pendant",
+        "name": "Wolf Pendant",
+        "slot": "accessory",
+        "attack": 6,
+        "defense": 1,
+        "maxHealth": 10,
+        "affixId": "affix.equipment-11",
+        "assetCode": "0x1110000b"
+    }
+]

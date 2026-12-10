@@ -1,0 +1,26 @@
+[
+    {
+        "id": "container.backpack",
+        "capacity": 60,
+        "policyId": "policy.stackable",
+        "displayName": "Backpack"
+    },
+    {
+        "id": "container.currency",
+        "capacity": 8,
+        "policyId": "policy.currency",
+        "displayName": "Currency"
+    },
+    {
+        "id": "container.equipment",
+        "capacity": 12,
+        "policyId": "policy.unique",
+        "displayName": "Equipment"
+    },
+    {
+        "id": "container.stash",
+        "capacity": 240,
+        "policyId": "policy.stackable",
+        "displayName": "Stash"
+    }
+]

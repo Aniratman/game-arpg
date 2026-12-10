@@ -1,0 +1,16 @@
+# Cocos Creator generated and local files
+node_modules/
+library/
+temp/
+build/
+profiles/
+local/
+coverage/
+preview-template/
+
+# Generated configuration types
+assets/scripts/generated/
+
+# Toolchain build output and dependencies
+tools/framework/dist/
+tools/framework/node_modules/

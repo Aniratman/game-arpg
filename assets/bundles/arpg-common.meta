@@ -1,0 +1,16 @@
+{
+  "ver": "1.2.0",
+  "importer": "directory",
+  "imported": true,
+  "uuid": "27473f31-81c0-4c0d-9474-de9a1ca8e19f",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "isBundle": true,
+    "bundleConfigID": "default",
+    "bundleName": "arpg-common",
+    "compressionType": {},
+    "isRemoteBundle": {},
+    "priority": 8
+  }
+}

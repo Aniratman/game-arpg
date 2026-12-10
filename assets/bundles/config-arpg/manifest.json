@@ -1,0 +1,69 @@
+{
+    "version": 1,
+    "tables": [
+        {
+            "tableKey": "arpg.audio.AudioRoute",
+            "hash": "3892b9cf55c462f6a4a5f2b305b20c8d2b8e2129a29f4a3475a9feff5075cb97"
+        },
+        {
+            "tableKey": "arpg.combat.Buff",
+            "hash": "8214f5274b20708a2e25e00b8c4c1ce87276c7cbd30a9e725a41928a9cf120b5"
+        },
+        {
+            "tableKey": "arpg.combat.Skill",
+            "hash": "7bcd1b0f5b6f47938d0d981744a713050f0f8ea74d5ed7651ed48ad69aeb1955"
+        },
+        {
+            "tableKey": "arpg.combat.Weapon",
+            "hash": "d7fda121fd11796ae05c49865e30fbf5d867e0adfaf124201881d10bf96c5f55"
+        },
+        {
+            "tableKey": "arpg.dungeon.Enemy",
+            "hash": "bc186f46d6908c589d5499e274621e8251c7fef26082c8865e5ff0b4f2e4857e"
+        },
+        {
+            "tableKey": "arpg.dungeon.Floor",
+            "hash": "8b53d8dc9f1409a7986788e3bf0cbc856069326f168e938e40537e02ae04b43c"
+        },
+        {
+            "tableKey": "arpg.dungeon.Room",
+            "hash": "4210b742cda51baa23501b2d06bb5cebcb757f2b095e5048eb781d3130afc2a0"
+        },
+        {
+            "tableKey": "arpg.equipment.Equipment",
+            "hash": "32563f13d9c895fb880c5f8ba7cae6d98c9f31ac2bbb8107b28b195082ba849d"
+        },
+        {
+            "tableKey": "arpg.guidance.Guide",
+            "hash": "5e3a1a630aaa05a8f0a804459e0d10268917c360b203364c163692f9082eb512"
+        },
+        {
+            "tableKey": "arpg.guidance.Quest",
+            "hash": "7f0c05ae2250bf0421a5f4ba80e224f81849a3b219fcb2ca80b912fd4232fde4"
+        },
+        {
+            "tableKey": "arpg.guidance.QuestObjective",
+            "hash": "46ec4fc5e85db0cb6e39bfbfcd57d69277f610c5a915058949d62cd54f0a8e4b"
+        },
+        {
+            "tableKey": "arpg.loot.LootTable",
+            "hash": "9fa61e4f3f7d863402afd180e3d8d6aa1c0a29135257c5f3587cbd4c1f33d2cd"
+        },
+        {
+            "tableKey": "arpg.loot.Relic",
+            "hash": "3bfe1b2dd47c3da2b946da707ccce8dec6aad0c0c501ecbb1cb1957ee1777c18"
+        },
+        {
+            "tableKey": "arpg.reward.Reward",
+            "hash": "d23658ebaf366c6ba72322e115a9a27867bfc4db3e6c37d2396cec0d8d27695a"
+        },
+        {
+            "tableKey": "arpg.ui.RedDot",
+            "hash": "5bf12f8bbb332a8431535e25144b36816faf6efe796abf4048696acc21478254"
+        },
+        {
+            "tableKey": "arpg.ui.UiRoute",
+            "hash": "5c579e82ec0a1c7e8f46122a8cf4e3e072f656567941a87b7fa5736aa30bfa72"
+        }
+    ]
+}

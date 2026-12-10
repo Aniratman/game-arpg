@@ -1,0 +1,9 @@
+[
+    {
+        "cueId": "sfx_match3_tiles_match",
+        "bundle": "example-audio",
+        "path": "sfx_match3_tiles_match",
+        "maxConcurrent": 1,
+        "volumeGroup": "sfx"
+    }
+]

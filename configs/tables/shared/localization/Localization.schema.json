@@ -1,0 +1,10 @@
+{
+    "tables": {
+        "shared.localization.LocalizationEntry": {
+            "unique": [["locale", "key"]]
+        },
+        "shared.localization.LocalizationAsset": {
+            "unique": [["locale", "key"]]
+        }
+    }
+}

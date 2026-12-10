@@ -1,0 +1,14 @@
+{
+    "enums": {
+        "SkillShape": {
+            "comment": "技能作用形状",
+            "members": [
+                { "key": "Self", "value": "self", "comment": "自身" },
+                { "key": "Arc", "value": "arc", "comment": "弧形范围" },
+                { "key": "Line", "value": "line", "comment": "直线范围" },
+                { "key": "Circle", "value": "circle", "comment": "圆形范围" }
+            ]
+        }
+    },
+    "tables": {}
+}

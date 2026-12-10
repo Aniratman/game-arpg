@@ -1,0 +1,150 @@
+{
+    "version": 1,
+    "assets": [
+        {
+            "key": "currency.gold",
+            "code": 304611329,
+            "status": "active"
+        },
+        {
+            "key": "currency.gem",
+            "code": 304611330,
+            "status": "active"
+        },
+        {
+            "key": "weapon.sword.iron",
+            "code": 285999105,
+            "status": "active"
+        },
+        {
+            "key": "weapon.bow.short",
+            "code": 285999106,
+            "status": "active"
+        },
+        {
+            "key": "weapon.staff.ember",
+            "code": 285999107,
+            "status": "active"
+        },
+        {
+            "key": "equipment.leather-helm",
+            "code": 286261249,
+            "status": "active"
+        },
+        {
+            "key": "equipment.iron-helm",
+            "code": 286261250,
+            "status": "active"
+        },
+        {
+            "key": "equipment.ranger-hood",
+            "code": 286261251,
+            "status": "active"
+        },
+        {
+            "key": "equipment.leather-armor",
+            "code": 286261252,
+            "status": "active"
+        },
+        {
+            "key": "equipment.iron-mail",
+            "code": 286261253,
+            "status": "active"
+        },
+        {
+            "key": "equipment.ember-robe",
+            "code": 286261254,
+            "status": "active"
+        },
+        {
+            "key": "equipment.leather-gloves",
+            "code": 286261255,
+            "status": "active"
+        },
+        {
+            "key": "equipment.iron-gauntlets",
+            "code": 286261256,
+            "status": "active"
+        },
+        {
+            "key": "equipment.swift-boots",
+            "code": 286261257,
+            "status": "active"
+        },
+        {
+            "key": "equipment.iron-greaves",
+            "code": 286261258,
+            "status": "active"
+        },
+        {
+            "key": "equipment.wolf-pendant",
+            "code": 286261259,
+            "status": "active"
+        },
+        {
+            "key": "equipment.warden-seal",
+            "code": 286261260,
+            "status": "active"
+        },
+        {
+            "key": "relic.glass-edge",
+            "code": 319291393,
+            "status": "active"
+        },
+        {
+            "key": "relic.iron-heart",
+            "code": 319291394,
+            "status": "active"
+        },
+        {
+            "key": "relic.quick-cast",
+            "code": 319291395,
+            "status": "active"
+        },
+        {
+            "key": "relic.vampire-fang",
+            "code": 319291396,
+            "status": "active"
+        },
+        {
+            "key": "relic.burning-step",
+            "code": 319291397,
+            "status": "active"
+        },
+        {
+            "key": "relic.frost-charm",
+            "code": 319291398,
+            "status": "active"
+        },
+        {
+            "key": "relic.hunter-mark",
+            "code": 319291399,
+            "status": "active"
+        },
+        {
+            "key": "relic.clear-mind",
+            "code": 319291400,
+            "status": "active"
+        },
+        {
+            "key": "relic.sharpened-soul",
+            "code": 319291401,
+            "status": "active"
+        },
+        {
+            "key": "relic.stone-skin",
+            "code": 319291402,
+            "status": "active"
+        },
+        {
+            "key": "relic.greedy-coin",
+            "code": 319291403,
+            "status": "active"
+        },
+        {
+            "key": "relic.second-wind",
+            "code": 319291404,
+            "status": "active"
+        }
+    ]
+}

@@ -1,0 +1,32 @@
+[
+    {
+        "id": "weapon.bow.short",
+        "name": "Short Bow",
+        "attack": 9,
+        "attackIntervalMs": 520,
+        "range": 260,
+        "projectileSpeed": 380,
+        "defaultSkillId": "skill.pierce-shot",
+        "assetCode": "0x110c0002"
+    },
+    {
+        "id": "weapon.staff.ember",
+        "name": "Ember Staff",
+        "attack": 15,
+        "attackIntervalMs": 410,
+        "range": 220,
+        "projectileSpeed": 300,
+        "defaultSkillId": "skill.ember-burst",
+        "assetCode": "0x110c0003"
+    },
+    {
+        "id": "weapon.sword.iron",
+        "name": "Iron Sword",
+        "attack": 12,
+        "attackIntervalMs": 630,
+        "range": 96,
+        "projectileSpeed": 0,
+        "defaultSkillId": "skill.slash",
+        "assetCode": "0x110c0001"
+    }
+]

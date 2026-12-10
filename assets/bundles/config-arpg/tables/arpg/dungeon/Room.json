@@ -1,0 +1,52 @@
+[
+    {
+        "id": "room.boss",
+        "type": "boss",
+        "width": 30,
+        "height": 22,
+        "enemyCountMin": 1,
+        "enemyCountMax": 1,
+        "minDepth": 99,
+        "maxDepth": 99
+    },
+    {
+        "id": "room.combat",
+        "type": "combat",
+        "width": 26,
+        "height": 18,
+        "enemyCountMin": 3,
+        "enemyCountMax": 6,
+        "minDepth": 1,
+        "maxDepth": 8
+    },
+    {
+        "id": "room.elite",
+        "type": "elite",
+        "width": 24,
+        "height": 16,
+        "enemyCountMin": 2,
+        "enemyCountMax": 4,
+        "minDepth": 3,
+        "maxDepth": 8
+    },
+    {
+        "id": "room.start",
+        "type": "start",
+        "width": 22,
+        "height": 14,
+        "enemyCountMin": 0,
+        "enemyCountMax": 0,
+        "minDepth": 0,
+        "maxDepth": 0
+    },
+    {
+        "id": "room.treasure",
+        "type": "treasure",
+        "width": 18,
+        "height": 12,
+        "enemyCountMin": 0,
+        "enemyCountMax": 0,
+        "minDepth": 2,
+        "maxDepth": 8
+    }
+]

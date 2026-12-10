@@ -1,0 +1,15 @@
+{
+    "enums": {
+        "EquipmentSlot": {
+            "comment": "装备槽位",
+            "members": [
+                { "key": "Head", "value": "head", "comment": "头部" },
+                { "key": "Body", "value": "body", "comment": "身体" },
+                { "key": "Hands", "value": "hands", "comment": "手部" },
+                { "key": "Feet", "value": "feet", "comment": "脚部" },
+                { "key": "Accessory", "value": "accessory", "comment": "饰品" }
+            ]
+        }
+    },
+    "tables": {}
+}

@@ -1,0 +1,10 @@
+{
+    "generatedAt": "2026-11-30T05:50:21.191Z",
+    "report": { "ok": false, "missing": ["wechatDeveloperTools", "deviceChecks"] },
+    "evidence": {
+        "webSmoke": "Headless Edge Console clean and battle scene rendered",
+        "wechatBuild": "build/wechatgame exists",
+        "wechatDeveloperTools": null,
+        "deviceChecks": []
+    }
+}

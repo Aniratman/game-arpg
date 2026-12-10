@@ -1,0 +1,33 @@
+{
+    "enums": {
+        "RelicRarity": {
+            "comment": "遗物稀有度",
+            "members": [
+                { "key": "Common", "value": "common", "comment": "普通" },
+                { "key": "Rare", "value": "rare", "comment": "稀有" },
+                { "key": "Epic", "value": "epic", "comment": "史诗" },
+                { "key": "Legendary", "value": "legendary", "comment": "传说" }
+            ]
+        }
+    },
+    "tables": {
+        "arpg.loot.LootTable": {
+            "fields": {
+                "goldMin": {
+                    "min": 0
+                },
+                "goldMax": {
+                    "min": 0
+                },
+                "equipmentChance": {
+                    "min": 0,
+                    "max": 1
+                },
+                "relicChance": {
+                    "min": 0,
+                    "max": 1
+                }
+            }
+        }
+    }
+}

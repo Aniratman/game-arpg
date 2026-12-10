@@ -1,0 +1,9 @@
+{
+    "name": "arpg-common",
+    "root": "assets/bundles/arpg-common",
+    "phase": "run",
+    "priority": 8,
+    "budgetBytes": 8388608,
+    "compressionType": "merge_dep",
+    "isRemote": false
+}

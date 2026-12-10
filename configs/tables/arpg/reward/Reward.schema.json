@@ -1,0 +1,11 @@
+{
+    "tables": {
+        "arpg.reward.Reward": {
+            "fields": {
+                "amount": {
+                    "min": 0
+                }
+            }
+        }
+    }
+}

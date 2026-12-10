@@ -1,0 +1,9 @@
+{
+    "name": "config-common",
+    "root": "assets/bundles/config-common",
+    "phase": "boot",
+    "priority": 10,
+    "budgetBytes": 524288,
+    "compressionType": "merge_dep",
+    "isRemote": false
+}

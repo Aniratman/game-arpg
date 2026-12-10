@@ -1,0 +1,9 @@
+{
+    "name": "config-arpg",
+    "root": "assets/bundles/config-arpg",
+    "phase": "run",
+    "priority": 9,
+    "budgetBytes": 1048576,
+    "compressionType": "merge_dep",
+    "isRemote": false
+}

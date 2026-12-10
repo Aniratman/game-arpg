@@ -1,0 +1,10 @@
+[
+    {
+        "id": "default",
+        "cycleSeconds": 2,
+        "unitsPerCycle": 3,
+        "baseUpgradeCost": 12,
+        "maxLevel": 5,
+        "maxOfflineSeconds": 3600
+    }
+]

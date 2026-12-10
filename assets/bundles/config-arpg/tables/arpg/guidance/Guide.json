@@ -1,0 +1,47 @@
+[
+    {
+        "id": "guide.intro.attack",
+        "order": 2,
+        "stepId": "attack",
+        "title": "Tap the right side or press Space to attack.",
+        "action": "attack",
+        "targetKey": "attack",
+        "blockGameplay": true
+    },
+    {
+        "id": "guide.intro.boss",
+        "order": 5,
+        "stepId": "boss",
+        "title": "Open the boss room and defeat the Warden.",
+        "action": "boss",
+        "targetKey": "enemy.dungeon-warden",
+        "blockGameplay": false
+    },
+    {
+        "id": "guide.intro.loot",
+        "order": 4,
+        "stepId": "loot",
+        "title": "Choose one reward after the room is cleared.",
+        "action": "reward-select",
+        "targetKey": "reward",
+        "blockGameplay": false
+    },
+    {
+        "id": "guide.intro.move",
+        "order": 1,
+        "stepId": "move",
+        "title": "Move with WASD or the left touch area.",
+        "action": "move",
+        "targetKey": "move",
+        "blockGameplay": true
+    },
+    {
+        "id": "guide.intro.skill",
+        "order": 3,
+        "stepId": "skill",
+        "title": "Press K or tap the skill button.",
+        "action": "skill",
+        "targetKey": "skill.primary",
+        "blockGameplay": false
+    }
+]

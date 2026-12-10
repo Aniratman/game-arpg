@@ -1,0 +1,38 @@
+{
+    "extends": "./temp/tsconfig.cocos.json",
+    "compilerOptions": {
+        "target": "ES2022",
+        "module": "ESNext",
+        "moduleResolution": "Bundler",
+        "strict": true,
+        "noImplicitAny": true,
+        "noUncheckedIndexedAccess": true,
+        "exactOptionalPropertyTypes": true,
+        "useUnknownInCatchVariables": true,
+        "noImplicitOverride": true,
+        "skipLibCheck": true,
+        "paths": {
+            "@framework/kernel": ["./assets/scripts/framework/kernel"],
+            "@framework/public": ["./assets/scripts/framework/public"],
+            "@framework/cocos": ["./assets/scripts/framework/adapters/cocos"],
+            "@framework/platform": ["./assets/scripts/framework/adapters/platform"],
+            "@framework/web": ["./assets/scripts/framework/adapters/platform/web"],
+            "@framework/bytedance": ["./assets/scripts/framework/adapters/platform/bytedance"],
+            "@framework/wechat": ["./assets/scripts/framework/adapters/platform/wechat"],
+            "@framework/app-lifecycle": ["./assets/scripts/framework/modules/app-lifecycle"],
+            "@framework/audio": ["./assets/scripts/framework/modules/audio"],
+            "@framework/guide": ["./assets/scripts/framework/modules/guide"],
+            "@framework/input": ["./assets/scripts/framework/modules/input"],
+            "@framework/localization": ["./assets/scripts/framework/modules/localization"],
+            "@framework/quest": ["./assets/scripts/framework/modules/quest"],
+            "@framework/reddot": ["./assets/scripts/framework/modules/reddot"],
+            "@framework/reward": ["./assets/scripts/framework/modules/reward"],
+            "@framework/rules": ["./assets/scripts/framework/modules/rules"],
+            "@framework/settings": ["./assets/scripts/framework/modules/settings"],
+            "@framework/ui-flow": ["./assets/scripts/framework/modules/ui-flow"],
+            "@framework/user-asset": ["./assets/scripts/framework/modules/user-asset"]
+        }
+    },
+    "include": ["assets/**/*.ts"],
+    "exclude": ["node_modules", "library", "temp", "build"]
+}

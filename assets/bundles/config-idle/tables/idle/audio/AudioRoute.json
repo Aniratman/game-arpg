@@ -1,0 +1,9 @@
+[
+    {
+        "cueId": "sfx_idle_collect",
+        "bundle": "example-audio",
+        "path": "sfx_idle_collect",
+        "maxConcurrent": 1,
+        "volumeGroup": "sfx"
+    }
+]

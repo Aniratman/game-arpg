@@ -1,0 +1,13 @@
+{
+    "version": 1,
+    "tables": [
+        {
+            "tableKey": "idle.audio.AudioRoute",
+            "hash": "cf1dcda3e6c4e792ffc7192ac468594a97c2fb129b0164536dc9b88e46aa9bb2"
+        },
+        {
+            "tableKey": "idle.gameplay.IdleRules",
+            "hash": "5fb7b26e0a352557257f48553fec22d4afe8929cffa6476b513793388ba63762"
+        }
+    ]
+}

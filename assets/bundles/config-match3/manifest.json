@@ -1,0 +1,13 @@
+{
+    "version": 1,
+    "tables": [
+        {
+            "tableKey": "match3.audio.AudioRoute",
+            "hash": "07b58318dd5c78a5372d5b68a20799d1b0be42875e9a920b13fe17e916a33aa8"
+        },
+        {
+            "tableKey": "match3.gameplay.Match3Rules",
+            "hash": "28ffc6b35cd31e62ba7cb0c885ea76b77c77e78db244593f0f7446d215f42888"
+        }
+    ]
+}

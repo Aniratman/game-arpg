@@ -1,0 +1,14 @@
+{
+    "tables": {
+        "arpg.guidance.QuestObjective": {
+            "fields": {
+                "count": {
+                    "min": 1
+                },
+                "order": {
+                    "min": 1
+                }
+            }
+        }
+    }
+}

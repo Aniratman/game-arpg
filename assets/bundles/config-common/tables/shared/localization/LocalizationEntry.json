@@ -1,0 +1,470 @@
+[
+    {
+        "id": "loc.en.1",
+        "locale": "en-US",
+        "key": "ui.title",
+        "text": "Ember Crypt"
+    },
+    {
+        "id": "loc.en.10",
+        "locale": "en-US",
+        "key": "reward.title",
+        "text": "Choose one reward"
+    },
+    {
+        "id": "loc.en.11",
+        "locale": "en-US",
+        "key": "reward.equip",
+        "text": "Equip"
+    },
+    {
+        "id": "loc.en.12",
+        "locale": "en-US",
+        "key": "reward.relic",
+        "text": "Relic"
+    },
+    {
+        "id": "loc.en.13",
+        "locale": "en-US",
+        "key": "inventory.title",
+        "text": "Inventory"
+    },
+    {
+        "id": "loc.en.14",
+        "locale": "en-US",
+        "key": "settlement.victory",
+        "text": "Run Complete"
+    },
+    {
+        "id": "loc.en.15",
+        "locale": "en-US",
+        "key": "settlement.defeat",
+        "text": "Run Failed"
+    },
+    {
+        "id": "loc.en.16",
+        "locale": "en-US",
+        "key": "quest.title",
+        "text": "Objectives"
+    },
+    {
+        "id": "loc.en.17",
+        "locale": "en-US",
+        "key": "guide.move",
+        "text": "Move"
+    },
+    {
+        "id": "loc.en.18",
+        "locale": "en-US",
+        "key": "guide.attack",
+        "text": "Attack"
+    },
+    {
+        "id": "loc.en.19",
+        "locale": "en-US",
+        "key": "guide.boss",
+        "text": "Defeat the Warden"
+    },
+    {
+        "id": "loc.en.2",
+        "locale": "en-US",
+        "key": "ui.start",
+        "text": "Start Run"
+    },
+    {
+        "id": "loc.en.20",
+        "locale": "en-US",
+        "key": "reddot.new",
+        "text": "New content available"
+    },
+    {
+        "id": "loc.en.21",
+        "locale": "en-US",
+        "key": "menu.subtitle",
+        "text": "Roguelike ARPG WeChat vertical slice"
+    },
+    {
+        "id": "loc.en.22",
+        "locale": "en-US",
+        "key": "menu.line.move",
+        "text": "Explore a random dungeon, defeat the warden, and collect loot."
+    },
+    {
+        "id": "loc.en.23",
+        "locale": "en-US",
+        "key": "menu.line.data",
+        "text": "Gameplay values and copy are configured in Excel."
+    },
+    {
+        "id": "loc.en.24",
+        "locale": "en-US",
+        "key": "menu.inventory",
+        "text": "View inventory"
+    },
+    {
+        "id": "loc.en.25",
+        "locale": "en-US",
+        "key": "inventory.subtitle",
+        "text": "Unique equipment instances persist; stacked items are counted by quantity."
+    },
+    {
+        "id": "loc.en.26",
+        "locale": "en-US",
+        "key": "inventory.empty",
+        "text": "No loot acquired yet."
+    },
+    {
+        "id": "loc.en.27",
+        "locale": "en-US",
+        "key": "inventory.back",
+        "text": "Back"
+    },
+    {
+        "id": "loc.en.28",
+        "locale": "en-US",
+        "key": "reward.subtitle",
+        "text": "The selected reward is granted through RewardService."
+    },
+    {
+        "id": "loc.en.29",
+        "locale": "en-US",
+        "key": "reward.gold",
+        "text": "Gold"
+    },
+    {
+        "id": "loc.en.3",
+        "locale": "en-US",
+        "key": "hud.health",
+        "text": "Health"
+    },
+    {
+        "id": "loc.en.30",
+        "locale": "en-US",
+        "key": "reward.unique-equipment",
+        "text": "Unique equipment instance"
+    },
+    {
+        "id": "loc.en.31",
+        "locale": "en-US",
+        "key": "reward.option-fallback",
+        "text": "Reward"
+    },
+    {
+        "id": "loc.en.32",
+        "locale": "en-US",
+        "key": "settlement.victory-subtitle",
+        "text": "The dungeon warden has been defeated."
+    },
+    {
+        "id": "loc.en.33",
+        "locale": "en-US",
+        "key": "settlement.defeat-subtitle",
+        "text": "Adjust positioning and skill timing, then try again."
+    },
+    {
+        "id": "loc.en.34",
+        "locale": "en-US",
+        "key": "settlement.retry",
+        "text": "Try again"
+    },
+    {
+        "id": "loc.en.35",
+        "locale": "en-US",
+        "key": "settlement.main-menu",
+        "text": "Return to main menu"
+    },
+    {
+        "id": "loc.en.36",
+        "locale": "en-US",
+        "key": "combat.boss",
+        "text": "The warden has appeared"
+    },
+    {
+        "id": "loc.en.37",
+        "locale": "en-US",
+        "key": "hud.attack-hint",
+        "text": "Attack  Space / J"
+    },
+    {
+        "id": "loc.en.38",
+        "locale": "en-US",
+        "key": "hud.skill-hint",
+        "text": "Skill  K"
+    },
+    {
+        "id": "loc.en.39",
+        "locale": "en-US",
+        "key": "reward.select",
+        "text": "Select"
+    },
+    {
+        "id": "loc.en.4",
+        "locale": "en-US",
+        "key": "hud.energy",
+        "text": "Energy"
+    },
+    {
+        "id": "loc.en.5",
+        "locale": "en-US",
+        "key": "hud.floor",
+        "text": "Floor"
+    },
+    {
+        "id": "loc.en.6",
+        "locale": "en-US",
+        "key": "hud.room",
+        "text": "Room"
+    },
+    {
+        "id": "loc.en.7",
+        "locale": "en-US",
+        "key": "action.attack",
+        "text": "Attack"
+    },
+    {
+        "id": "loc.en.8",
+        "locale": "en-US",
+        "key": "action.dash",
+        "text": "Dash"
+    },
+    {
+        "id": "loc.en.9",
+        "locale": "en-US",
+        "key": "action.skill",
+        "text": "Skill"
+    },
+    {
+        "id": "loc.zh.1",
+        "locale": "zh-CN",
+        "key": "ui.title",
+        "text": "余烬地牢"
+    },
+    {
+        "id": "loc.zh.10",
+        "locale": "zh-CN",
+        "key": "reward.title",
+        "text": "选择一件奖励"
+    },
+    {
+        "id": "loc.zh.11",
+        "locale": "zh-CN",
+        "key": "reward.equip",
+        "text": "装备"
+    },
+    {
+        "id": "loc.zh.12",
+        "locale": "zh-CN",
+        "key": "reward.relic",
+        "text": "遗物"
+    },
+    {
+        "id": "loc.zh.13",
+        "locale": "zh-CN",
+        "key": "inventory.title",
+        "text": "背包"
+    },
+    {
+        "id": "loc.zh.14",
+        "locale": "zh-CN",
+        "key": "settlement.victory",
+        "text": "探索完成"
+    },
+    {
+        "id": "loc.zh.15",
+        "locale": "zh-CN",
+        "key": "settlement.defeat",
+        "text": "探索失败"
+    },
+    {
+        "id": "loc.zh.16",
+        "locale": "zh-CN",
+        "key": "quest.title",
+        "text": "目标"
+    },
+    {
+        "id": "loc.zh.17",
+        "locale": "zh-CN",
+        "key": "guide.move",
+        "text": "移动"
+    },
+    {
+        "id": "loc.zh.18",
+        "locale": "zh-CN",
+        "key": "guide.attack",
+        "text": "攻击"
+    },
+    {
+        "id": "loc.zh.19",
+        "locale": "zh-CN",
+        "key": "guide.boss",
+        "text": "击败守卫"
+    },
+    {
+        "id": "loc.zh.2",
+        "locale": "zh-CN",
+        "key": "ui.start",
+        "text": "开始探索"
+    },
+    {
+        "id": "loc.zh.20",
+        "locale": "zh-CN",
+        "key": "reddot.new",
+        "text": "有新内容"
+    },
+    {
+        "id": "loc.zh.21",
+        "locale": "zh-CN",
+        "key": "menu.subtitle",
+        "text": "Roguelike ARPG 微信小游戏垂直切片"
+    },
+    {
+        "id": "loc.zh.22",
+        "locale": "zh-CN",
+        "key": "menu.line.move",
+        "text": "探索随机地牢，击败守卫并拾取战利品。"
+    },
+    {
+        "id": "loc.zh.23",
+        "locale": "zh-CN",
+        "key": "menu.line.data",
+        "text": "玩法数值与文本均由 Excel 配置。"
+    },
+    {
+        "id": "loc.zh.24",
+        "locale": "zh-CN",
+        "key": "menu.inventory",
+        "text": "查看背包"
+    },
+    {
+        "id": "loc.zh.25",
+        "locale": "zh-CN",
+        "key": "inventory.subtitle",
+        "text": "唯一装备实例会保留，堆叠物品按数量统计。"
+    },
+    {
+        "id": "loc.zh.26",
+        "locale": "zh-CN",
+        "key": "inventory.empty",
+        "text": "尚未获得战利品。"
+    },
+    {
+        "id": "loc.zh.27",
+        "locale": "zh-CN",
+        "key": "inventory.back",
+        "text": "返回"
+    },
+    {
+        "id": "loc.zh.28",
+        "locale": "zh-CN",
+        "key": "reward.subtitle",
+        "text": "选择完成后通过 RewardService 结算。"
+    },
+    {
+        "id": "loc.zh.29",
+        "locale": "zh-CN",
+        "key": "reward.gold",
+        "text": "金币"
+    },
+    {
+        "id": "loc.zh.3",
+        "locale": "zh-CN",
+        "key": "hud.health",
+        "text": "生命"
+    },
+    {
+        "id": "loc.zh.30",
+        "locale": "zh-CN",
+        "key": "reward.unique-equipment",
+        "text": "唯一装备实例"
+    },
+    {
+        "id": "loc.zh.31",
+        "locale": "zh-CN",
+        "key": "reward.option-fallback",
+        "text": "奖励"
+    },
+    {
+        "id": "loc.zh.32",
+        "locale": "zh-CN",
+        "key": "settlement.victory-subtitle",
+        "text": "地牢守卫已被击败。"
+    },
+    {
+        "id": "loc.zh.33",
+        "locale": "zh-CN",
+        "key": "settlement.defeat-subtitle",
+        "text": "调整站位与技能节奏后再次尝试。"
+    },
+    {
+        "id": "loc.zh.34",
+        "locale": "zh-CN",
+        "key": "settlement.retry",
+        "text": "再次挑战"
+    },
+    {
+        "id": "loc.zh.35",
+        "locale": "zh-CN",
+        "key": "settlement.main-menu",
+        "text": "返回主菜单"
+    },
+    {
+        "id": "loc.zh.36",
+        "locale": "zh-CN",
+        "key": "combat.boss",
+        "text": "守卫出现了"
+    },
+    {
+        "id": "loc.zh.37",
+        "locale": "zh-CN",
+        "key": "hud.attack-hint",
+        "text": "攻击  Space / J"
+    },
+    {
+        "id": "loc.zh.38",
+        "locale": "zh-CN",
+        "key": "hud.skill-hint",
+        "text": "技能  K"
+    },
+    {
+        "id": "loc.zh.39",
+        "locale": "zh-CN",
+        "key": "reward.select",
+        "text": "选择"
+    },
+    {
+        "id": "loc.zh.4",
+        "locale": "zh-CN",
+        "key": "hud.energy",
+        "text": "能量"
+    },
+    {
+        "id": "loc.zh.5",
+        "locale": "zh-CN",
+        "key": "hud.floor",
+        "text": "楼层"
+    },
+    {
+        "id": "loc.zh.6",
+        "locale": "zh-CN",
+        "key": "hud.room",
+        "text": "房间"
+    },
+    {
+        "id": "loc.zh.7",
+        "locale": "zh-CN",
+        "key": "action.attack",
+        "text": "攻击"
+    },
+    {
+        "id": "loc.zh.8",
+        "locale": "zh-CN",
+        "key": "action.dash",
+        "text": "闪避"
+    },
+    {
+        "id": "loc.zh.9",
+        "locale": "zh-CN",
+        "key": "action.skill",
+        "text": "技能"
+    }
+]

@@ -1,0 +1,16 @@
+{
+    "enums": {
+        "ConditionType": {
+            "comment": "规则条件类型",
+            "members": [
+                { "key": "Compare", "value": "compare", "comment": "比较提供者值" },
+                { "key": "Collection", "value": "collection", "comment": "比较集合大小" },
+                { "key": "All", "value": "all", "comment": "全部子条件成立" },
+                { "key": "Any", "value": "any", "comment": "任一子条件成立" },
+                { "key": "Not", "value": "not", "comment": "子条件取反" },
+                { "key": "Event", "value": "event", "comment": "观察事件条件" }
+            ]
+        }
+    },
+    "tables": {}
+}

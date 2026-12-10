@@ -1,0 +1,17 @@
+[
+    {
+        "id": "reward.equipment",
+        "assetId": "equipment.leather-helm",
+        "amount": 1
+    },
+    {
+        "id": "reward.first-clear",
+        "assetId": "currency.gold",
+        "amount": 120
+    },
+    {
+        "id": "reward.warden",
+        "assetId": "equipment.warden-seal",
+        "amount": 1
+    }
+]

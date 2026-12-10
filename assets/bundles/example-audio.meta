@@ -1,0 +1,16 @@
+{
+  "ver": "1.2.0",
+  "importer": "directory",
+  "imported": true,
+  "uuid": "c9aa6986-22bf-4b65-a0f6-8e17871a4731",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "isBundle": true,
+    "bundleConfigID": "default",
+    "bundleName": "example-audio",
+    "compressionType": {},
+    "isRemoteBundle": {},
+    "priority": 5
+  }
+}

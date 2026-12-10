@@ -1,0 +1,77 @@
+[
+    {
+        "id": "skill.dash",
+        "name": "Shadow Step",
+        "damageRatio": 0,
+        "cooldown": 4,
+        "range": 170,
+        "shape": "self",
+        "projectileCount": 0,
+        "weaponId": "",
+        "tags": [
+            "0",
+            "0",
+            "0"
+        ]
+    },
+    {
+        "id": "skill.ember-burst",
+        "name": "Ember Burst",
+        "damageRatio": 90,
+        "cooldown": 2.4,
+        "range": 240,
+        "shape": "circle",
+        "projectileCount": 3,
+        "weaponId": "weapon.staff.ember",
+        "tags": [
+            "0",
+            "0",
+            "0"
+        ]
+    },
+    {
+        "id": "skill.pierce-shot",
+        "name": "Piercing Shot",
+        "damageRatio": 150,
+        "cooldown": 1.8,
+        "range": 320,
+        "shape": "line",
+        "projectileCount": 1,
+        "weaponId": "weapon.bow.short",
+        "tags": [
+            "0",
+            "0",
+            "0"
+        ]
+    },
+    {
+        "id": "skill.power-strike",
+        "name": "Power Strike",
+        "damageRatio": 210,
+        "cooldown": 3.5,
+        "range": 110,
+        "shape": "arc",
+        "projectileCount": 1,
+        "weaponId": "weapon.sword.iron",
+        "tags": [
+            "0",
+            "0",
+            "0"
+        ]
+    },
+    {
+        "id": "skill.slash",
+        "name": "Slash",
+        "damageRatio": 120,
+        "cooldown": 0,
+        "range": 96,
+        "shape": "arc",
+        "projectileCount": 1,
+        "weaponId": "weapon.sword.iron",
+        "tags": [
+            "0",
+            "0",
+            "0"
+        ]
+    }
+]
