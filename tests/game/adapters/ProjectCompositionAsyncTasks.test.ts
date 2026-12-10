@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { ProjectComposition } from '../../../assets/scripts/project/ProjectComposition';
 
-import { DomainError, fail, succeed } from '@framework/kernel';
+import { DomainError, EventBus, fail, succeed } from '@framework/kernel';
+import type { ModuleRegistry } from '@framework/kernel';
 
 vi.mock('cc', () => ({
     AssetManager: { Bundle: class {} },
@@ -118,5 +119,85 @@ describe('ProjectComposition async tasks', () => {
 
         expect(await loading).toMatchObject({ ok: false, error: { code: 'project-disposed' } });
         expect(late.dispose).toHaveBeenCalledOnce();
+    });
+
+    it('continues ordered disposal when one cleanup step throws', async () => {
+        const composition = new ProjectComposition(new Node());
+        const lease = { bundle: new AssetManager.Bundle(), dispose: vi.fn() };
+        vi.spyOn(composition.bundleLoader, 'acquire').mockResolvedValue(succeed(lease));
+        await composition.loadBundles('boot');
+        const clear = vi.spyOn(composition.scheduler, 'clear');
+        vi.spyOn(composition.uiPresenter, 'dispose').mockImplementation(() => {
+            throw new Error('ui dispose failed');
+        });
+
+        const result = await composition.dispose();
+
+        expect(result).toMatchObject({
+            ok: false,
+            error: { code: 'project-dispose-error' },
+        });
+        if (!result.ok) {
+            expect(result.error.cause).toBeInstanceOf(AggregateError);
+        }
+        expect(clear).toHaveBeenCalledOnce();
+        expect(lease.dispose).toHaveBeenCalledOnce();
+    });
+
+    it('stops and disposes registered modules before closing the ports they use', async () => {
+        const composition = new ProjectComposition(new Node());
+        const registry = (composition as unknown as { readonly registry: ModuleRegistry }).registry;
+        const audioBackend = (
+            composition as unknown as { readonly audioBackend: { dispose(): void } }
+        ).audioBackend;
+        const uiDispose = vi
+            .spyOn(composition.uiPresenter, 'dispose')
+            .mockImplementation(() => undefined);
+        const scopeDispose = vi
+            .spyOn(composition.assetScope, 'dispose')
+            .mockImplementation(() => undefined);
+        const poolClear = vi
+            .spyOn(composition.nodePool, 'clear')
+            .mockImplementation(() => undefined);
+        const schedulerClear = vi
+            .spyOn(composition.scheduler, 'clear')
+            .mockImplementation(() => undefined);
+        const audioDispose = vi.spyOn(audioBackend, 'dispose').mockImplementation(() => undefined);
+        const portCalls = (): readonly number[] => [
+            uiDispose.mock.calls.length,
+            scopeDispose.mock.calls.length,
+            poolClear.mock.calls.length,
+            schedulerClear.mock.calls.length,
+            audioDispose.mock.calls.length,
+        ];
+        const observed: (readonly number[])[] = [];
+        const module = {
+            install: async (): Promise<void> => undefined,
+            start: async (): Promise<void> => undefined,
+            stop: async (): Promise<void> => {
+                observed.push(portCalls());
+            },
+            dispose: async (): Promise<void> => {
+                observed.push(portCalls());
+            },
+        };
+        const registered = registry.register({
+            manifest: { id: 'probe', version: '1.0.0', dependencies: [] },
+            create: () => module,
+        });
+        expect(registered.ok).toBe(true);
+        const started = await registry.startAll({
+            runtimeVersion: 'test',
+            events: new EventBus<Record<string, object>>(),
+            scheduler: composition.scheduler,
+        });
+        expect(started.ok).toBe(true);
+
+        const result = await composition.dispose();
+
+        expect(result).toMatchObject({ ok: true });
+        expect(observed).toHaveLength(2);
+        expect(observed.flat().every((calls) => calls === 0)).toBe(true);
+        expect(portCalls()).toEqual([1, 1, 1, 1, 1]);
     });
 });

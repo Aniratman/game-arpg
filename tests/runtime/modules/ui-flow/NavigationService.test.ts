@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { CancelSource } from '@framework/kernel';
 import { NavigationService } from '@framework/ui-flow';
@@ -123,5 +123,22 @@ describe('页面导航', () => {
         expect(result).toMatchObject({ ok: false, error: { code: 'ui-navigation-cancelled' } });
         expect(navigation.getScreenStack()).toEqual([]);
         expect(hidden).toEqual(['MainMenu']);
+    });
+
+    it('rejects duplicate-capable routes when the presenter cannot open instances', async () => {
+        const route = { key: 'Board', bundle: 'ui', prefab: 'board', allowDuplicate: true };
+        const showScreen = vi.fn(async () => ({ ok: true as const, value: undefined }));
+        const navigation = new NavigationService(new Map([[route.key, route]]), {
+            showScreen,
+            hideScreen: async () => undefined,
+        });
+
+        const result = await navigation.push(route.key, {}, new CancelSource().token);
+
+        expect(result).toMatchObject({
+            ok: false,
+            error: { code: 'unsupported-duplicate-screen' },
+        });
+        expect(showScreen).not.toHaveBeenCalled();
     });
 });

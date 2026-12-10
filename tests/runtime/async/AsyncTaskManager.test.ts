@@ -127,4 +127,26 @@ describe('AsyncTaskManager', () => {
             },
         ]);
     });
+
+    it('hands a result that arrives after cancellation to the cleanup hook', async () => {
+        const manager = new AsyncTaskManager();
+        const cleanup = vi.fn();
+        let resolveWork: (value: string) => void = () => undefined;
+        const task = manager.start(
+            () =>
+                new Promise<string>((resolve) => {
+                    resolveWork = resolve;
+                }),
+            { onLateResult: cleanup },
+        );
+        await Promise.resolve();
+
+        task.cancel('scene-unloaded');
+        await expect(task.promise).rejects.toMatchObject({ code: 'operation-cancelled' });
+        resolveWork('late result');
+        await Promise.resolve();
+        await Promise.resolve();
+
+        expect(cleanup).toHaveBeenCalledExactlyOnceWith('late result');
+    });
 });

@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import { DomainError, fail, succeed } from '@framework/kernel';
 import type { OperationResult } from '@framework/kernel';
-import { RewardService } from '@framework/reward';
+import { RewardService, resolveRewardIdempotencyRecord } from '@framework/reward';
 import type {
+    PersistedRewardRecord,
     RewardGrant,
     RewardHandler,
     RewardIdempotencyStore,
@@ -77,8 +78,137 @@ describe('reward idempotency retention', () => {
 
     it('delegates cross-instance deduplication to the configured store', async () => {
         const state = { gold: 0 };
-        const results = new Map<string, OperationResult<void>>();
+        const records = new Map<string, PersistedRewardRecord>();
         const idempotencyStore: RewardIdempotencyStore = {
+            supportsRequestFingerprint: true,
+            async execute(key, execute, requestFingerprint = '') {
+                const existing = records.get(key);
+                if (existing !== undefined) {
+                    return resolveRewardIdempotencyRecord(existing, requestFingerprint);
+                }
+                const result = await execute();
+                records.set(key, { fingerprint: requestFingerprint, result });
+                return result;
+            },
+        };
+        const createService = () =>
+            new RewardService([new GoldHandler(state)], { idempotencyStore });
+        const request = { idempotencyKey: 'persisted', rewards: [{ kind: 'gold', amount: 2 }] };
+
+        await expect(createService().grant(request)).resolves.toEqual(succeed(undefined));
+        await expect(createService().grant(request)).resolves.toEqual(succeed(undefined));
+        expect(state.gold).toBe(2);
+    });
+});
+
+describe('reward idempotency conflicts', () => {
+    class GatedGoldHandler implements RewardHandler {
+        public readonly kind = 'gold';
+        public state = 0;
+        private readonly gate: Promise<void>;
+        private openGate: () => void = () => undefined;
+
+        public constructor() {
+            this.gate = new Promise<void>((resolve) => {
+                this.openGate = resolve;
+            });
+        }
+
+        public async prepare(grant: RewardGrant) {
+            return succeed<RewardReservation>({ kind: this.kind, data: grant });
+        }
+
+        public async commit(reservation: RewardReservation) {
+            await this.gate;
+            this.state += (reservation.data as RewardGrant).amount;
+            return succeed(undefined);
+        }
+
+        public async rollback(): Promise<void> {}
+
+        public finish(): void {
+            this.openGate();
+        }
+    }
+
+    it('rejects a replayed key with different rewards', async () => {
+        const state = { gold: 0 };
+        const service = new RewardService([new GoldHandler(state)]);
+
+        await service.grant({ idempotencyKey: 'quest-1', rewards: [{ kind: 'gold', amount: 2 }] });
+        const conflict = await service.grant({
+            idempotencyKey: 'quest-1',
+            rewards: [{ kind: 'gold', amount: 3 }],
+        });
+
+        expect(conflict).toMatchObject({
+            ok: false,
+            error: { code: 'reward-idempotency-conflict' },
+        });
+        expect(state.gold).toBe(2);
+    });
+
+    it('rejects a conflicting request while the same key is still in flight', async () => {
+        const handler = new GatedGoldHandler();
+        const service = new RewardService([handler]);
+
+        const first = service.grant({
+            idempotencyKey: 'concurrent',
+            rewards: [{ kind: 'gold', amount: 1 }],
+        });
+        const conflict = await service.grant({
+            idempotencyKey: 'concurrent',
+            rewards: [{ kind: 'gold', amount: 2 }],
+        });
+        expect(conflict).toMatchObject({
+            ok: false,
+            error: { code: 'reward-idempotency-conflict' },
+        });
+
+        handler.finish();
+        await expect(first).resolves.toEqual(succeed(undefined));
+        expect(handler.state).toBe(1);
+    });
+
+    it('reports the conflict through a store that persists request fingerprints', async () => {
+        const state = { gold: 0 };
+        const records = new Map<string, PersistedRewardRecord>();
+        const idempotencyStore: RewardIdempotencyStore = {
+            supportsRequestFingerprint: true,
+            async execute(key, execute, requestFingerprint = '') {
+                const existing = records.get(key);
+                if (existing !== undefined) {
+                    return resolveRewardIdempotencyRecord(existing, requestFingerprint);
+                }
+                const result = await execute();
+                records.set(key, { fingerprint: requestFingerprint, result });
+                return result;
+            },
+        };
+        const createService = () =>
+            new RewardService([new GoldHandler(state)], { idempotencyStore });
+
+        await createService().grant({
+            idempotencyKey: 'persisted',
+            rewards: [{ kind: 'gold', amount: 2 }],
+        });
+        const conflict = await createService().grant({
+            idempotencyKey: 'persisted',
+            rewards: [{ kind: 'gold', amount: 5 }],
+        });
+
+        expect(conflict).toMatchObject({
+            ok: false,
+            error: { code: 'reward-idempotency-conflict' },
+        });
+        expect(state.gold).toBe(2);
+    });
+});
+
+describe('reward idempotency fingerprint compatibility', () => {
+    function createLegacyStore(): RewardIdempotencyStore {
+        const results = new Map<string, OperationResult<void>>();
+        return {
             async execute(key, execute) {
                 const existing = results.get(key);
                 if (existing !== undefined) {
@@ -89,12 +219,137 @@ describe('reward idempotency retention', () => {
                 return result;
             },
         };
-        const createService = () =>
-            new RewardService([new GoldHandler(state)], { idempotencyStore });
-        const request = { idempotencyKey: 'persisted', rewards: [{ kind: 'gold', amount: 2 }] };
+    }
 
-        await expect(createService().grant(request)).resolves.toEqual(succeed(undefined));
-        await expect(createService().grant(request)).resolves.toEqual(succeed(undefined));
+    function createFingerprintStore(): RewardIdempotencyStore {
+        const records = new Map<string, PersistedRewardRecord>();
+        return {
+            supportsRequestFingerprint: true,
+            async execute(key, execute, requestFingerprint = '') {
+                const existing = records.get(key);
+                if (existing !== undefined) {
+                    return resolveRewardIdempotencyRecord(existing, requestFingerprint);
+                }
+                const result = await execute();
+                records.set(key, { fingerprint: requestFingerprint, result });
+                return result;
+            },
+        };
+    }
+
+    it('fails closed when a legacy store replays a key it cannot verify', async () => {
+        const state = { gold: 0 };
+        const idempotencyStore = createLegacyStore();
+        const first = new RewardService([new GoldHandler(state)], { idempotencyStore });
+        await expect(
+            first.grant({ idempotencyKey: 'legacy', rewards: [{ kind: 'gold', amount: 2 }] }),
+        ).resolves.toEqual(succeed(undefined));
+
+        const rebuilt = new RewardService([new GoldHandler(state)], { idempotencyStore });
+        await expect(
+            rebuilt.grant({ idempotencyKey: 'legacy', rewards: [{ kind: 'gold', amount: 5 }] }),
+        ).resolves.toMatchObject({
+            ok: false,
+            error: { code: 'reward-idempotency-unverifiable' },
+        });
+        expect(state.gold).toBe(2);
+    });
+
+    it('fails closed for concurrent waiters when a legacy store replays a record', async () => {
+        const state = { gold: 0 };
+        let openGate: () => void = () => undefined;
+        const gate = new Promise<void>((resolve) => {
+            openGate = resolve;
+        });
+        const results = new Map<string, OperationResult<void>>([
+            ['legacy-concurrent', succeed(undefined)],
+        ]);
+        const idempotencyStore: RewardIdempotencyStore = {
+            async execute(key, execute) {
+                await gate;
+                const existing = results.get(key);
+                if (existing !== undefined) {
+                    return existing;
+                }
+                const result = await execute();
+                results.set(key, result);
+                return result;
+            },
+        };
+        const service = new RewardService([new GoldHandler(state)], { idempotencyStore });
+        const request = {
+            idempotencyKey: 'legacy-concurrent',
+            rewards: [{ kind: 'gold', amount: 2 }],
+        };
+
+        const first = service.grant(request);
+        const second = service.grant(request);
+        openGate();
+
+        await expect(first).resolves.toMatchObject({
+            ok: false,
+            error: { code: 'reward-idempotency-unverifiable' },
+        });
+        await expect(second).resolves.toMatchObject({
+            ok: false,
+            error: { code: 'reward-idempotency-unverifiable' },
+        });
+        expect(state.gold).toBe(0);
+    });
+
+    it('keeps same-request retries for one service instance with a legacy store', async () => {
+        const state = { gold: 0 };
+        const service = new RewardService([new GoldHandler(state)], {
+            idempotencyStore: createLegacyStore(),
+        });
+        const request = { idempotencyKey: 'legacy-retry', rewards: [{ kind: 'gold', amount: 2 }] };
+
+        await expect(service.grant(request)).resolves.toEqual(succeed(undefined));
+        await expect(service.grant(request)).resolves.toEqual(succeed(undefined));
+        expect(state.gold).toBe(2);
+    });
+
+    it('rejects legacy persisted records that carry no fingerprint', async () => {
+        const state = { gold: 0 };
+        const records = new Map<string, PersistedRewardRecord>();
+        records.set('legacy-record', { result: succeed(undefined) });
+        const idempotencyStore: RewardIdempotencyStore = {
+            supportsRequestFingerprint: true,
+            async execute(key, execute, requestFingerprint = '') {
+                const existing = records.get(key);
+                if (existing !== undefined) {
+                    return resolveRewardIdempotencyRecord(existing, requestFingerprint);
+                }
+                const result = await execute();
+                records.set(key, { fingerprint: requestFingerprint, result });
+                return result;
+            },
+        };
+        const service = new RewardService([new GoldHandler(state)], { idempotencyStore });
+
+        await expect(
+            service.grant({
+                idempotencyKey: 'legacy-record',
+                rewards: [{ kind: 'gold', amount: 2 }],
+            }),
+        ).resolves.toMatchObject({
+            ok: false,
+            error: { code: 'reward-idempotency-unverifiable' },
+        });
+        expect(state.gold).toBe(0);
+    });
+
+    it('replays a matching request after a service rebuild with a fingerprint store', async () => {
+        const state = { gold: 0 };
+        const idempotencyStore = createFingerprintStore();
+        const request = { idempotencyKey: 'rebuild', rewards: [{ kind: 'gold', amount: 2 }] };
+
+        await expect(
+            new RewardService([new GoldHandler(state)], { idempotencyStore }).grant(request),
+        ).resolves.toEqual(succeed(undefined));
+        await expect(
+            new RewardService([new GoldHandler(state)], { idempotencyStore }).grant(request),
+        ).resolves.toEqual(succeed(undefined));
         expect(state.gold).toBe(2);
     });
 });

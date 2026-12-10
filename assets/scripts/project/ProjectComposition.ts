@@ -253,36 +253,45 @@ export class ProjectComposition {
     public async dispose(): Promise<OperationResult<void>> {
         this.disposed = true;
         this.bundlePhases.clear();
-        let cancellationResult: OperationResult<void> = succeed(undefined);
+        const failures: unknown[] = [];
+
         try {
             this.asyncTasks.cancelAll('project-disposed');
         } catch (error: unknown) {
             const message =
                 error instanceof Error ? error.message : 'Async task cancellation failed';
-            cancellationResult = fail(new DomainError(message, 'project-async-cancellation-error'));
+            failures.push(new DomainError(message, 'project-async-cancellation-error'));
         }
 
-        this.inputListener?.dispose();
-        this.inputListener = null;
-        this.uiPresenter.dispose();
-        this.assetScope.dispose();
-        this.nodePool.clear();
-        this.scheduler.clear();
-        this.started = false;
+        runCleanup(failures, () => {
+            const listener = this.inputListener;
+            this.inputListener = null;
+            listener?.dispose();
+        });
+
+        // Registered modules stop and dispose while the ports they use are still open.
         try {
             const result = await this.registry.disposeAll();
-            return result.ok ? cancellationResult : result;
-        } finally {
-            this.arpgRuntime = null;
-            try {
-                this.audioBackend.dispose();
-            } finally {
-                for (const lease of Array.from(this.bundleLeases).reverse()) {
-                    this.bundleLeases.delete(lease);
-                    lease.dispose();
-                }
+            if (!result.ok) {
+                failures.push(result.error);
             }
+        } catch (error: unknown) {
+            failures.push(error);
         }
+
+        this.arpgRuntime = null;
+        runCleanup(failures, () => this.uiPresenter.dispose());
+        runCleanup(failures, () => this.assetScope.dispose());
+        runCleanup(failures, () => this.nodePool.clear());
+        runCleanup(failures, () => this.scheduler.clear());
+        this.started = false;
+        runCleanup(failures, () => this.audioBackend.dispose());
+        for (const lease of Array.from(this.bundleLeases).reverse()) {
+            this.bundleLeases.delete(lease);
+            runCleanup(failures, () => lease.dispose());
+        }
+
+        return disposalResult(failures);
     }
 
     private registerModules(arpgRuntime: ArpgGameRuntime): void {
@@ -343,6 +352,26 @@ export class ProjectComposition {
             throw result.error;
         }
     }
+}
+
+function runCleanup(failures: unknown[], operation: () => void): void {
+    try {
+        operation();
+    } catch (error: unknown) {
+        failures.push(error);
+    }
+}
+
+function disposalResult(failures: readonly unknown[]): OperationResult<void> {
+    if (failures.length === 0) {
+        return succeed(undefined);
+    }
+    const [only] = failures;
+    if (failures.length === 1 && only instanceof DomainError) {
+        return fail(only);
+    }
+    const cause = new AggregateError(failures, 'Project disposal failed');
+    return fail(new DomainError(cause.message, 'project-dispose-error', { cause }));
 }
 
 function createSettingToken(definition: SettingDefinitionConfig): SettingToken<unknown> {

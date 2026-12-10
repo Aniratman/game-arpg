@@ -29,7 +29,61 @@ interface TestSave {
     readonly level: number;
 }
 
+class GatedSaveStorage implements SaveStorage {
+    public readonly values = new Map<string, string>();
+    public readonly starts: string[] = [];
+    private releaseGate: () => void = () => undefined;
+    private readonly gate = new Promise<void>((resolve) => {
+        this.releaseGate = resolve;
+    });
+
+    public async read(key: string): Promise<string | null> {
+        return this.values.get(key) ?? null;
+    }
+
+    public async write(key: string, value: string): Promise<void> {
+        this.starts.push('write');
+        await this.gate;
+        this.values.set(key, value);
+    }
+
+    public async remove(key: string): Promise<void> {
+        this.starts.push('remove');
+        await this.gate;
+        this.values.delete(key);
+    }
+
+    public release(): void {
+        this.releaseGate();
+    }
+}
+
 describe('存档服务', () => {
+    it('serializes save and remove for the same storage key in call order', async () => {
+        const storage = new GatedSaveStorage();
+        const options = {
+            key: 'arpg:ordered',
+            storage,
+            codec: new JsonSaveCodec<TestSave>(),
+            migrate: (value: TestSave) => value,
+        };
+        const service = new SaveService(options);
+        const other = new SaveService(options);
+
+        const first = service.save({ level: 1 });
+        const second = service.save({ level: 2 });
+        const removed = other.remove();
+        await Promise.resolve();
+        expect(storage.starts).toEqual(['write']);
+
+        storage.release();
+        await expect(first).resolves.toMatchObject({ ok: true });
+        await expect(second).resolves.toMatchObject({ ok: true });
+        await expect(removed).resolves.toMatchObject({ ok: true });
+        expect(storage.starts).toEqual(['write', 'write', 'remove']);
+        expect(storage.values.has('arpg:ordered')).toBe(false);
+    });
+
     it('upgrades a historical payload before decoding with the current codec', async () => {
         const storage = new MemorySaveStorage();
         const legacy = new SaveService<{ readonly rank: number }>({
